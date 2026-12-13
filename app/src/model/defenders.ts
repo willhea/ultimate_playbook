@@ -15,9 +15,11 @@
  * engine and the file format don't need to know about any of this.
  */
 import type { Frame, OpenSide, Play, Vec } from './types';
-import { add, controlPoint, dist, mid, quad, scale, sub } from './geometry';
+import { add, controlPoint, dist, mid, polar, quad, scale, sub } from './geometry';
 import { GUARD_GAP, markSpot } from './formations';
 import { GOAL_LINES, PLAYER_RADIUS } from './field';
+import { defenseOf, setDefenseOf, type DefenseTiming } from './defense';
+import { chases, leg, legDirection, makeLeg, moves, reach, reactionTime, steadySpeed } from './motion';
 
 /** A player who moves more than this in a step is running. */
 const RUN = 1;
@@ -45,6 +47,35 @@ export function caughtJustBefore(frames: Frame[], i: number, id: string): boolea
   return caught && !!at && at.x < GOAL_LINES[1];
 }
 
+/** What an automatic defender needs to know to chase a player who starts or plants (decision #26). */
+export interface Chase extends DefenseTiming {
+  /** Their player's running speed in the step, yd/s (see `steadySpeed`). */
+  runnerSpeed: number;
+}
+
+/**
+ * Where a defender who reacts late can get to by the end of step i, given where they'd
+ * like to be (`to`). During the reaction they carry on the way they were going, slowing
+ * to a plant; then they chase, never faster than `pace` times their player's speed. If
+ * that doesn't get them to `to`, they end short of it: the ground they lost.
+ */
+function caughtOut(frames: Frame[], i: number, defender: string, to: Vec, chase: Chase): Vec {
+  const T = frames[i].duration;
+  const delay = reactionTime(chase.reaction, T);
+  const d0 = frames[i - 1].positions[defender];
+  // Carrying on: the same overrun the animation shows, from how they came into the step.
+  let from = d0;
+  const before = i > 1 ? frames[i - 2].positions[defender] : null;
+  if (before && frames[i - 1].duration > 0 && dist(before, d0) > RUN) {
+    const l = makeLeg(before, controlPoint(before, d0, frames[i - 1].curves[defender]), d0, frames[i - 1].duration);
+    from = add(d0, polar(legDirection(l, 1), (l.length / l.duration) * delay * 0.5));
+  }
+  const most = reach(T - delay, from !== d0, chase.pace * chase.runnerSpeed);
+  const w = sub(to, from);
+  // Running straight at where they want to be, they get this far.
+  return len(w) <= most ? to : add(from, scale(w, most / len(w)));
+}
+
 /** Where an automatic defender ends step `i`, and the bend of their path, given where everyone was before it. */
 export function guardMove(
   frames: Frame[],
@@ -52,6 +83,8 @@ export function guardMove(
   defender: string,
   guarded: string,
   open: OpenSide = 'bottom',
+  /** How the defender chases when their player starts or plants (decision #26). Without it they keep up. */
+  chase?: Chase,
 ): { to: Vec; bend: Vec | null } | null {
   const prev = frames[i - 1];
   const f = frames[i];
@@ -73,6 +106,8 @@ export function guardMove(
     const side = h.x * g.y - h.y * g.x < 0 ? -1 : 1;
     const back = { x: -h.x - side * h.y, y: -h.y + side * h.x }; // −h turned 45° toward that side, length √2
     to = add(o1, scale(back, TRAIL / Math.SQRT2));
+    // Reacting late, the defender may not get there: they end the cut further behind.
+    if (chase && chase.runnerSpeed > 0 && chases(frames, i, defender, guarded)) to = caughtOut(frames, i, defender, to, chase);
   } else {
     to = add(o1, sub(d0, o0));
   }
@@ -117,6 +152,13 @@ function straightIsClear(o0: Vec, oc: Vec, o1: Vec, d0: Vec, d1: Vec): boolean {
   return true;
 }
 
+/** How a defender chases `guarded` in step i: the play's timing and their player's speed (which no defender changes). */
+function chaseIn(play: Play, i: number, guarded: string): Chase {
+  if (!play.frames[i].positions[guarded] || !play.frames[i - 1].positions[guarded]) return { ...defenseOf(play), runnerSpeed: 0 };
+  const planted = i > 1 && !!play.frames[i - 2].positions[guarded] && moves(leg(play, i - 1, guarded));
+  return { ...defenseOf(play), runnerSpeed: steadySpeed(leg(play, i, guarded), planted) };
+}
+
 /** Recompute every automatic defender in every step after the setup. */
 export function placeDefenders(play: Play): Play {
   const guarding = play.players.filter((p) => p.team === 'D' && p.guards);
@@ -126,7 +168,7 @@ export function placeDefenders(play: Play): Play {
     for (const d of guarding) {
       const f = frames[i];
       if (isManual(f, d.id)) continue;
-      const move = guardMove(frames, i, d.id, d.guards!, play.open);
+      const move = guardMove(frames, i, d.id, d.guards!, play.open, chaseIn(play, i, d.guards!));
       if (!move) continue;
       const curves = { ...f.curves };
       if (move.bend) curves[d.id] = move.bend;
@@ -148,7 +190,7 @@ export function upgradeDefenders(play: Play): Play {
     if (i === 0) return f;
     const manual: Record<string, true> = { ...f.manual };
     for (const d of guarding) {
-      const move = guardMove(play.frames, i, d.id, d.guards!, play.open);
+      const move = guardMove(play.frames, i, d.id, d.guards!, play.open, chaseIn(play, i, d.guards!));
       const bend = f.curves[d.id];
       const same =
         move &&
@@ -159,4 +201,9 @@ export function upgradeDefenders(play: Play): Play {
     return Object.keys(manual).length ? { ...f, manual } : f;
   });
   return { ...play, version: 2, frames };
+}
+
+/** The play with other defense timing, defenders re-placed to match (the comparison page). */
+export function withDefense(play: Play, timing: DefenseTiming): Play {
+  return setDefenseOf(placeDefenders(setDefenseOf({ ...play }, timing)), timing);
 }

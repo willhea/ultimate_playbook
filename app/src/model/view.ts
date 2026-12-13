@@ -4,14 +4,15 @@ import { FULL_VIEW, VIEW_ASPECT, type ViewBox } from './field';
 const PAD = 7;
 const MIN_WIDTH = 48;
 
-/** A close-up that contains every position the play uses, at the field's aspect ratio. */
-export function fitView(play: Play): ViewBox {
+/** A close-up that contains every position the play uses (or just these players'), at the field's aspect ratio. */
+export function fitView(play: Play, only?: string[]): ViewBox {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
   for (const f of play.frames) {
-    for (const p of Object.values(f.positions)) {
+    for (const [id, p] of Object.entries(f.positions)) {
+      if (only && !only.includes(id)) continue;
       minX = Math.min(minX, p.x);
       maxX = Math.max(maxX, p.x);
       minY = Math.min(minY, p.y);

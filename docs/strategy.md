@@ -113,7 +113,7 @@ out; a play overrides it per play, step or player, and dragging by hand still wi
 | 3 | **Vert stack** | The starting shape | 15 yd deep (#38), 5 yd apart; O3 5 yd to the break side of the thrower; each cutter 0.4 yd further toward the break side. Angles the other way when the disc is near the break sideline |
 | 4 | **Dump spot** | Where the dump stands | 10 yd to the break side, 2 yd behind the thrower |
 | 5 | **Stance** auto / even / front / deep | Where a defender plays their player | **Auto:** open side, about 2 yd of grass, even near the disc, deep by about 24 yd downfield; marks only after the catch. **Front:** fully between the cutter and the disc |
-| 6 | **Beaten by N yd** | Ground a defender loses on the plant | Chosen on the comparison page |
+| 6 | **Beaten by N yd** | Ground a defender loses on the plant | Follows from the reaction delay and how fast the defender chases; the comparison page shows it for each setting |
 | 7 | **Reaction delay** | How late a defender reacts | Chosen on the comparison page |
 | 8 | **Cut** (legs and plant points) | A set-up leg, a hard plant, then the cut. Straight legs; curves only to adjust to the disc | From the back of the stack: a set-up of about 10 yd, diagonally into the open side away from the stack, then take what the defender gives |
 | 9 | **Cut kind** in / deep / break / upline / dump | The direction of the cut | The play gives the spot |
@@ -278,9 +278,10 @@ Vertical stack only. Each step is small enough to review in one sitting and merg
    1. ~~**No stopping between steps, and plants**~~ (built, November 2026): players carry
       their speed from one step into the next, and plant where a run changes direction
       (#24). A set-up and a cut are two steps; the plant is where they meet.
-   2. **Defenders react a beat late** and lose ground on a plant (#26), with the
-      **comparison page**: the same cut side by side, three reaction delays × two amounts
-      of ground lost, at a hidden address on the live site.
+   2. ~~**Defenders react a beat late**~~ (built, December 2026) and lose ground on a plant
+      (#26), with the **comparison page** (`#compare=defense` on the live site): the same
+      cut side by side, three reaction delays × two chasing paces. Ground lost follows from
+      those two.
    3. **Throws:** lead passes to space, throw type, shape and pace (#25), and a look at
       "released on the plant".
 5. **Checks** (#37): a throw too close to a defender or on the defender's side, a cut
@@ -294,7 +295,7 @@ Vertical stack only. Each step is small enough to review in one sitting and merg
 
 ## Questions for the next sessions
 
-- Reaction delay and ground lost on a plant: pick on the comparison page.
+- Reaction delay and chasing pace: pick a letter on the comparison page (`#compare=defense`).
 - "Released on the plant" as the default throw timing: confirm after seeing it.
 - How near the break sideline the stack's angle flips (the app uses 12 yd for now).
 - In portrait on a phone the field fills only a strip of the screen: turn it so the offense
