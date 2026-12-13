@@ -19,7 +19,7 @@ import {
   quad,
   smoothstep,
 } from './geometry';
-import { join, leg, legDirection, momentAt, profile, type Moment } from './motion';
+import { join, legDirection, momentAt, stepMotion, type Moment } from './motion';
 
 /** The disc is carried slightly in front of and to the right of the holder. */
 const HAND_REACH = 0.95;
@@ -237,18 +237,33 @@ export function evaluate(play: Play, time: number): PlayView {
     // standing facing as they stop or plant. Someone running on through the end of a
     // step keeps facing (mostly) where they run, turning through the halfway direction
     // between the two legs.
-    const l = leg(play, i, id);
-    const { ta, td, duration: T } = profile(play, i, id);
-    const { t, param } = moments[id];
+    const motion = stepMotion(play, i, id);
     const w0 = runWeightAt(play, i - 1, id);
+    if (moments[id].t < motion.delay) {
+      // A defender reacting late: still carrying on the old way, slowing to a plant (or still standing).
+      const anchor = standingFacing(play, i - 1, id);
+      if (!motion.overrun) return anchor;
+      const run = motion.overrun.dir;
+      const w = w0 * (1 - moments[id].t / motion.delay);
+      return normalizeAngle(anchor + closestTurn(angleDiff(anchor, run), angleDiff(anchor, run)) * w);
+    }
+    const l = motion.main;
+    const { ta, td, duration: T } = motion.profile;
+    const t = moments[id].t - motion.delay;
+    const { param } = moments[id];
+    const wStart = motion.delay > 0 ? 0 : w0;
     const w1 = runWeightAt(play, i, id);
-    const runAtStart = w0 > 0 ? join(play, i - 1, id).dir : legDirection(l, 0);
+    const runAtStart = wStart > 0 ? join(play, i - 1, id).dir : legDirection(l, 0);
     const runAtEnd = w1 > 0 ? join(play, i, id).dir : legDirection(l, 1);
     let run = legDirection(l, param);
     let w = 1;
-    if (t < ta) {
+    if (t >= T) {
+      // Done early (a defender holding the mark they hustled to).
+      w = w1;
+      run = runAtEnd;
+    } else if (t < ta) {
       const f = t / ta;
-      w = w0 + (1 - w0) * f;
+      w = wStart + (1 - wStart) * f;
       run = angleLerp(runAtStart, run, f);
     } else if (t > T - td) {
       const f = (T - t) / td;

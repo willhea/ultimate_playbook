@@ -5,7 +5,7 @@ import { createPlay } from './defaults';
 import { addStep, movePlayer, setFacing, updateFrame } from './edit';
 import { evaluate, frameTimes, staticFacing } from './engine';
 import { angleDiff, angleTo, dist } from './geometry';
-import { join, leg, PLANT_RAMP, profile, speedAt, START_RAMP, travelled } from './motion';
+import { join, PLANT_RAMP, profile, speedAt, START_RAMP, stepMotion, travelled } from './motion';
 import { anyPlay } from '../test/arbitraries';
 
 /** O7 runs `first` in step 1 and `second` in step 2, from (70, 20), each step 2 s. */
@@ -82,8 +82,7 @@ describe('motion, for any play', () => {
       fc.property(anyPlay, (play) => {
         for (let i = 1; i < play.frames.length; i++) {
           for (const p of play.players) {
-            const prof = profile(play, i, p.id);
-            const l = leg(play, i, p.id);
+            const { profile: prof, main: l } = stepMotion(play, i, p.id);
             expect(travelled(prof, l.duration)).toBeCloseTo(l.length, 6);
             expect(prof.vc).toBeGreaterThanOrEqual(0);
             let last = 0;
@@ -105,8 +104,10 @@ describe('motion, for any play', () => {
         for (let k = 1; k < play.frames.length - 1; k++) {
           for (const p of play.players) {
             const end = profile(play, k, p.id);
-            const start = profile(play, k + 1, p.id);
-            expect(speedAt(end, end.duration)).toBeCloseTo(speedAt(start, 0), 9);
+            const next = stepMotion(play, k + 1, p.id);
+            // A defender reacting late starts the step still running the old way.
+            const startSpeed = next.overrun ? next.overrun.speed : next.delay > 0 ? 0 : speedAt(next.profile, 0);
+            expect(speedAt(end, end.duration)).toBeCloseTo(startSpeed, 9);
           }
         }
       }),

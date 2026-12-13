@@ -1401,3 +1401,118 @@ input[type='range'] {
   transform-origin: top left;
   background: var(--ground);
 }
+
+/* The comparison page for defender timing (#compare=defense). */
+#root:has(> .compare) {
+  height: auto;
+}
+
+.compare {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+.compare-head h1 {
+  margin: 2px 0 6px;
+  font: 600 28px/1.1 var(--font-display);
+}
+
+.compare-intro {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.compare-controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 12px 0;
+  padding: 10px 0;
+  background: var(--ground);
+}
+
+.compare-scrub {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 10px;
+}
+
+.compare-scrub input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.compare-time {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-cell {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.compare-cell.is-current {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.compare-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.compare-key {
+  font: 700 22px/1 var(--font-display);
+  color: var(--accent);
+}
+
+.compare-now {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field-compare {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.compare-result {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
