@@ -16,6 +16,9 @@ const setup = stackPositions(stack, { x: 40, y: 20 });
 // where the cutter has the most room to build speed. The exceptions are end-zone sets
 // and break-side cuts, which come from the front.
 
+// Everyone has a job (decision #41): while O7 and O6 cut, the rest hold the lane open, then
+// move up with the disc. `start` and `finish` are seconds into the step.
+
 export const underThenDeep: PlayScript = {
   title: 'Vertical stack: back cuts under, then deep',
   setup: {
@@ -28,7 +31,7 @@ export const underThenDeep: PlayScript = {
     {
       name: 'O7 sets up',
       notes:
-        'O7 takes about 10 yards out into the open side, away from the stack, to get clear of it. That opens the whole field for a deep cut or an in cut, and makes D7 choose. D7 stays on the open side and respects the deep threat.',
+        'O7 takes about 10 yards out into the open side, away from the stack, to get clear of it. That opens the whole field for a deep cut or an in cut, and makes D7 choose. D7 stays on the open side and respects the deep threat. The rest of the stack holds still to keep the lane open, and O2 is there if O1 needs the dump.',
       duration: 1.6,
       runs: {
         O7: { from: 'O7', open: 9, ahead: 4 },
@@ -38,10 +41,16 @@ export const underThenDeep: PlayScript = {
     },
     {
       name: 'O7 plants and cuts in',
-      notes: 'O7 plants hard and cuts back toward the disc in the open-side lane, away from the stack. O1 hits them with the flick.',
+      notes:
+        'O7 plants hard and cuts back toward the disc in the open-side lane, away from the stack. O1 hits them with the flick. While the disc is in the air, O6 steps out into the space O7 left, ready to go deep, and the handlers start moving up.',
       duration: 3.4,
       runs: {
         O7: { x: 55, y: 28 },
+        O6: { to: { from: 'O6', open: 6, ahead: 4 }, start: 1.8 },
+        // Placed by hand: D6 stays on the open side of O6, about level, watching the in cut.
+        D6: { to: { from: 'O6', open: 4, ahead: 1.5 }, start: 2 },
+        O1: { to: { from: 'O1', ahead: 7 }, start: 1.8 },
+        O2: { to: { from: 'O2', ahead: 5 }, start: 2.2 },
       },
       throwTo: 'O7',
       release: 0.45,
@@ -49,14 +58,19 @@ export const underThenDeep: PlayScript = {
     },
     {
       name: 'O6 goes deep',
-      notes: 'The next cutter from the back attacks the space behind the defense, and O7 puts up the huck.',
-      duration: 3.8,
+      notes:
+        'O6 goes as O7 catches it. O7 looks up and puts up an outside-in flick that swings wide of D6 and drops deep in the end zone, so O6 runs onto it with their body between D6 and the disc. O1 comes up to be the dump, O2 fills in behind, and the stack moves up to re-form ahead of the disc.',
+      duration: 4.8,
       runs: {
-        O6: { x: 93, y: 22 },
+        O6: { x: 104, y: 17 },
+        O1: { to: { from: 'disc', break: 10, back: 2 }, finish: 2.2 },
+        O2: { to: { from: 'disc', break: 18, back: 6 }, finish: 2.8 },
+        O3: { to: { from: 'O3', ahead: 11 }, start: 0.9, finish: 3.4 },
+        O4: { to: { from: 'O4', ahead: 11 }, start: 0.6, finish: 3.1 },
+        O5: { to: { from: 'O5', ahead: 11 }, start: 0.3, finish: 2.8 },
       },
       throwTo: 'O6',
-      throw: { pace: 'huck' },
-      throwBend: { x: -2, y: 5 },
+      throw: { shape: 'big', pace: 'huck' },
     },
   ],
 };

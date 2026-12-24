@@ -6,7 +6,8 @@
  */
 import type { Play } from './types';
 import { FIELD, FIELD_MARGIN, PLAYER_RADIUS } from './field';
-import { controlPoint, dist, pathLength } from './geometry';
+import { dist, pathLength } from './geometry';
+import { leg } from './motion';
 
 export { pathLength };
 import { pathPos, throwFlight } from './engine';
@@ -94,7 +95,8 @@ export function validatePlay(play: Play): Issue[] {
       const p0 = prev.positions[p.id];
       const p1 = f.positions[p.id];
       if (!p0 || !p1) continue;
-      const speed = pathLength(p0, controlPoint(p0, p1, f.curves[p.id]), p1) / f.duration;
+      const run = leg(play, k, p.id);
+      const speed = run.length / run.duration;
       if (speed > MAX_RUN_SPEED) add('warning', 'too-fast', k, [p.id], `${p.id} runs ${speed.toFixed(1)} yd/s; that's faster than a person can run.`);
     }
 

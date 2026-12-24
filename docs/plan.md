@@ -22,8 +22,20 @@ continue in a fresh session with no other context. Update it when a step lands.
       The coach compares "released on the plant" with today's late release at
       https://willhea.github.io/ultimate_playbook/#compare=release and says a letter A–D.
 
-   **Next:** set the two letters the coach picks, then **checks** (step 5 in
-   [`strategy.md`](strategy.md#recommended-order-updated-after-the-strategy-session)).
+   3. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
+      decisions #40–#42), the model for the other plays:
+      - **Rules** (`src/model/rules.ts`), checked in tests and by `npm run play`: a throw stays
+        clear of defenders, the receiver beats their defender to the disc, a huck lands
+        deep, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
+      - **Disc flight** (`src/model/flight.ts`): slows down, curves late.
+      - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
+        a player waits, runs, then stands. Their defender follows, a reaction later. The
+        editor keeps it but has no control for it yet.
+      - Still to do: defenders beaten by a long gain should sprint back downfield of the disc.
+
+   **Next:** the coach's corrections to that play, then the other three vertical plays the
+   same way. Also set the two letters the coach picks.
 3. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
@@ -37,7 +49,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 169 unit tests (about 4 s, including two fuzzers) and 25 browser tests (about 22 s). CI runs both on every pull request and on `main`.
+- **Tests:** 189 unit tests (about 4 s, including two fuzzers) and 25 browser tests (about 22 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.

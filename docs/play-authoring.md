@@ -102,6 +102,9 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
 - **`runs`**: where a player ends the step, either a spot or `{ "to": spot, "bend": { "x", "y" } }`.
   The bend is an offset from the middle of the straight path, which curves the run. No bend
   means a straight run.
+  A run can also take only part of the step: `{ "to": spot, "start": 0.6, "finish": 2.4 }`,
+  in seconds into the step. The player waits, runs, then stands watching the play. Use it so
+  players don't all move at once. Their defender follows, a reaction later.
 - **`throwTo`**: who catches the disc in this step.
 - **`throw`** (optional) says the throw in coaching words (decision #36):
   `{ "kind": "flick", "shape": "slight", "pace": "normal" }`, each optional.
@@ -159,6 +162,13 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   disc), defenders face their player, the offense faces the disc.
 
 ## The coach's rules (from the decisions)
+
+- **Everyone has a job** (#41): the players not cutting hold the lane open, come up to be the
+  dump, or re-form the stack ahead of the disc. "Back cuts under, then deep" is the model.
+- **The rules in `src/model/rules.ts` hold** (#40). `npm run play` lists any the draft breaks,
+  as "Rule · …" lines.
+- **A huck goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
+  with the receiver's body between their defender and the disc.
 
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side
   cuts come from the front (decision #7; a test enforces it for the built-in plays).

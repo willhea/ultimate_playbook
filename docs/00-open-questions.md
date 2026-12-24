@@ -50,6 +50,16 @@ The coach watched the vertical-stack plays and set direction. Details and the fe
 | 37 | Checks | **Checks are code, so they cost nothing to run.** | Bad throw angles and cuts through the stack (picks) are flagged by `validatePlay`, with deliberately bad plays in the tests to prove the checks catch them. |
 | 38 | Break-side cut from the front; stack depth | **The front of the stack cuts flat across to the break side, and the thrower hits them with an inside-out flick (or an overhead) that goes past the mark's low hand, the hard part, then bends back into the cutter's path. It punishes D3 for cheating into the open side. A backhand would have to go around the mark. This throw has to be on for the stack to work, so the vertical stack stands 15 yd deep by default (was 12).** The real throw usually needs the thrower to step out with the pivot, but step-outs aren't drawn: "these are dots on a board". | `DEFAULT_STACK.vertical.depth` is 15. The built-in play: O3 cuts 8 yd flat to the break side, the disc goes up as the cut starts and leaves toward the break side, skimming the mark, then flattens into O3. With O3 15 yd out, the automatic D3 plays a little deep (about 1.5 yd). |
 
+### Realistic plays and rules (December 2026)
+
+(#39 is the 3D view, decided in its own piece of work.)
+
+| # | Question | Decision | Effect on the spec |
+|---|----------|----------|--------------------|
+| 40 | How do we keep plays realistic? | **Write the rules of good ultimate down, and enforce them with tests.** In the coach's words: rules for defenders, throws and offensive play, which can also be learned from studying high-level play. | `src/model/rules.ts`: one plain function per rule, each with its numbers beside it. A rule starts as a check that fails on the play as it was; then the play is rebuilt to pass. This comes with each play, not as a separate step after them (it was "checks first" in #37). |
+| 41 | What do the other players do? | **Everyone on the field is moving and doing a job,** as in a real game. | Players can start and stop at different times within a step (`start` and `finish` in a script). The stack re-forms during a play, which #28 had left for later. The jobs in "back cuts under, then deep" are Claude's first draft, for the coach to correct. |
+| 42 | How does the disc fly, and where? | **Like a disc, not a ball. A deep throw goes outside-in around the defender and lands deeper in the end zone, where the receiver can box the defender out with their body.** | `src/model/flight.ts`: it leaves fast and slows down, and curves most late. The exact shape and the rules' distances are first guesses. |
+
 ## Proposed defaults (say if you disagree)
 
 - **Automatic facing,** so you rarely have to set it by hand:
