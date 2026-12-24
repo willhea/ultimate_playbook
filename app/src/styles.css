@@ -1202,7 +1202,52 @@ input[type='range'] {
 
 .watch-stage {
   grid-area: stage;
+  position: relative;
   min-width: 0;
+}
+
+/* The board keeps the field's shape; 3D takes a taller picture. */
+.watch.is-3d .watch-stage {
+  height: min(56vh, 620px);
+}
+
+/* On a phone held upright, leave room for the notes. */
+@media (orientation: portrait) and (max-width: 760px) {
+  .watch.is-3d .watch-stage {
+    height: 40vh;
+  }
+}
+
+.watch-3d-wait {
+  margin: 0;
+  padding: 24px 16px;
+}
+
+/* Board or 3D, in the corner of whichever is showing. */
+.watch-view {
+  position: absolute;
+  right: 8px;
+  bottom: 12px;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: rgb(18 40 25 / 0.82);
+}
+
+.watch-view button {
+  min-width: 52px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 600 14px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.watch-view button[aria-pressed='true'] {
+  background: #fff;
+  color: #17201a;
 }
 
 .watch-stage .field-watch {
@@ -1338,6 +1383,11 @@ input[type='range'] {
 
   .watch-stage .field-watch {
     width: min(100cqw, 100cqh * 116 / 47);
+  }
+
+  .watch.is-3d .watch-stage {
+    display: block;
+    height: auto;
   }
 }
 

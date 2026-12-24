@@ -3,6 +3,7 @@
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */
+import { lazy, Suspense, useState } from 'react';
 import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
@@ -10,6 +11,10 @@ import { stepLabel } from '../model/edit';
 import { fitView } from '../model/view';
 import { Field } from './Field';
 import { Icon } from './Icon';
+
+const View3D = lazy(() =>
+  import('./View3D').catch(() => ({ default: () => <p className="watch-3d-wait">The 3D view didn’t load. Check your connection, then reload the page.</p> })),
+);
 
 interface Props {
   play: Play;
@@ -33,9 +38,10 @@ export function Watch({ play, playback, guest, notice, onPlays, onShare, onCopy,
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
   const steps = play.frames.length - 1;
+  const [in3d, setIn3d] = useState(false);
 
   return (
-    <div className="watch">
+    <div className={`watch ${in3d ? 'is-3d' : ''}`}>
       <header className="watch-bar">
         <button type="button" className="btn btn-quiet" onClick={onPlays}>
           <Icon name="list" size={16} /> Plays
@@ -55,17 +61,31 @@ export function Watch({ play, playback, guest, notice, onPlays, onShare, onCopy,
       )}
 
       <section className="watch-stage" aria-label="Field">
-        <Field
-          play={play}
-          view={view}
-          viewBox={fitView(play)}
-          editIndex={null}
-          selectedId={null}
-          showRoutes
-          showForce
-          time={playback.time}
-          className="field-watch"
-        />
+        {in3d ? (
+          <Suspense fallback={<p className="watch-3d-wait">Loading 3D…</p>}>
+            <View3D play={play} time={playback.time} />
+          </Suspense>
+        ) : (
+          <Field
+            play={play}
+            view={view}
+            viewBox={fitView(play)}
+            editIndex={null}
+            selectedId={null}
+            showRoutes
+            showForce
+            time={playback.time}
+            className="field-watch"
+          />
+        )}
+        <div className="watch-view" role="group" aria-label="View">
+          <button type="button" aria-pressed={!in3d} onClick={() => setIn3d(false)}>
+            Board
+          </button>
+          <button type="button" aria-pressed={in3d} onClick={() => setIn3d(true)}>
+            3D
+          </button>
+        </div>
       </section>
 
       <section className="watch-step" aria-live="polite">

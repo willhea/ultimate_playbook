@@ -77,3 +77,40 @@ test('preview a play on a phone, upright and sideways, from a computer (decision
   await expect(preview).toBeHidden();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Draft: dump and swing');
 });
+
+test('watch a play in 3D: look around, step through it, and go back to the board (decision #39)', async ({ app, page }) => {
+  const play = createDemoPlay();
+  await app.openLink(`play=${await encodePlay(play)}`);
+  await app.button('3D').click();
+  const canvas = page.getByRole('img', { name: `${play.title} in 3D` });
+  await expect(canvas).toBeVisible();
+  await expect(app.watchField).toHaveCount(0);
+
+  // The picture is drawn, and changes when the camera or the play moves (what it shows is for `npm run screenshots`).
+  const picture = async () => (await canvas.screenshot()).toString('base64');
+  /** Do something, and wait for the picture to change. */
+  const changes = async (act: () => Promise<unknown>) => {
+    const before = await picture();
+    await act();
+    await expect.poll(picture).not.toBe(before);
+  };
+  await changes(() => app.button('Sideline').click());
+  await expect(app.button('Sideline')).toHaveAttribute('aria-pressed', 'true');
+
+  // Taking hold of the picture frees the camera from wherever it is.
+  const box = (await canvas.boundingBox())!;
+  await changes(async () => {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 150, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+  });
+  await expect(app.button('Free')).toHaveAttribute('aria-pressed', 'true');
+
+  await changes(() => app.button('Next step').click());
+  await expect(page.getByText(`Step 1 of ${play.frames.length - 1}`)).toBeVisible();
+
+  await app.button('Board').click();
+  await expect(app.watchField).toBeVisible();
+  await expect(page.getByText(`Step 1 of ${play.frames.length - 1}`)).toBeVisible();
+});
