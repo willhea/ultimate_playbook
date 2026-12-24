@@ -119,7 +119,7 @@ export const breakSideFromFront: PlayScript = {
       name: 'O3 cuts flat to the break side',
       notes:
         'O3 makes a flat cut across to the break side. O1 throws as the cut starts: an inside-out flick past the mark’s low hand, the hard part, that bends back into O3’s path. It only works if that angle is open, and it has to be on for the stack to work. A backhand would have to go around the mark.',
-      duration: 1.3,
+      duration: 1.6,
       runs: {
         O3: { from: 'O3', break: 8 },
       },

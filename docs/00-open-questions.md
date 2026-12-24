@@ -61,7 +61,7 @@ The coach watched the vertical-stack plays and set direction. Details and the fe
 
 ## Still open (none of these block the MVP)
 
-- **Reaction delay and ground lost on a plant** (decision #26): chosen on a comparison page once the new motion exists.
+- **Reaction delay and chasing pace** (decision #26): built with first guesses (0.35 s late, chasing at full speed). The coach picks on the comparison page, `#compare=defense` on the live site. Ground lost isn't set directly: it follows from how late a defender reacts and how fast they chase (setting it directly made defenders outrun their player to keep to it).
 - **Release "on the plant" as the default** (decision #36): the coach wants to see it first.
 - **How near the break sideline the stack's angle flips** (decision #28). The app uses 12 yd as a first guess.
 - ~~Where the dump's defender stands.~~ **Guarding the upline, shaded toward the thrower, to take away the upline cut and the around swing.** True of dump defenders in a vertical stack generally. Built: D2 starts downfield of O2, halfway between "downfield" and "toward O1".

@@ -14,10 +14,11 @@ continue in a fresh session with no other context. Update it when a step lands.
    (step 3: the new setup, marks after the catch, relative positions). **Now: motion and
    throws** (step 4), in three pull requests:
    1. ~~no stopping between steps, and plants where a run changes direction~~ (built);
-   2. **next:** defenders reacting a beat late and losing ground on a plant, with a
-      comparison page (the same cut side by side, three delays × two amounts of ground
-      lost) so the coach can pick the values;
-   3. throws: lead passes, release "on the plant", and the throw words (flick, backhand,
+   2. ~~defenders reacting a beat late and losing ground on a plant~~ (built, with first
+      guesses). The coach picks the values on the comparison page,
+      https://willhea.github.io/ultimate_playbook/#compare=defense (the same cut side by
+      side, three delays × two chasing paces), and says a letter A–F;
+   3. **next:** throws: lead passes, release "on the plant", and the throw words (flick, backhand,
       overhead; straight, slight, big, IO, OI; hard, normal, floaty, huck).
 3. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
@@ -32,7 +33,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 146 unit tests (about 3 s, including two fuzzers) and 23 browser tests (about 25 s). CI runs both on every pull request and on `main`.
+- **Tests:** 152 unit tests (about 4 s, including two fuzzers) and 24 browser tests (about 20 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
@@ -199,9 +200,37 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
         while steps flow into each other.
       - Seen in the numbers: the clear in "clear, then the next cut" peaks at 9.4 yd/s (D7
         10): the step is short for the distance. For the rebuild (step 5 below).
-   2. **Next: defenders react a beat late** and lose ground on a plant, with the
-      comparison page for the values (#26).
-   3. **Throws:** lead passes, release "on the plant" (#36), throw type, shape and pace (#25).
+   2. ~~**Defenders react a beat late**~~ and lose ground on a plant (#26). Built (December
+      2026), in `src/model/motion.ts` (how a defender moves) and `src/model/defenders.ts`
+      (where they end up), with the values in `src/model/defense.ts`:
+      - Two values, `reaction` (s) and `pace` (the defender's chasing speed as a share of
+        their player's). First guesses: 0.35 s and full speed. **Ground lost isn't a value:**
+        the decision named it, but setting it directly forced defenders to outrun their
+        player to keep to it (D7 at 9.9 yd/s chasing O7 at 8.3). Now it follows from the two
+        values, and the comparison page shows it as "beaten by N yd at the catch".
+      - When their player starts running or plants (turns more than 60°), a defender reacts
+        `reaction` s late (at most half the step). A defender who was running carries on the
+        old way for that long, slowing to a plant; one who was standing waits. Then they
+        drive out and run straight at their trail spot, getting as far as `pace` × their
+        player's speed allows (`caughtOut`). Their player's speed is worked out from that
+        step alone, so editing a later step never moves an earlier one.
+      - No late reaction for a defender who is **marking**, or who is **already ahead of the
+        run** (a mark the thrower cuts past in a give-and-go: waiting made D1 and O1 run
+        through each other in "dump and swing").
+      - **Hustle to the mark:** a defender stepping up to mark runs at 6 yd/s
+        (`MARK_HUSTLE`) and holds the mark, so it's set before the throw even in a long step.
+      - **The comparison page** is `#compare=defense` (hidden: no link to it), optionally
+        `&play=<playbook slug>`; by default it shows the first two steps of "under, then
+        deep". Six versions, A–F, play on one clock with ½ and ¼ speed. The
+        values compared are `COMPARE` in `defense.ts`; "now" marks `DEFENSE`.
+      - The break-side play's cut step went from 1.3 s to 1.6 s: with smooth motion, O3
+        peaked at 11.4 yd/s.
+      - Changing a step's duration now re-places the automatic defenders (found by the
+        edit fuzzer).
+      - Known, for later: the editor draws a defender's route straight and doesn't show the
+        carry-on before the plant; nothing checks top speed (only average speed), and the
+        clear in "clear, then the next cut" is still fast.
+   3. **Next: throws:** lead passes, release "on the plant" (#36), throw type, shape and pace (#25).
 4. **Checks:** bad throw angles, cuts through the stack.
 5. **Rebuild the four vertical plays** with the coach, then the end-zone play (front cuts
    first; the cut-from-the-back test then needs an end-zone exemption, by title or tag).

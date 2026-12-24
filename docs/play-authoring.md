@@ -129,6 +129,13 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   step leaves them standing. Getting going from standing takes about 0.6 s. A step's
   `duration` covers the whole leg, so a short step for a long run means a fast run: a 10 yd
   set-up in 1.6 s peaks at about 8 yd/s.
+- **Defenders react a beat late** (#26): when their player starts running or plants, a
+  defender chasing from behind keeps going the old way for about 0.35 s (or stands, if they
+  were standing), then plants and chases. They lose ground because of that, not by a set
+  amount, so a sharper or quicker cut beats them by more. A defender already ahead of the run
+  (a mark the thrower cuts past) doesn't wait. A defender stepping up to mark hustles there
+  and sets the mark before the throw. The values are first guesses until the coach picks on
+  the comparison page (`#compare=defense` on the live site).
 - **Facing:** runners face where they run (on a hard plant a cutter glances back at the
   disc), defenders face their player, the offense faces the disc.
 
@@ -155,5 +162,5 @@ So a script describes the offense, and any deliberate defense, and nothing else:
 - **Talk to the coach in relative terms** too: "O2 is 10 yd break side, 2 yd behind O1",
   not coordinates (#30).
 
-Some of these the app doesn't do yet (reaction timing, lead passes).
+Some of these the app doesn't do yet (lead passes).
 The order they'll arrive in is in [`strategy.md`](strategy.md#recommended-order-updated-after-the-strategy-session).

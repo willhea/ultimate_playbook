@@ -6,15 +6,20 @@ import { GUARD_GAP, guardSpot, markSpot } from './formations';
 import { dist } from './geometry';
 import { evaluate, frameTimes } from './engine';
 import { PLAYER_RADIUS } from './field';
-import { TRAIL } from './defenders';
+import { TRAIL, withDefense } from './defenders';
+import { DEFENSE } from './defense';
+import { join, stepMotion } from './motion';
+import { evaluate as at } from './engine';
 import { exportPlay, importPlay } from './storage';
 import { buildPlay, stepScript } from '../test/arbitraries';
 
 const oneStep = () => addStep(createPlay(), 0);
+/** Where defenders end up when they react instantly and can always keep up: the shape of the trail, before any ground lost (tested below). */
+const onTime = (play: ReturnType<typeof oneStep>) => withDefense(play, { reaction: 0, pace: 100 });
 
 describe('automatic defenders', () => {
   it('trail a step behind a runner, and keep their spacing when their player stands still', () => {
-    const play = movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 });
+    const play = onTime(movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 }));
     const [setup, step] = play.frames;
     expect(dist(step.positions.D7, step.positions.O7)).toBeCloseTo(TRAIL, 5);
     expect(step.positions.D7.x).toBeGreaterThan(50); // behind O7, who ran back toward the disc
@@ -32,7 +37,8 @@ describe('automatic defenders', () => {
 
   it('stay close to their player all the way through a cut, swinging round behind them', () => {
     // O7 cuts under from the back; D7 starts on the deep, open side and ends trailing.
-    const play = movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 });
+    // The shape of the path, without the reaction delay (that's tested below).
+    const play = withDefense(movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 }), { reaction: 0, pace: 100 });
     const times = frameTimes(play);
     for (let k = 1; k < 20; k++) {
       const view = evaluate(play, (times[1] * k) / 20);
@@ -51,8 +57,7 @@ describe('automatic defenders', () => {
   });
 
   it('stay with their player while the disc is in the air, then step up to mark in the next step (decision #27)', () => {
-    let play = movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 });
-    play = setHolder(play, 1, 'O7');
+    let play = onTime(setHolder(movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 }), 1, 'O7'));
     const { D7, O7 } = play.frames[1].positions;
     expect(dist(D7, O7)).toBeCloseTo(TRAIL, 5); // still chasing on the catch, not crossing over to mark
     expect(D7.y).toBeGreaterThan(markSpot(O7).y); // on the open side of where the mark will stand
@@ -71,7 +76,7 @@ describe('automatic defenders', () => {
     let play = movePlayer(oneStep(), 1, 'D5', { x: 70, y: 30 });
     play = movePlayer(play, 1, 'O5', { x: 50, y: 10 });
     expect(play.frames[1].positions.D5).toEqual({ x: 70, y: 30 });
-    play = setManual(play, 1, 'D5', false);
+    play = onTime(setManual(play, 1, 'D5', false));
     expect(dist(play.frames[1].positions.D5, play.frames[1].positions.O5)).toBeCloseTo(TRAIL, 5);
   });
 
@@ -125,5 +130,85 @@ describe('automatic defenders', () => {
     curved.frames[1].curves.D6 = { x: 3, y: 3 };
     expect(importPlay(JSON.stringify(curved)).frames[1].manual).toEqual({ D7: true, D6: true });
     expect(movePlayer(play, 1, 'O7', { x: 60, y: 35 }).frames[1].positions.D7).toEqual({ x: 47, y: 31 });
+  });
+});
+
+describe('defenders react a beat late (decision #26)', () => {
+  const o7 = createPlay().frames[0].positions.O7;
+  /** O7 sets up 8 yd into the open side, then cuts back under toward the disc; each step 2 s. */
+  const setUpAndCut = () => {
+    let play = addStep(addStep(createPlay(), 0), 1);
+    play = movePlayer(play, 1, 'O7', { x: o7.x + 3, y: o7.y + 8 });
+    return movePlayer(play, 2, 'O7', { x: o7.x - 14, y: o7.y + 10 });
+  };
+  const timing = (reaction: number, pace: number) => ({ reaction, pace });
+
+  it('stand for the reaction time when their player starts a cut, then still end the step on time', () => {
+    const play = withDefense(movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 }), timing(0.4, 1));
+    const start = play.frames[0].positions;
+    const early = at(play, 0.3).players;
+    expect(early.D7.pos).toEqual(start.D7);
+    expect(dist(early.O7.pos, start.O7)).toBeGreaterThan(0.3);
+    expect(at(play, frameTimes(play)[1]).players.D7.pos).toEqual(play.frames[1].positions.D7);
+  });
+
+  it('carry on the old way through their player’s plant, then plant themselves', () => {
+    const play = withDefense(setUpAndCut(), timing(0.5, 1));
+    const motion = stepMotion(play, 2, 'D7');
+    expect(motion.delay).toBe(0.5);
+    expect(motion.overrun).not.toBeNull();
+    expect(motion.overrun!.dir).toBeCloseTo(join(play, 1, 'D7').dir, 9); // the way D7 was running into the end of the set-up
+    const atJoin = play.frames[1].positions.D7;
+    const late = at(play, 2 + 0.5).players.D7.pos;
+    // Still going the way D7 was running in the set-up, after O7 has turned back.
+    const dir = motion.overrun!.dir;
+    const ahead = (late.x - atJoin.x) * Math.cos((dir * Math.PI) / 180) + (late.y - atJoin.y) * Math.sin((dir * Math.PI) / 180);
+    expect(ahead).toBeGreaterThan(0.5);
+    expect(dist(late, motion.main.p0)).toBeLessThan(1e-9);
+  });
+
+  /** D7's top speed in step 2, measured from the animation. */
+  const topSpeed = (play: ReturnType<typeof setUpAndCut>, id: string) => {
+    const times = frameTimes(play);
+    let top = 0;
+    for (let t = times[1]; t < times[2]; t += 0.01) top = Math.max(top, dist(at(play, t).players[id].pos, at(play, t + 0.01).players[id].pos) / 0.01);
+    return top;
+  };
+
+  it('lose ground on a plant: they end the cut behind, rather than outrunning the cutter to catch up', () => {
+    const onTime = withDefense(setUpAndCut(), timing(0, 1));
+    const late = withDefense(setUpAndCut(), timing(0.35, 1));
+    const gap = (p: typeof late) => dist(p.frames[2].positions.D7, p.frames[2].positions.O7);
+    expect(gap(late)).toBeGreaterThan(gap(onTime) + 1);
+    expect(topSpeed(late, 'D7')).toBeLessThan(topSpeed(late, 'O7') * 1.05);
+    // A slower chase loses more.
+    const slower = withDefense(setUpAndCut(), timing(0.35, 0.9));
+    expect(gap(slower)).toBeGreaterThan(gap(late) + 0.5);
+    expect(topSpeed(slower, 'D7')).toBeLessThan(topSpeed(slower, 'O7') * 0.95);
+  });
+
+  it('don’t wait when they are already ahead of the run: a mark the thrower cuts past', () => {
+    // O1 throws to O2, then cuts upfield past D1.
+    let play = addStep(addStep(createPlay(), 0), 1);
+    play = setHolder(play, 1, 'O2');
+    const o1 = play.frames[1].positions.O1;
+    play = movePlayer(play, 2, 'O1', { x: o1.x + 12, y: o1.y - 8 });
+    expect(stepMotion(play, 2, 'D1').delay).toBe(0);
+  });
+
+  it('use the app’s timing unless told otherwise', () => {
+    const play = movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 });
+    expect(stepMotion(play, 1, 'D7').delay).toBe(DEFENSE.reaction);
+  });
+
+  it('hustle to set the mark after a catch, then hold it', () => {
+    let play = movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 });
+    play = setHolder(play, 1, 'O7');
+    play = addStep(play, 1);
+    const motion = stepMotion(play, 2, 'D7');
+    expect(motion.main.duration).toBeLessThan(play.frames[2].duration);
+    const times = frameTimes(play);
+    const mark = play.frames[2].positions.D7;
+    expect(at(play, times[1] + motion.main.duration + 0.01).players.D7.pos).toEqual(mark);
   });
 });
