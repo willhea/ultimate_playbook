@@ -115,6 +115,37 @@ pub fn angle_lerp(a: f64, b: f64, t: f64) -> f64 {
     normalize_angle(a + angle_diff(a, b) * t)
 }
 
+/// Blend two directions by mixing their unit vectors. Unlike `angle_lerp` it never jumps
+/// when the two directions are themselves changing over time. A small sideways nudge in the
+/// middle of the blend means an exact about-turn (very common: players in a stack stand in a
+/// straight line) still rotates smoothly, turning to the left of `a`, instead of flipping
+/// all at once.
+pub fn direction_blend(a: f64, b: f64, t: f64) -> f64 {
+    let ra = a * std::f64::consts::PI / 180.0;
+    let rb = b * std::f64::consts::PI / 180.0;
+    let nudge = t * (1.0 - t);
+    let x = (1.0 - t) * ra.cos() + t * rb.cos() - nudge * ra.sin();
+    let y = (1.0 - t) * ra.sin() + t * rb.sin() + nudge * ra.cos();
+    if x.hypot(y) < 1e-9 {
+        return angle_lerp(a, b, t);
+    }
+    normalize_angle(y.atan2(x) * 180.0 / std::f64::consts::PI)
+}
+
+/// Cubic ease-in-out, so players accelerate and slow down instead of moving like robots.
+pub fn ease_in_out(u: f64) -> f64 {
+    if u < 0.5 { 4.0 * u * u * u } else { 1.0 - (-2.0 * u + 2.0).powi(3) / 2.0 }
+}
+
+/// 0 up to `e0`, 1 from `e1`, easing between them.
+pub fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
+    if e1 <= e0 {
+        return if x >= e1 { 1.0 } else { 0.0 };
+    }
+    let t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 /// Direction from `a` to `b`, or `fallback` when the points coincide.
 pub fn angle_to(a: Vec2, b: Vec2, fallback: f64) -> f64 {
     angle_of(b - a, fallback)
@@ -158,6 +189,12 @@ mod tests {
         assert!(c.length() > 10.5);
         assert!(c.direction(0.0) > 0.0 && c.direction(0.0) < 90.0);
         assert!(c.direction(1.0) > 270.0);
+    }
+
+    #[test]
+    fn an_about_turn_goes_round_to_the_left_instead_of_flipping() {
+        assert!((direction_blend(0.0, 180.0, 0.5) - 90.0).abs() < 1e-9);
+        assert!(direction_blend(0.0, 180.0, 0.25) < direction_blend(0.0, 180.0, 0.75));
     }
 
     proptest! {

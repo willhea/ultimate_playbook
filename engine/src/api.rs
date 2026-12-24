@@ -5,22 +5,18 @@
 //! panic would take the whole engine down with it in the browser.
 
 use crate::defense::DefenseTiming;
+use crate::force::{ForceView, force_view};
 use crate::geometry::Vec2;
 use crate::model::{Incomplete, Play, RawPlay};
-use crate::motion::{Leg, Motion, Profile, StepMotion};
+use crate::motion::{Leg, Profile, StepMotion};
+use crate::playback::{PlayView, Playback};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
-/// A play ready to be asked about.
-struct Loaded {
-    play: Play,
-    motion: Motion,
-}
-
 #[derive(Default)]
 pub struct Engine {
-    plays: HashMap<u32, Loaded>,
+    plays: HashMap<u32, Playback>,
     last: u32,
 }
 
@@ -37,6 +33,14 @@ enum Request {
     Unload { handle: u32 },
     /// How everyone moves in every step.
     Motion { handle: u32 },
+    /// The time each frame is reached, seconds.
+    Times { handle: u32 },
+    /// Where everyone and the disc are `time` seconds in, and the force.
+    Evaluate { handle: u32, time: f64 },
+    /// Which way each player faces with the play stopped on each frame.
+    Standing { handle: u32 },
+    /// The throw into each frame, if there is one.
+    Throws { handle: u32 },
 }
 
 impl From<Incomplete> for String {
@@ -60,24 +64,27 @@ impl Engine {
         Ok(match request {
             Request::Load { play, timing } => {
                 let play = Play::try_from(&play)?;
-                let motion = Motion::new(&play, timing);
                 self.last += 1;
-                self.plays.insert(self.last, Loaded { play, motion });
+                self.plays.insert(self.last, Playback::new(play, timing));
                 json!(self.last)
             }
             Request::Unload { handle } => json!(self.plays.remove(&handle).is_some()),
             Request::Motion { handle } => motion_json(self.loaded(handle)?),
+            Request::Times { handle } => json!(self.loaded(handle)?.frame_times()),
+            Request::Evaluate { handle, time } => evaluate_json(self.loaded(handle)?, time),
+            Request::Standing { handle } => standing_json(self.loaded(handle)?),
+            Request::Throws { handle } => throws_json(self.loaded(handle)?),
         })
     }
 
-    fn loaded(&self, handle: u32) -> Result<&Loaded, String> {
+    fn loaded(&self, handle: u32) -> Result<&Playback, String> {
         self.plays.get(&handle).ok_or_else(|| format!("No play is loaded as {handle}."))
     }
 }
 
 /// `{ player id: { joins, steps } }`, in the shapes the TypeScript engine uses.
-fn motion_json(loaded: &Loaded) -> Value {
-    let Loaded { play, motion } = loaded;
+fn motion_json(loaded: &Playback) -> Value {
+    let Playback { play, motion } = loaded;
     let of = |p: usize| {
         let frames = 0..play.frames.len();
         let joins: Vec<Value> = frames
@@ -89,6 +96,58 @@ fn motion_json(loaded: &Loaded) -> Value {
         json!({ "joins": joins, "steps": steps })
     };
     play.players.iter().enumerate().map(|(p, player)| (player.id.clone(), of(p))).collect()
+}
+
+/// `{ view, force }`: the TypeScript engine's `PlayView` and `ForceView` (or null).
+fn evaluate_json(loaded: &Playback, time: f64) -> Value {
+    let view = loaded.evaluate(time);
+    let force = force_view(&loaded.play, &view).map(|f| force_json(&loaded.play, f));
+    json!({ "view": view_json(&loaded.play, &view), "force": force })
+}
+
+fn view_json(play: &Play, view: &PlayView) -> Value {
+    let players: serde_json::Map<String, Value> = play
+        .players
+        .iter()
+        .zip(&view.players)
+        .map(|(player, v)| (player.id.clone(), json!({ "pos": point(v.pos), "facing": v.facing })))
+        .collect();
+    let disc = json!({ "pos": point(view.disc.pos), "inFlight": view.disc.in_flight, "height": view.disc.height });
+    json!({ "players": players, "disc": disc, "index": view.index, "u": view.u })
+}
+
+fn force_json(play: &Play, f: ForceView) -> Value {
+    json!({
+        "thrower": play.players[f.thrower].id,
+        "mark": play.players[f.mark].id,
+        "breakSide": point(f.break_side),
+        "strength": f.strength,
+    })
+}
+
+/// `{ player id: [facing at each frame] }`.
+fn standing_json(loaded: &Playback) -> Value {
+    let play = &loaded.play;
+    let of = |p: usize| (0..play.frames.len()).map(|k| loaded.static_facing(k, p)).collect::<Vec<f64>>();
+    play.players.iter().enumerate().map(|(p, player)| (player.id.clone(), json!(of(p)))).collect()
+}
+
+/// One entry per frame, null where there's no throw. An infinite speed is null too: JSON has no infinity.
+fn throws_json(loaded: &Playback) -> Value {
+    let throw = |i: usize| {
+        loaded.throw_flight(i).map(|t| {
+            json!({
+                "from": point(t.from),
+                "to": point(t.to),
+                "release": t.release,
+                "caught": t.caught,
+                "speed": t.speed,
+                "catchAt": loaded.catch_at(i),
+                "releaseAt": loaded.release_at(i),
+            })
+        })
+    };
+    json!((0..loaded.play.frames.len()).map(throw).collect::<Vec<_>>())
 }
 
 fn step_json(s: &StepMotion) -> Value {
@@ -121,6 +180,18 @@ mod tests {
         assert!(engine.answer(br#"{"op":"motion","handle":1}"#).starts_with(r#"{"ok":{"O1""#));
         assert_eq!(engine.answer(br#"{"op":"unload","handle":1}"#), r#"{"ok":true}"#);
         assert!(engine.answer(br#"{"op":"motion","handle":1}"#).contains("error"));
+    }
+
+    #[test]
+    fn answers_about_the_play_at_any_time() {
+        let mut engine = Engine::default();
+        engine.answer(LOAD.as_bytes());
+        assert_eq!(engine.answer(br#"{"op":"times","handle":1}"#), r#"{"ok":[0.0]}"#);
+        assert_eq!(engine.answer(br#"{"op":"throws","handle":1}"#), r#"{"ok":[null]}"#);
+        assert_eq!(engine.answer(br#"{"op":"standing","handle":1}"#), r#"{"ok":{"O1":[0.0]}}"#);
+        let now = engine.answer(br#"{"op":"evaluate","handle":1,"time":1e300}"#);
+        assert!(now.contains(r#""force":null"#) && now.contains(r#""inFlight":false"#), "{now}");
+        assert!(engine.answer(br#"{"op":"evaluate","handle":2,"time":0}"#).contains("error"));
     }
 
     #[test]
