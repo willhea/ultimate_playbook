@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { examplePlays } from '../plays';
 import { scriptPlay, type PlayScript, type StepScript } from '../plays/script';
 import { underThenDeep } from '../plays/vertical';
-import { checkRules, dumpInReach, everyoneHasAJob, huckLandsDeep, receiverBeatsDefenderToDisc, throwClearOfDefenders } from './rules';
+import { checkRules, dumpInReach, everyoneHasAJob, receiverBeatsDefenderToDisc, throwClearOfDefenders } from './rules';
 
 /** "Under, then deep" with its last step changed. */
 const deep = (step: Partial<StepScript>): PlayScript => ({ ...underThenDeep, steps: [...underThenDeep.steps.slice(0, 2), { ...underThenDeep.steps[2], ...step }] });
@@ -20,10 +20,6 @@ const oldHuck = scriptPlay({
 describe('the rules catch what the coach saw', () => {
   it('a huck that crosses the defender', () => {
     expect(throwClearOfDefenders(oldHuck).map((b) => b.players)).toEqual([['O6', 'D6']]);
-  });
-
-  it('a huck that comes down at the goal line', () => {
-    expect(huckLandsDeep(oldHuck).map((b) => b.step)).toEqual([3]);
   });
 
   it('players who never move', () => {

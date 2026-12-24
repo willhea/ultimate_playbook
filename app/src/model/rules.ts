@@ -18,7 +18,7 @@ export interface RuleBreak {
   message: string;
 }
 
-export type RuleName = 'throw-clear-of-defenders' | 'receiver-beats-defender-to-disc' | 'huck-lands-deep' | 'dump-in-reach' | 'everyone-has-a-job';
+export type RuleName = 'throw-clear-of-defenders' | 'receiver-beats-defender-to-disc' | 'dump-in-reach' | 'everyone-has-a-job';
 
 /** The disc has to pass at least this far (yd) from the middle of any defender who could reach it. */
 export const CLEAR_OF_DEFENDER = 2.5;
@@ -28,10 +28,6 @@ export const OVERHEAD = 0.6;
 export const PAST_THE_MARK = 0.35;
 /** At the catch, the receiver's defender is at least this much further (yd) from the disc than the receiver. */
 export const BODY_POSITION = 2;
-/** A throw this long (yd) or longer is a huck. */
-export const HUCK = 30;
-/** A huck caught in the end zone comes down at least this far (yd) past the goal line. */
-export const HUCK_DEPTH = 6;
 /** After a catch short of the end zone, a dump is this far (yd) from the disc, level or behind, within this long (s). */
 export const DUMP_REACH = { min: 5, max: 13, within: 2 };
 /** Someone who never gets this far (yd) from where they started has no job in the play. */
@@ -98,18 +94,6 @@ export function receiverBeatsDefenderToDisc(play: Play): RuleBreak[] {
   });
 }
 
-/** A huck for a score leads the receiver into the end zone, not to the goal line. */
-export function huckLandsDeep(play: Play): RuleBreak[] {
-  return throwsIn(play)
-    .filter((t) => dist(t.from, t.to) >= HUCK && t.to.x >= GOAL_LINES[1] && t.to.x < GOAL_LINES[1] + HUCK_DEPTH)
-    .map((t) => ({
-      rule: 'huck-lands-deep' as const,
-      step: t.step,
-      players: [t.receiver],
-      message: `The huck to ${t.receiver} comes down ${(t.to.x - GOAL_LINES[1]).toFixed(1)} yd into the end zone. Lead them deeper.`,
-    }));
-}
-
 /** Whoever catches the disc short of the end zone soon has a teammate beside or behind them to dump it to. */
 export function dumpInReach(play: Play): RuleBreak[] {
   const end = totalDuration(play);
@@ -135,7 +119,7 @@ export function everyoneHasAJob(play: Play): RuleBreak[] {
 }
 
 /** Every rule a play is held to. */
-export const RULES = [throwClearOfDefenders, receiverBeatsDefenderToDisc, huckLandsDeep, dumpInReach, everyoneHasAJob];
+export const RULES = [throwClearOfDefenders, receiverBeatsDefenderToDisc, dumpInReach, everyoneHasAJob];
 
 export function checkRules(play: Play): RuleBreak[] {
   return RULES.flatMap((rule) => rule(play));

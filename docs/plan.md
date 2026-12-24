@@ -22,20 +22,21 @@ continue in a fresh session with no other context. Update it when a step lands.
       The coach compares "released on the plant" with today's late release at
       https://willhea.github.io/ultimate_playbook/#compare=release and says a letter A–D.
 
-   3. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
+   4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
       decisions #40–#42), the model for the other plays:
       - **Rules** (`src/model/rules.ts`), checked in tests and by `npm run play`: a throw stays
-        clear of defenders, the receiver beats their defender to the disc, a huck lands
-        deep, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
         `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
       - **Disc flight** (`src/model/flight.ts`): slows down, curves late.
       - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
         a player waits, runs, then stands. Their defender follows, a reaction later. The
         editor keeps it but has no control for it yet.
-      - Still to do: defenders beaten by a long gain should sprint back downfield of the disc.
+      - Still to do: the defenders (decision #46). Theirs is a stopgap; for example, those
+        beaten by a long gain should sprint back downfield of the disc.
 
    **Next:** the coach's corrections to that play, then the other three vertical plays the
-   same way. Also set the two letters the coach picks.
+   same way. Keep to the basics (#43). Then the
+   defender logic (#46). The defense letter is no longer needed; the release letter still is.
 3. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
