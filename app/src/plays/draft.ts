@@ -7,6 +7,7 @@ import type { Play, Vec } from '../model/types';
 import { playLink } from '../model/share';
 import { validatePlay, type Issue } from '../model/validate';
 import { scriptPlay, type PlayScript, type Run, type StepScript } from './script';
+import { THROW_KINDS, THROW_PACES, THROW_SHAPES } from '../model/throws';
 
 /** The public app. Draft links open here, so the coach can watch a draft on any computer. */
 export const LIVE_APP = 'https://willhea.github.io/ultimate_playbook/';
@@ -101,7 +102,23 @@ export function parseScript(text: string): ParsedScript {
         if (typeof step.throwTo !== 'string') errors.push(`${where}: "throwTo" names a player, like "O7".`);
         else player(where, step.throwTo);
       }
-      if (step.release !== undefined && !isNumber(step.release)) errors.push(`${where}: "release" is a fraction of the step, like 0.6.`);
+      if (step.release !== undefined && !isNumber(step.release) && step.release !== 'plant')
+        errors.push(`${where}: "release" is a fraction of the step, like 0.6, or "plant".`);
+      if (step.throw !== undefined) {
+        const words = step.throw;
+        if (!isObject(words)) errors.push(`${where}: "throw" is { "kind", "shape", "pace" }, each optional.`);
+        else {
+          const check = (key: string, allowed: string[]) => {
+            if (words[key] !== undefined && !allowed.includes(words[key] as string))
+              errors.push(`${where}: the throw's "${key}" is one of ${allowed.map((a) => `"${a}"`).join(', ')}.`);
+          };
+          check('kind', THROW_KINDS);
+          check('shape', THROW_SHAPES);
+          check('pace', THROW_PACES);
+          if (words.pace !== undefined && isNumber(step.release))
+            errors.push(`${where}: give the throw a "release" or a "pace", not both: the release follows from the pace.`);
+        }
+      }
       if (step.throwBend !== undefined && !isVec(step.throwBend)) errors.push(`${where}: "throwBend" is { "x", "y" }.`);
       if (step.facing !== undefined) {
         if (!isObject(step.facing)) errors.push(`${where}: "facing" maps players to an angle in degrees.`);

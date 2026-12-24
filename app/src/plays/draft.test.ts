@@ -59,7 +59,7 @@ describe('parseScript', () => {
       'Step 1: O7 runs to a spot: a spot is { "x", "y" } in yards, or relative to a player, like { "from": "O1", "break": 10, "back": 2 }.',
       'Step 1: "X1" isn\'t a player. Players are O1–O7 and D1–D7.',
       'Step 1: "throwTo" names a player, like "O7".',
-      'Step 1: "release" is a fraction of the step, like 0.6.',
+      'Step 1: "release" is a fraction of the step, like 0.6, or "plant".',
       'Step 1: "throwBend" is { "x", "y" }.',
       'Step 1: O7\'s facing is an angle in degrees.',
       "Step 2 isn't an object.",

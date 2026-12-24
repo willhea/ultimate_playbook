@@ -282,8 +282,9 @@ Vertical stack only. Each step is small enough to review in one sitting and merg
       (#26), with the **comparison page** (`#compare=defense` on the live site): the same
       cut side by side, three reaction delays × two chasing paces. Ground lost follows from
       those two.
-   3. **Throws:** lead passes to space, throw type, shape and pace (#25), and a look at
-      "released on the plant".
+   3. ~~**Throws:**~~ (built, December 2026) catching on the run, throw type, shape and
+      pace (#25), and "released on the plant" as a lead pass, with a comparison page for
+      it (`#compare=release`).
 5. **Checks** (#37): a throw too close to a defender or on the defender's side, a cut
    through the stack (a pick), two cutters in one lane.
 6. **Rebuild the four vertical plays** through the loop, with the coach, in the new
@@ -296,7 +297,7 @@ Vertical stack only. Each step is small enough to review in one sitting and merg
 ## Questions for the next sessions
 
 - Reaction delay and chasing pace: pick a letter on the comparison page (`#compare=defense`).
-- "Released on the plant" as the default throw timing: confirm after seeing it.
+- "Released on the plant" as the default throw timing: pick a letter on the comparison page (`#compare=release`).
 - How near the break sideline the stack's angle flips (the app uses 12 yd for now).
 - In portrait on a phone the field fills only a strip of the screen: turn it so the offense
   attacks up the screen?

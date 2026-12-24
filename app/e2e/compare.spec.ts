@@ -24,3 +24,13 @@ test('the defender-timing comparison shows six versions of the cut on one clock'
   expect(new Set(times).size).toBe(1);
   await page.getByRole('button', { name: 'Pause' }).click();
 });
+
+test('the release comparison shows the throw released late and on the plant', async ({ page }) => {
+  await page.goto('/#compare=release');
+  const cells = page.locator('.compare-cell');
+  await expect(cells).toHaveCount(4);
+  await expect(cells.first()).toHaveAccessibleName('A: Released late, as the plays are now');
+  await expect(cells.nth(2)).toHaveAccessibleName('C: On the plant, a normal lead pass');
+  await expect(page.locator('.compare-cell.is-current .compare-key')).toHaveText('A');
+  await expect(cells.locator('.compare-result').nth(1)).toContainText('In the air');
+});

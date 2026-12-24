@@ -1464,6 +1464,11 @@ input[type='range'] {
   list-style: none;
 }
 
+/* Four versions sit two by two. */
+.compare-grid.is-pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .compare-cell {
   display: grid;
   gap: 6px;
@@ -1512,7 +1517,8 @@ input[type='range'] {
 }
 
 @media (max-width: 900px) {
-  .compare-grid {
+  .compare-grid,
+  .compare-grid.is-pairs {
     grid-template-columns: minmax(0, 1fr);
   }
 }

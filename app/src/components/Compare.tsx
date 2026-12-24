@@ -1,31 +1,33 @@
 /**
- * The comparison page for defender timing (decision #26). Every version of the cut plays
- * on one clock, so the coach can watch them side by side, slow them down, or stop on the
- * plant, and say which looks right ("E").
+ * A hidden comparison page (see plays/compare.ts): every version of the cut plays on one
+ * clock, so the coach can watch them side by side, slow them down, or stop on the plant,
+ * and say which looks right ("E").
  */
 import { useMemo, useState } from 'react';
 import { evaluate, totalDuration } from '../model/engine';
-import { COMPARE } from '../model/defense';
 import { fitView } from '../model/view';
 import { usePlayback } from '../state/usePlayback';
-import { compare, comparePlay, paceLabel, reactionLabel } from '../plays/compare';
+import { compare, comparePlay, type Topic } from '../plays/compare';
 import { Field } from './Field';
 import { Icon } from './Icon';
 
 const SPEEDS = [1, 0.5, 0.25];
 
-export function Compare({ slug }: { slug: string | null }) {
-  const comparison = useMemo(() => compare(comparePlay(slug)), [slug]);
-  const base = comparison.variants[0].play;
+export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) {
+  const comparison = useMemo(() => compare(topic, comparePlay(slug)), [topic, slug]);
+  // The clock runs as long as the longest version.
+  const base = useMemo(
+    () => comparison.variants.reduce((a, v) => (totalDuration(v.play) > totalDuration(a) ? v.play : a), comparison.variants[0].play),
+    [comparison],
+  );
   const playback = usePlayback(base);
   const [started, setStarted] = useState(false);
   const total = totalDuration(base);
   // Close in on the cut: the thrower, the receiver and their defender.
-  const viewBox = useMemo(() => {
-    const ids = [base.frames[0].discHolder, comparison.receiver, comparison.defender].filter((id): id is string => !!id);
-    return fitView(base, ids.length > 1 ? ids : undefined);
-  }, [base, comparison]);
-  const who = comparison.receiver && comparison.defender ? `${comparison.defender} on ${comparison.receiver}` : 'the defenders';
+  const viewBox = useMemo(
+    () => fitView(base, comparison.focus.length > 1 ? comparison.focus : undefined),
+    [base, comparison],
+  );
 
   const play = () => {
     if (!started) {
@@ -38,14 +40,9 @@ export function Compare({ slug }: { slug: string | null }) {
   return (
     <main className="compare">
       <header className="compare-head">
-        <p className="eyebrow">Defender timing · decision #26</p>
+        <p className="eyebrow">{comparison.eyebrow}</p>
         <h1>{comparison.title}</h1>
-        <p className="compare-intro">
-          The same play {comparison.variants.length} ways: defenders reacting {COMPARE.reaction.join(', ').replace(/, ([^,]*)$/, ' or $1')} s
-          after their player starts or plants, and chasing {COMPARE.pace.map(paceLabel).map((l) => l.replace('chases ', '')).join(' or ')}.
-          Watch {who}. How far behind they end up isn’t set: it follows from how late they react and how fast they chase. Pick the one
-          that looks right and say its letter. “Now” marks what the app uses today.
-        </p>
+        <p className="compare-intro">{comparison.intro}</p>
       </header>
 
       <nav className="compare-controls" aria-label="Playback">
@@ -73,13 +70,13 @@ export function Compare({ slug }: { slug: string | null }) {
         </div>
       </nav>
 
-      <ol className="compare-grid">
+      <ol className={`compare-grid${comparison.variants.length === 4 ? ' is-pairs' : ''}`}>
         {comparison.variants.map((v) => (
-          <li key={v.key} className={`compare-cell${v.current ? ' is-current' : ''}`} aria-label={`${v.key}: ${reactionLabel(v.timing.reaction)}, ${paceLabel(v.timing.pace)}`}>
+          <li key={v.key} className={`compare-cell${v.current ? ' is-current' : ''}`} aria-label={`${v.key}: ${v.title}, ${v.detail}`}>
             <div className="compare-label">
               <span className="compare-key">{v.key}</span>
               <span>
-                <strong>{reactionLabel(v.timing.reaction)}</strong>, {paceLabel(v.timing.pace)}
+                <strong>{v.title}</strong>, {v.detail}
                 {v.current && <span className="compare-now">now</span>}
               </span>
             </div>
@@ -94,11 +91,7 @@ export function Compare({ slug }: { slug: string | null }) {
               time={playback.time}
               className="field-compare"
             />
-            {v.beatenBy !== null && (
-              <p className="compare-result">
-                {v.beatenBy < 0.25 ? 'Level at the catch' : `Beaten by ${v.beatenBy.toFixed(1)} yd at the catch`}
-              </p>
-            )}
+            {v.result && <p className="compare-result">{v.result}</p>}
           </li>
         ))}
       </ol>
