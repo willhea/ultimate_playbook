@@ -15,6 +15,7 @@ import {
   dist,
   easeInOut,
   normalizeAngle,
+  pathLength,
   polar,
   quad,
   smoothstep,
@@ -115,6 +116,44 @@ export function releaseAt(f: Frame): number {
   return clamp(f.release, 0.05, 0.95);
 }
 
+/** The disc is in the air for at least this share of a step. */
+const MIN_FLIGHT = 0.1;
+/** Seconds in the air for the highest throw drawn (a huck). */
+const HANG_FOR_TOP = 3;
+
+/**
+ * When the receiver catches the disc in step i, as a fraction of the step. A receiver
+ * running onto a throw catches it on the run, as they start to slow, then takes a few
+ * steps to stop where the step ends. A receiver standing still (or with their facing set
+ * by hand, or a throw that would be too rushed) catches it as the step ends.
+ */
+export function catchAt(play: Play, i: number): number {
+  if (!isThrowStep(play, i)) return 1;
+  const cur = play.frames[i];
+  const receiver = cur.discHolder;
+  if (!facesRun(play, i, receiver) || cur.duration <= 0) return 1;
+  const m = stepMotion(play, i, receiver);
+  const p = m.profile;
+  // Still running at the end (onto the next step): they catch it as the step ends, at speed.
+  if (p.v1 > 0.25 * p.vc) return 1;
+  const c = (m.delay + p.duration - p.td) / cur.duration;
+  return c >= releaseAt(cur) + MIN_FLIGHT && c < 1 ? c : 1;
+}
+
+/** Where the receiver is when they catch the throw in step i. */
+function catchBody(play: Play, i: number): Vec {
+  return pathPos(play, i, play.frames[i].discHolder, catchAt(play, i));
+}
+
+/** Where the disc is caught in step i: in the receiver's hand, on the run or standing. */
+function catchPoint(play: Play, i: number): Vec {
+  const receiver = play.frames[i].discHolder;
+  const c = catchAt(play, i);
+  if (c >= 1) return add(play.frames[i].positions[receiver], handOffset(staticFacing(play, i, receiver)));
+  const m = momentAt(play, i, receiver, c);
+  return add(m.pos, handOffset(legDirection(stepMotion(play, i, receiver).main, m.param)));
+}
+
 /** Where the thrower's body is when the disc leaves their hand in step i. */
 function releaseBody(play: Play, i: number): Vec {
   return pathPos(play, i, play.frames[i - 1].discHolder, releaseAt(play.frames[i]));
@@ -122,7 +161,7 @@ function releaseBody(play: Play, i: number): Vec {
 
 /** The angle the thrower faces at release: toward where the receiver will catch it. */
 function throwAngle(play: Play, i: number): number {
-  return angleTo(releaseBody(play, i), play.frames[i].positions[play.frames[i].discHolder]);
+  return angleTo(releaseBody(play, i), catchBody(play, i));
 }
 
 function releasePoint(play: Play, i: number): Vec {
@@ -207,6 +246,7 @@ export function evaluate(play: Play, time: number): PlayView {
   const receiver = cur.discHolder;
   const throwing = thrower !== receiver;
   const r = releaseAt(cur);
+  const c = throwing ? catchAt(play, i) : 1;
   const e = easeInOut(u);
 
   const moments: Record<string, Moment> = {};
@@ -302,12 +342,17 @@ export function evaluate(play: Play, time: number): PlayView {
 
   // 2. The disc.
   let disc: DiscView;
-  if (throwing && u >= r) {
+  if (throwing && u >= c) {
+    // Caught on the run: the receiver has it while they slow to a stop.
+    const p = playerById(play, receiver)!;
+    facing[receiver] = finish(p, angleTo(positions[receiver], releasePoint(play, i)));
+    disc = { pos: add(positions[receiver], handOffset(facing[receiver])), inFlight: false, height: 0 };
+  } else if (throwing && u >= r) {
     const from = releasePoint(play, i);
-    const to = add(cur.positions[receiver], handOffset(staticFacing(play, i, receiver)));
-    const v = (u - r) / (1 - r);
+    const to = catchPoint(play, i);
+    const v = (u - r) / (c - r);
     const pos = quad(from, controlPoint(from, to, cur.throwCurve), to, v);
-    const height = Math.sin(Math.PI * v) * clamp(dist(from, to) / 45, 0.15, 1);
+    const height = Math.sin(Math.PI * v) * clamp(((c - r) * cur.duration) / HANG_FOR_TOP, 0.15, 1);
     disc = { pos, inFlight: true, height };
   } else {
     disc = { pos: add(positions[thrower], handOffset(facing[thrower])), inFlight: false, height: 0 };
@@ -315,7 +360,7 @@ export function evaluate(play: Play, time: number): PlayView {
 
   // 3. Everyone else.
   for (const p of play.players) {
-    if (p.id === thrower) continue;
+    if (p.id === thrower || facing[p.id] !== undefined) continue;
     const pos = positions[p.id];
     let live: number;
     if (p.team === 'D') {
@@ -340,12 +385,19 @@ export function evaluate(play: Play, time: number): PlayView {
   return { players, disc, index: i, u };
 }
 
-/** Geometry of the throw in step i, for drawing it in the editor. */
+/** Geometry of the throw in step i, for drawing it in the editor: where it leaves the hand and where it's caught. */
 export function throwGeometry(play: Play, i: number): { from: Vec; to: Vec } | null {
   if (!isThrowStep(play, i)) return null;
-  const cur = play.frames[i];
-  return {
-    from: releasePoint(play, i),
-    to: add(cur.positions[cur.discHolder], handOffset(staticFacing(play, i, cur.discHolder))),
-  };
+  return { from: releasePoint(play, i), to: catchPoint(play, i) };
+}
+
+/** The throw in step i: where and when (s into the step) it's released and caught, and its average speed (yd/s). */
+export function throwFlight(play: Play, i: number): { from: Vec; to: Vec; release: number; caught: number; speed: number } | null {
+  const g = throwGeometry(play, i);
+  if (!g) return null;
+  const f = play.frames[i];
+  const release = releaseAt(f) * f.duration;
+  const caught = catchAt(play, i) * f.duration;
+  const length = pathLength(g.from, controlPoint(g.from, g.to, f.throwCurve), g.to);
+  return { ...g, release, caught, speed: caught > release ? length / (caught - release) : Infinity };
 }

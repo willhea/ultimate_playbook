@@ -3,7 +3,7 @@ import { underThenDeep } from '../plays/vertical';
 import { scriptPlay } from '../plays/script';
 import { buildExamplePlays } from '../plays';
 import { evaluate, frameTimes, releaseAt } from './engine';
-import { flipForce, movePlayer } from './edit';
+import { flipForce, movePlayer, updateFrame } from './edit';
 import { placeDefenders } from './defenders';
 import { forceLabel, forceView } from './force';
 import { validatePlay } from './validate';
@@ -27,10 +27,12 @@ describe('the force', () => {
     expect(forceView(play, evaluate(play, inFlight))).toBeNull();
     // On the catch, D7 is still chasing O7: no force yet (decision #27).
     expect(forceView(play, evaluate(play, times[2]))).toBeNull();
-    // In the next step D7 sets the mark, and the force shows until O7 throws.
-    const next = play.frames[3];
+    // In the next step D7 hustles in to set the mark. If O7 holds the disc long enough
+    // (the play's huck goes up sooner), the force shows until they throw.
+    const held = updateFrame(play, 3, { release: 0.6 });
+    const next = held.frames[3];
     const beforeThrow = times[2] + next.duration * releaseAt(next) * 0.9;
-    expect(forceView(play, evaluate(play, beforeThrow))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
+    expect(forceView(held, evaluate(held, beforeThrow))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
   });
 
   it('stays on the thrower until the release, and fades in as a new mark arrives', () => {

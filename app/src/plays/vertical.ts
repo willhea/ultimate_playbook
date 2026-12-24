@@ -55,7 +55,7 @@ export const underThenDeep: PlayScript = {
         O6: { x: 93, y: 22 },
       },
       throwTo: 'O6',
-      release: 0.45,
+      throw: { pace: 'huck' },
       throwBend: { x: -2, y: 5 },
     },
   ],

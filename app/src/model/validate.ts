@@ -6,8 +6,10 @@
  */
 import type { Play } from './types';
 import { FIELD, FIELD_MARGIN, PLAYER_RADIUS } from './field';
-import { controlPoint, dist, quad } from './geometry';
-import { pathPos, throwGeometry } from './engine';
+import { controlPoint, dist, pathLength } from './geometry';
+
+export { pathLength };
+import { pathPos, throwFlight } from './engine';
 
 export type IssueCode =
   | 'too-many-players'
@@ -43,17 +45,6 @@ export const MIN_GUARD_DISTANCE = 2.2;
 /** Partway through a step, players can brush past each other, but not run through each other. */
 export const MIN_PASSING_DISTANCE = 1.8;
 const TEAM_SIZE = 7;
-
-export function pathLength(p0: { x: number; y: number }, c: { x: number; y: number }, p1: { x: number; y: number }): number {
-  let len = 0;
-  let prev = p0;
-  for (let k = 1; k <= 24; k++) {
-    const p = quad(p0, c, p1, k / 24);
-    len += dist(prev, p);
-    prev = p;
-  }
-  return len;
-}
 
 export function validatePlay(play: Play): Issue[] {
   const issues: Issue[] = [];
@@ -124,10 +115,9 @@ export function validatePlay(play: Play): Issue[] {
       }
     }
 
-    const g = throwGeometry(play, k);
+    const g = throwFlight(play, k);
     if (g) {
-      const flight = (1 - f.release) * f.duration;
-      const speed = pathLength(g.from, controlPoint(g.from, g.to, f.throwCurve), g.to) / flight;
+      const { speed } = g;
       if (speed > THROW_SPEED.max) add('warning', 'throw-too-fast', k, [prev.discHolder, f.discHolder], `The throw travels ${speed.toFixed(1)} yd/s; give it more time.`);
       if (speed < THROW_SPEED.min) add('warning', 'throw-too-slow', k, [prev.discHolder, f.discHolder], `The throw floats at ${speed.toFixed(1)} yd/s; it would be easy to block.`);
     }

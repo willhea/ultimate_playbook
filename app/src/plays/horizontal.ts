@@ -26,7 +26,7 @@ export const poppersSplit: PlayScript = {
         O5: { to: { x: 70, y: 13 }, bend: { x: 0, y: -2 } },
       },
       throwTo: 'O6',
-      release: 0.6,
+      throw: { pace: 'normal' },
     },
   ],
 };
@@ -56,7 +56,7 @@ export const wingIso: PlayScript = {
         O7: { to: { x: 47, y: 31 }, bend: { x: 2, y: 1 } },
       },
       throwTo: 'O7',
-      release: 0.55,
+      throw: { pace: 'normal' },
     },
   ],
 };
@@ -84,7 +84,7 @@ export const swingThenCut: PlayScript = {
         O5: { to: { x: 46, y: 15 }, bend: { x: 2, y: -1 } },
       },
       throwTo: 'O5',
-      release: 0.55,
+      throw: { pace: 'normal' },
     },
   ],
 };

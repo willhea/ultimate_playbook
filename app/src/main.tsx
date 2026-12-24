@@ -11,6 +11,6 @@ const comparing = compareRoute(window.location.hash);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Recover>{comparing ? <Compare slug={comparing.slug} /> : <App />}</Recover>
+    <Recover>{comparing ? <Compare topic={comparing.topic} slug={comparing.slug} /> : <App />}</Recover>
   </StrictMode>,
 );

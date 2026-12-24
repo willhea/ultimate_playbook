@@ -11,15 +11,19 @@ continue in a fresh session with no other context. Update it when a step lands.
    only, for now.**
 2. **Built:** the authoring loop (strategy.md step 2: `npm run play`, Phone preview,
    [`play-authoring.md`](play-authoring.md)) and the vertical stack setup and quick fixes
-   (step 3: the new setup, marks after the catch, relative positions). **Now: motion and
-   throws** (step 4), in three pull requests:
+   (step 3: the new setup, marks after the catch, relative positions), and motion and
+   throws (step 4), in three pull requests:
    1. ~~no stopping between steps, and plants where a run changes direction~~ (built);
    2. ~~defenders reacting a beat late and losing ground on a plant~~ (built, with first
       guesses). The coach picks the values on the comparison page,
       https://willhea.github.io/ultimate_playbook/#compare=defense (the same cut side by
       side, three delays × two chasing paces), and says a letter A–F;
-   3. **next:** throws: lead passes, release "on the plant", and the throw words (flick, backhand,
-      overhead; straight, slight, big, IO, OI; hard, normal, floaty, huck).
+   3. ~~throws: catching on the run, release "on the plant", and the throw words~~ (built).
+      The coach compares "released on the plant" with today's late release at
+      https://willhea.github.io/ultimate_playbook/#compare=release and says a letter A–D.
+
+   **Next:** set the two letters the coach picks, then **checks** (step 5 in
+   [`strategy.md`](strategy.md#recommended-order-updated-after-the-strategy-session)).
 3. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
@@ -33,7 +37,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 152 unit tests (about 4 s, including two fuzzers) and 24 browser tests (about 20 s). CI runs both on every pull request and on `main`.
+- **Tests:** 169 unit tests (about 4 s, including two fuzzers) and 25 browser tests (about 22 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
@@ -230,7 +234,39 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
       - Known, for later: the editor draws a defender's route straight and doesn't show the
         carry-on before the plant; nothing checks top speed (only average speed), and the
         clear in "clear, then the next cut" is still fast.
-   3. **Next: throws:** lead passes, release "on the plant" (#36), throw type, shape and pace (#25).
+   3. ~~**Throws**~~ (#25, #36). Built (December 2026), in `src/model/engine.ts` (the
+      flight) and `src/model/throws.ts` (the words), used by play scripts:
+      - **Catching on the run** (`catchAt`): a receiver running onto a throw catches it as
+        they start to slow (at full speed), then stops where the step ends, about 2–3 yd
+        on. A receiver standing still, with a facing set by hand, or still running at the
+        end of the step catches it as the step ends. The throw is aimed at the catch
+        point, the editor draws it there, and the speed check uses the real time in the
+        air (`throwFlight`). A throw's height comes from how long it hangs (3 s = the top).
+      - **Shape** (`throwBend`): slight 4% of the throw's length off the straight line,
+        big 12%, IO/OI 8%; right-handed. An IO flick bows to the thrower's left (#38's
+        break-side flick); OI and the default slight/big bow right (out away from the mark
+        and back in, which is what the plays already drew); a backhand mirrors a flick, an
+        overhead is drawn like a flick. A script's throw gets the slight bend unless it
+        says otherwise or gives `throwBend`.
+      - **Pace** (`PACE_SPEED`, average yd/s): hard 20, normal 14, floaty 9, huck 13. With a
+        pace, the release follows: the throw reaches the receiver as they catch it
+        (`releaseForSpeed`). The script says so when the step is too short for the pace,
+        or gives both a release and a pace.
+      - **Released on the plant** (`"release": "plant"`, `leadOnThePlant`): the thrower lets
+        go as the step starts, at the pace; the receiver keeps their direction and average
+        speed but runs only as far as they need, so their end spot and the step's length
+        are worked out. It's not the default until the coach picks it on
+        `#compare=release` (A is today's late release; B–D on the plant, hard, normal,
+        floaty).
+      - Catching earlier made several built-in throws too fast (up to 45 yd/s): the three
+        horizontal throws now say `pace: normal` and the huck in "under, then deep" says
+        `pace: huck`. Its huck now goes up before D7 has set the mark (a real option);
+        the force test holds the disc instead.
+      - The defense comparison now measures "beaten by" at the catch, not at the end of
+        the step, so its numbers changed a little.
+      - Known, for later: the editor has no controls for the throw words (they live in
+        scripts, decision #33 later); the break-side throw is fast (about 22 yd/s) and the
+        clear's is 18.
 4. **Checks:** bad throw angles, cuts through the stack.
 5. **Rebuild the four vertical plays** with the coach, then the end-zone play (front cuts
    first; the cut-from-the-back test then needs an end-zone exemption, by title or tag).

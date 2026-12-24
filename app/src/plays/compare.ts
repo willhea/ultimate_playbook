@@ -1,33 +1,44 @@
 /**
- * The comparison page for defender timing (decision #26): the same cut, side by side,
- * with each reaction time and chasing speed in COMPARE, so the coach can pick the values
- * for DEFENSE by eye. Hidden: opened at the app's address with #compare=defense (add
- * &play=<playbook slug> to compare another play).
+ * Hidden comparison pages: the same cut, side by side, played several ways, so the coach
+ * can pick by eye. Opened at the app's address with #compare=<topic> (add
+ * &play=<playbook slug> to compare another play):
+ * - defense: defender timing (decision #26), each reaction time and chasing speed in COMPARE;
+ * - release: when the throw goes up (decision #36), released late as the plays are now,
+ *   or a lead pass released on the plant at each pace.
  */
 import type { Play } from '../model/types';
-import { COMPARE, DEFENSE, type DefenseTiming } from '../model/defense';
+import { COMPARE, DEFENSE } from '../model/defense';
 import { withDefense } from '../model/defenders';
+import { catchAt, evaluate, frameTimes, throwFlight } from '../model/engine';
 import { dist } from '../model/geometry';
+import { leadOnThePlant, PACE_SPEED, type ThrowPace } from '../model/throws';
 import { scriptPlay } from './script';
 import { underThenDeep } from './vertical';
 import { playbook } from './index';
 
+export type Topic = 'defense' | 'release';
+const TOPICS: Topic[] = ['defense', 'release'];
+
 export interface Variant {
   /** A letter to name it by: A, B, C along the first row, then D, E, F. */
   key: string;
-  timing: DefenseTiming;
+  /** What's different about this one, in a few words, and the rest of the description. */
+  title: string;
+  detail: string;
   play: Play;
-  /** How much further from the receiver their defender ends up at the catch than a defender who reacts instantly, yards. */
-  beatenBy: number | null;
-  /** True for the values the app uses now. */
+  /** What came of it, for the line under the field. */
+  result: string | null;
+  /** True for what the app does now. */
   current: boolean;
 }
 
 export interface Comparison {
+  topic: Topic;
+  eyebrow: string;
   title: string;
-  /** Who catches the first throw, and who guards them: the cut being compared. */
-  receiver: string | null;
-  defender: string | null;
+  intro: string;
+  /** The players to close in on: the thrower, the receiver and their defender. */
+  focus: string[];
   variants: Variant[];
 }
 
@@ -36,11 +47,12 @@ export function defaultCut(): Play {
   return scriptPlay({ ...underThenDeep, title: 'Back of the stack: set up, plant, cut under', steps: underThenDeep.steps.slice(0, 2) });
 }
 
-/** The address #compare=defense asks for, with an optional playbook play; null for any other address. */
-export function compareRoute(hash: string): { slug: string | null } | null {
+/** The page an address asks for, with an optional playbook play; null for any other address. */
+export function compareRoute(hash: string): { topic: Topic; slug: string | null } | null {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
-  if (params.get('compare') !== 'defense') return null;
-  return { slug: params.get('play') };
+  const topic = params.get('compare') as Topic | null;
+  if (!topic || !TOPICS.includes(topic)) return null;
+  return { topic, slug: params.get('play') };
 }
 
 /** The play to compare: a playbook play by its slug, or the default cut. */
@@ -56,29 +68,97 @@ export function paceLabel(pace: number): string {
   return pace >= 1 ? 'chases at full speed' : `chases a step slower (${Math.round(pace * 100)}%)`;
 }
 
-export function compare(base: Play): Comparison {
-  const catchAt = base.frames.findIndex((f, i) => i > 0 && f.discHolder !== base.frames[i - 1].discHolder);
-  const receiver = catchAt > 0 ? base.frames[catchAt].discHolder : null;
-  const defender = receiver ? (base.players.find((p) => p.team === 'D' && p.guards === receiver)?.id ?? null) : null;
-  const gap = (p: Play) =>
-    receiver && defender && p.frames[catchAt].positions[defender] ? dist(p.frames[catchAt].positions[defender], p.frames[catchAt].positions[receiver]) : null;
+/** The first step with a throw, who throws, who catches it, and who guards the receiver. */
+function firstThrow(play: Play) {
+  const step = play.frames.findIndex((f, i) => i > 0 && f.discHolder !== play.frames[i - 1].discHolder);
+  const receiver = step > 0 ? play.frames[step].discHolder : null;
+  const defender = receiver ? (play.players.find((p) => p.team === 'D' && p.guards === receiver)?.id ?? null) : null;
+  const thrower = step > 0 ? play.frames[step - 1].discHolder : play.frames[0].discHolder;
+  return { step, thrower, receiver, defender };
+}
+
+/** How far the receiver's defender is from them at the catch. */
+function gapAtCatch(play: Play, step: number, receiver: string, defender: string): number | null {
+  if (!play.frames[step].positions[defender]) return null;
+  const view = evaluate(play, frameTimes(play)[step - 1] + catchAt(play, step) * play.frames[step].duration);
+  return dist(view.players[defender].pos, view.players[receiver].pos);
+}
+
+const letter = (n: number) => String.fromCharCode(65 + n);
+const listed = (items: string[]) => items.join(', ').replace(/, ([^,]*)$/, ' or $1');
+
+export function compare(topic: Topic, base: Play): Comparison {
+  return topic === 'release' ? compareRelease(base) : compareDefense(base);
+}
+
+export function compareDefense(base: Play): Comparison {
+  const { step, thrower, receiver, defender } = firstThrow(base);
+  const gap = (p: Play) => (step > 0 && receiver && defender ? gapAtCatch(p, step, receiver, defender) : null);
   // A defender who reacts at once and can always keep up: the yardstick for ground lost.
   const level = gap(withDefense(base, { reaction: 0, pace: 100 }));
 
   const variants: Variant[] = [];
   for (const pace of COMPARE.pace) {
     for (const reaction of COMPARE.reaction) {
-      const timing = { reaction, pace };
-      const play = withDefense(base, timing);
+      const play = withDefense(base, { reaction, pace });
       const g = gap(play);
+      const beatenBy = g !== null && level !== null ? Math.max(0, g - level) : null;
       variants.push({
-        key: String.fromCharCode(65 + variants.length),
-        timing,
+        key: letter(variants.length),
+        title: reactionLabel(reaction),
+        detail: paceLabel(pace),
         play,
-        beatenBy: g !== null && level !== null ? Math.max(0, g - level) : null,
+        result: beatenBy === null ? null : beatenBy < 0.25 ? 'Level at the catch' : `Beaten by ${beatenBy.toFixed(1)} yd at the catch`,
         current: reaction === DEFENSE.reaction && pace === DEFENSE.pace,
       });
     }
   }
-  return { title: base.title, receiver, defender, variants };
+  const who = receiver && defender ? `${defender} on ${receiver}` : 'the defenders';
+  return {
+    topic: 'defense',
+    eyebrow: 'Defender timing · decision #26',
+    title: base.title,
+    intro:
+      `The same play ${variants.length} ways: defenders reacting ${listed(COMPARE.reaction.map(String))} s after their player starts or plants, ` +
+      `and chasing ${listed(COMPARE.pace.map((p) => paceLabel(p).replace('chases ', '')))}. Watch ${who}. ` +
+      'How far behind they end up isn’t set: it follows from how late they react and how fast they chase. ' +
+      'Pick the one that looks right and say its letter. “Now” marks what the app uses today.',
+    focus: [thrower, receiver, defender].filter((id): id is string => !!id),
+    variants,
+  };
+}
+
+/** The paces shown for a lead pass released on the plant. */
+export const RELEASE_PACES: ThrowPace[] = ['hard', 'normal', 'floaty'];
+
+export function compareRelease(base: Play): Comparison {
+  const { step, thrower, receiver, defender } = firstThrow(base);
+  const describe = (play: Play): string | null => {
+    const g = throwFlight(play, step);
+    if (!g || !receiver) return null;
+    const start = play.frames[step - 1].positions[receiver];
+    const caught = evaluate(play, frameTimes(play)[step - 1] + g.caught).players[receiver].pos;
+    return `In the air ${(g.caught - g.release).toFixed(1)} s at ${g.speed.toFixed(0)} yd/s, caught ${dist(start, caught).toFixed(0)} yd into the cut`;
+  };
+  const variants: Variant[] = [];
+  if (step > 0) {
+    variants.push({ key: 'A', title: 'Released late', detail: 'as the plays are now', play: base, result: describe(base), current: true });
+    for (const pace of RELEASE_PACES) {
+      const play = leadOnThePlant(base, step, PACE_SPEED[pace], { bend: base.frames[step].throwCurve ?? undefined });
+      variants.push({ key: letter(variants.length), title: 'On the plant', detail: `a ${pace} lead pass`, play, result: describe(play), current: false });
+    }
+  }
+  const who = receiver ? `${thrower} and ${receiver}` : 'the thrower';
+  return {
+    topic: 'release',
+    eyebrow: 'When the throw goes up · decision #36',
+    title: base.title,
+    intro:
+      `The same throw ${variants.length} ways: released late, as the plays are now, or released on the plant. ` +
+      'On the plant, the thrower lets go as the cutter plants and leads them; the cutter catches it on the run and stops a few steps later, ' +
+      `and a harder throw meets them sooner. Watch ${who}${defender ? ` (and ${defender})` : ''}. ` +
+      'Say which looks right and its letter. If it’s one released on the plant, that becomes the default for new plays.',
+    focus: [thrower, receiver, defender].filter((id): id is string => !!id),
+    variants,
+  };
 }

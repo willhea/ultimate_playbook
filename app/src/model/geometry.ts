@@ -98,3 +98,15 @@ export function smoothstep(e0: number, e1: number, x: number): number {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
 }
+
+/** Length of a quadratic curve, in yards (measured along 24 pieces). */
+export function pathLength(p0: Vec, c: Vec, p1: Vec): number {
+  let len = 0;
+  let prev = p0;
+  for (let k = 1; k <= 24; k++) {
+    const p = quad(p0, c, p1, k / 24);
+    len += dist(prev, p);
+    prev = p;
+  }
+  return len;
+}

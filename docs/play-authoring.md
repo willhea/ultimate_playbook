@@ -102,9 +102,24 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
 - **`runs`**: where a player ends the step, either a spot or `{ "to": spot, "bend": { "x", "y" } }`.
   The bend is an offset from the middle of the straight path, which curves the run. No bend
   means a straight run.
-- **`throwTo`**: who catches the disc in this step. **`release`**: when the disc leaves the
-  thrower's hand, as a fraction of the step (default 0.4). **`throwBend`** curves the throw
-  the same way `bend` curves a run.
+- **`throwTo`**: who catches the disc in this step.
+- **`throw`** (optional) says the throw in coaching words (decision #36):
+  `{ "kind": "flick", "shape": "slight", "pace": "normal" }`, each optional.
+  - `kind`: `flick` (default), `backhand` or `overhead` (hammer and scoober are drawn the same).
+  - `shape`: `slight` (default), `big`, `straight`, `io` (inside-out) or `oi` (outside-in).
+    Seen by a right-handed thrower: an inside-out flick bows out to their left and flattens
+    back right (the break-side flick, #38); outside-in bows right. A backhand is the mirror
+    image. `slight` and `big` are outside-in: out away from the mark and back in.
+  - `pace`: `hard` (20 yd/s), `normal` (14), `floaty` (9) or `huck` (13, and long, so it hangs).
+    With a pace, leave out `release`: the app releases the throw so it reaches the receiver
+    as they catch it.
+- **`release`**: when the disc leaves the thrower's hand, either a fraction of the step
+  (default 0.4) or `"plant"`: a **lead pass released on the plant**. The thrower lets go as
+  the step starts (where the cutter plants), at the throw's pace (default normal). The
+  receiver runs the way their `runs` spot says, at the same speed, but only as far as they
+  need: the app works out where they catch it, where they stop, and the step's length.
+- **`throwBend`** curves the throw by hand, the same way `bend` curves a run; it overrides
+  the shape.
 - **`facing`** (rare): `{ "D7": 90 }` fixes a player's facing in degrees at the end of the
   step (0 = toward the attacking end zone, 90 = toward the home sideline).
 
@@ -136,6 +151,10 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   (a mark the thrower cuts past) doesn't wait. A defender stepping up to mark hustles there
   and sets the mark before the throw. The values are first guesses until the coach picks on
   the comparison page (`#compare=defense` on the live site).
+- **Catching on the run:** a receiver running onto a throw catches it at full speed, as
+  they start to slow, then takes a few steps (about 2–3 yd) to stop where their step ends.
+  So the throw is aimed a little short of the receiver's end spot. A receiver standing
+  still catches it as the step ends. Each throw's height comes from how long it hangs.
 - **Facing:** runners face where they run (on a hard plant a cutter glances back at the
   disc), defenders face their player, the offense faces the disc.
 
@@ -162,5 +181,4 @@ So a script describes the offense, and any deliberate defense, and nothing else:
 - **Talk to the coach in relative terms** too: "O2 is 10 yd break side, 2 yd behind O1",
   not coordinates (#30).
 
-Some of these the app doesn't do yet (lead passes).
 The order they'll arrive in is in [`strategy.md`](strategy.md#recommended-order-updated-after-the-strategy-session).

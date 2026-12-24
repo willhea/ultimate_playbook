@@ -5,8 +5,9 @@
  */
 import type { Play, StackSpacing, Vec } from '../model/types';
 import { createPlay } from '../model/defaults';
-import { addStep, movePlayer, setCurve, setFacing, setHolder, setThrowCurve, updateFrame } from '../model/edit';
+import { addStep, movePlayer, setCurve, setFacing, setHolder, updateFrame } from '../model/edit';
 import { openSign } from '../model/formations';
+import { leadOnThePlant, PACE_SPEED, releaseForSpeed, shapeThrow, type ThrowWords } from '../model/throws';
 
 /**
  * A spot given the way a coach says it (decision #30): yards to the open or break
@@ -77,9 +78,15 @@ export interface StepScript {
   runs?: Record<string, Run>;
   /** Offensive player who catches the disc in this step. */
   throwTo?: string;
-  /** When the disc is released, as a fraction of the step. */
-  release?: number;
-  /** Curve of the throw (offset from the middle of a straight throw). */
+  /**
+   * When the disc is released: a fraction of the step, or "plant" for a lead pass
+   * released on the plant (the receiver's run and the step's length are then worked out
+   * from the pace). Leave it out when the throw has a pace: the release follows from it.
+   */
+  release?: number | 'plant';
+  /** The throw in words (decision #36): flick, backhand or overhead; its shape; its pace. Default: a flick with a slight bend. */
+  throw?: ThrowWords;
+  /** Curve of the throw set by hand (offset of its control point from the middle of a straight throw). Overrides the shape. */
   throwBend?: Vec;
   /** Facing set by hand at the end of this step, in degrees (0 = toward the attacking end zone). */
   facing?: Record<string, number>;
@@ -123,7 +130,7 @@ export function scriptPlay(script: PlayScript): Play {
   script.steps.forEach((s, k) => {
     const i = k + 1;
     play = addStep(play, k);
-    play = updateFrame(play, i, { name: s.name, notes: s.notes, duration: s.duration, release: s.release ?? 0.4 });
+    play = updateFrame(play, i, { name: s.name, notes: s.notes, duration: s.duration, release: typeof s.release === 'number' ? s.release : 0.4 });
     const runs = s.runs ?? {};
     const spots = Object.fromEntries(Object.entries(runs).map(([id, run]) => [id, 'to' in run ? run.to : run]));
     const before = play.frames[i - 1].positions;
@@ -134,9 +141,15 @@ export function scriptPlay(script: PlayScript): Play {
       // No bend means a straight run, even for a defender who had an automatic curve.
       else if (play.frames[i].curves[id]) play = setCurve(play, i, id, null);
     });
+    if (s.release === 'plant' && !s.throwTo) throw new Error(`Step ${i}: "release": "plant" needs a throw.`);
     if (s.throwTo) {
       play = setHolder(play, i, s.throwTo);
-      if (s.throwBend) play = setThrowCurve(play, i, s.throwBend);
+      const words = { ...s.throw, bend: s.throwBend };
+      if (s.release === 'plant') play = leadOnThePlant(play, i, PACE_SPEED[words.pace ?? 'normal'], words);
+      else if (words.pace) {
+        if (s.release !== undefined) throw new Error(`Step ${i}: give the throw a "release" or a "pace", not both.`);
+        play = releaseForSpeed(play, i, PACE_SPEED[words.pace], words);
+      } else play = shapeThrow(play, i, words);
     }
     for (const [id, angle] of Object.entries(s.facing ?? {})) play = setFacing(play, i, id, angle);
   });

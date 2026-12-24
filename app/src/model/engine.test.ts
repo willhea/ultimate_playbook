@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { createPlay } from './defaults';
 import { createDemoPlay } from '../plays';
-import { evaluate, frameAtTime, frameTimes, locate, staticFacing, totalDuration } from './engine';
+import { catchAt, evaluate, frameAtTime, frameTimes, locate, staticFacing, totalDuration } from './engine';
 import { addStep, movePlayer, setFacing, setHolder } from './edit';
 import { angleDiff, angleTo, dist } from './geometry';
 import { anyPlay } from '../test/arbitraries';
@@ -87,7 +87,9 @@ describe('automatic facing', () => {
     const f = demo.frames[2];
     const atRelease = evaluate(demo, times[1] + f.duration * f.release);
     const thrower = demo.frames[1].discHolder;
-    expect(Math.abs(angleDiff(atRelease.players[thrower].facing, angleTo(atRelease.players[thrower].pos, f.positions[f.discHolder])))).toBeLessThan(1);
+    // Toward where the receiver will catch it, which may be short of where they stop.
+    const caught = evaluate(demo, times[1] + f.duration * catchAt(demo, 2)).players[f.discHolder].pos;
+    expect(Math.abs(angleDiff(atRelease.players[thrower].facing, angleTo(atRelease.players[thrower].pos, caught)))).toBeLessThan(1);
   });
 
   it('turns the short way between two facings set by hand', () => {
