@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { underThenDeep } from '../plays/vertical';
 import { scriptPlay } from '../plays/script';
 import { buildExamplePlays } from '../plays';
-import { evaluate, frameTimes, releaseAt } from './engine';
+import { evaluate, frameTimes, throwFlight } from './engine';
 import { flipForce, movePlayer, updateFrame } from './edit';
 import { placeDefenders } from './defenders';
 import { forceLabel, forceView } from './force';
@@ -23,21 +23,20 @@ describe('the force', () => {
     // Step 2 is O7's catch; step 3 is O7's throw.
     const step = play.frames[2];
     expect(step.discHolder).toBe('O7');
-    const inFlight = times[1] + step.duration * (releaseAt(step) + 0.1);
+    const inFlight = times[1] + throwFlight(play, 2)!.release + 0.2;
     expect(forceView(play, evaluate(play, inFlight))).toBeNull();
     // On the catch, D7 is still chasing O7: no force yet (decision #27).
     expect(forceView(play, evaluate(play, times[2]))).toBeNull();
     // In the next step D7 hustles in to set the mark. If O7 holds the disc long enough
     // (the play's huck goes up sooner), the force shows until they throw.
     const held = updateFrame(play, 3, { release: 0.6 });
-    const next = held.frames[3];
-    const beforeThrow = times[2] + next.duration * releaseAt(next) * 0.9;
+    const beforeThrow = times[2] + throwFlight(held, 3)!.release * 0.9;
     expect(forceView(held, evaluate(held, beforeThrow))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
   });
 
   it('stays on the thrower until the release, and fades in as a new mark arrives', () => {
     const step = play.frames[1];
-    const beforeRelease = forceView(play, evaluate(play, times[0] + step.duration * releaseAt(step) * 0.5));
+    const beforeRelease = forceView(play, evaluate(play, times[0] + step.duration * step.release * 0.5));
     expect(beforeRelease).toMatchObject({ thrower: 'O1', mark: 'D1', strength: 1 });
     const b = beforeRelease!.breakSide;
     expect(Math.hypot(b.x, b.y)).toBeCloseTo(1, 6); // a direction, toward the mark

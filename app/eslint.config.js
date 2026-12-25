@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-single', 'test-results', 'playwright-report', 'node_modules', '.stryker-tmp', 'reports', 'screenshots'] },
+  { ignores: ['dist', 'dist-single', 'test-results', 'playwright-report', 'node_modules', '.stryker-tmp', 'reports', 'screenshots', 'src/engine/built.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -16,7 +16,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['e2e/**/*.ts', 'engine-tests/**/*.ts', 'scripts/**/*.mjs', '*.config.{ts,js}', 'src/test/**/*.ts', 'src/**/*.test.ts'],
+    files: ['e2e/**/*.ts', 'scripts/**/*.mjs', '*.config.{ts,js}', 'src/test/**/*.ts', 'src/**/*.test.ts'],
     languageOptions: { globals: globals.node },
   },
 );

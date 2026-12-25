@@ -7,3 +7,4 @@ screenshots
 .stryker-tmp
 reports
 drafts
+src/engine/built.js
