@@ -24,6 +24,7 @@ pub enum Rule {
     CutClearOfTheStack,
     CutAtAnAngle,
     DefendersHoldTheirGround,
+    NoPicks,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -54,6 +55,10 @@ pub const A_JOB: f64 = 2.0;
 
 /// Someone who moves less than this (yd) in a step is standing still. A guess.
 pub const HOLDS: f64 = 1.0;
+
+/// Centre to centre, a runner stays at least this far (yd) from everyone on the other team except
+/// the player they guard or who guards them. Nearer is a foul or a pick (#63). A guess.
+pub const NO_PICK: f64 = 3.0;
 
 // The next four are for cuts out of a vertical stack (decision #53): get clear of it, fake
 // from where the disc could come in or go deep, then cut the other way at an angle.
@@ -88,6 +93,7 @@ pub fn check_rules(playback: &Playback) -> Vec<RuleBreak> {
     breaks.extend(throws.iter().filter_map(|t| dump_in_reach(playback, &throws, t)));
     breaks.extend(throws.iter().flat_map(|t| vertical_stack_cut(playback, t)));
     breaks.extend(defenders_hold_their_ground(&playback.play));
+    breaks.extend(no_picks(playback));
     breaks.extend(everyone_has_a_job(&playback.play));
     breaks
 }
@@ -318,6 +324,39 @@ fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
     breaks
 }
 
+/// A cutter runs around defenders, not through or past the shoulder of one, and a defender chasing
+/// their player doesn't have to dodge anyone else's (#63). Each pair is listed once a step.
+fn no_picks(playback: &Playback) -> Vec<RuleBreak> {
+    let (play, times) = (&playback.play, playback.frame_times());
+    let team = |t: Team| (0..play.players.len()).filter(move |&p| play.players[p].team == t);
+    let mut breaks = Vec::new();
+    for step in 1..play.frames.len() {
+        let moves = |p: PlayerIx| dist(play.frames[step - 1].positions[p], play.frames[step].positions[p]) >= HOLDS;
+        let ticks = ((times[step] - times[step - 1]) / TICK).ceil() as u32;
+        let views: Vec<_> =
+            (0..=ticks).map(|n| playback.evaluate((times[step - 1] + f64::from(n) * TICK).min(times[step]))).collect();
+        for (o, d) in team(Team::O).flat_map(|o| team(Team::D).map(move |d| (o, d))) {
+            if play.players[d].guards == Some(o) || !(moves(o) || moves(d)) {
+                continue;
+            }
+            let gap = views.iter().map(|v| dist(v.players[o].pos, v.players[d].pos)).fold(f64::INFINITY, f64::min);
+            if gap < NO_PICK {
+                let (o, d) = (&play.players[o].id, &play.players[d].id);
+                breaks.push(RuleBreak {
+                    rule: Rule::NoPicks,
+                    step,
+                    players: vec![o.clone(), d.clone()],
+                    message: format!(
+                        "{o} and {d} pass {} yd apart. That's a foul or a pick: go around.",
+                        one_place(gap)
+                    ),
+                });
+            }
+        }
+    }
+    breaks
+}
+
 /// Nobody watches the whole play from one spot: every player, on both teams, moves at some point.
 fn everyone_has_a_job(play: &Play) -> Option<RuleBreak> {
     let stays = |p: PlayerIx| play.frames.iter().all(|f| dist(f.positions[p], play.frames[0].positions[p]) < A_JOB);
@@ -345,7 +384,7 @@ mod tests {
         let mut p = play(&[
             ("O1", None, &[o1, o1, vec2(40.0, 30.0)]),
             ("O7", None, &[vec2(65.0, 20.0), o7, o7]),
-            ("O2", None, &[vec2(80.0, 5.0), vec2(80.0, 5.0), o2]),
+            ("O2", None, &[vec2(70.0, 39.0), vec2(70.0, 39.0), o2]),
             ("D7", Some("O7"), &[vec2(67.0, 22.0), d7, d7]),
         ]);
         p.frames[1].holder = 1;
@@ -438,6 +477,24 @@ mod tests {
         assert!(!steps_aside(o6, vec2(73.5, 17.5), false));
         assert!(!steps_aside(vec2(68.5, 14.0), aside, false)); // goes with their player
         assert!(!steps_aside(o6, aside, true)); // shifts with the disc
+    }
+
+    #[test]
+    fn a_cutter_goes_around_other_peoples_defenders() {
+        let (o6, d6, o7) = (vec2(70.0, 14.0), vec2(73.5, 17.5), vec2(75.0, 13.0));
+        let picks = |o7_goes: Vec2, bend: Option<Vec2>, guarded: &'static str| {
+            let mut p =
+                play(&[("O6", None, &[o6, o6]), ("O7", None, &[o7, o7_goes]), ("D6", Some(guarded), &[d6, d6])]);
+            p.frames[1].curves[1] = bend;
+            p.frames[1].duration = 2.0;
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::NoPicks)
+        };
+        let lane = vec2(70.0, 24.0);
+        assert!(picks(lane, None, "O6")); // straight through D6
+        assert!(picks(lane, Some(vec2(-3.0, -2.0)), "O6")); // brushes past D6
+        assert!(!picks(lane, Some(vec2(7.5, 2.5)), "O6")); // around D6
+        assert!(!picks(lane, None, "O7")); // their own defender can be close
+        assert!(!picks(o7, None, "O6")); // nobody runs
     }
 
     #[test]
