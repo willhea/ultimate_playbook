@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { buildExamplePlays, createDemoPlay } from '../plays';
+import { frameTimes } from '../model/engine';
 import { discPosition, Figure } from './figure';
 import { buildTrack, sampleAt, type Track } from './track';
 
@@ -20,10 +21,11 @@ describe('the mannequins', () => {
   it('keep a planted foot planted while they sprint', () => {
     const track = buildTrack(createDemoPlay());
     const pose = poser(track, 'O7');
-    // O7's cut: whenever the left foot is flat on the ground two frames running, it hardly moves.
+    // O7's cut in, up to speed (step 3): whenever the left foot is flat on the ground two frames running, it hardly moves.
     let planted = 0;
     let worst = 0;
-    for (let t = 2.4; t < 3.6; t += 1 / 60) {
+    const cut = frameTimes(track.play)[2];
+    for (let t = cut + 0.6; t < cut + 1.8; t += 1 / 60) {
       const a = pose(t, 'footL').at;
       const b = pose(t + 1 / 60, 'footL').at;
       if (a.y > 0.102 || b.y > 0.102) continue;

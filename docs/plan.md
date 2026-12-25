@@ -52,10 +52,11 @@ continue in a fresh session with no other context. Update it when a step lands.
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   8. **The formula for a cut** (built, December 2026; decisions #51, #52), the coach's
-      correction to that play: fake one way to move the defender, then cut the other. O7 fakes
-      out and cuts in; O6 fakes in and cuts out to the near corner, for an easy throw. The coach
-      approved the other players' jobs. Defenders who bite are placed by hand for now.
+   8. **The formula for a cut** (built, December 2026; decisions #51–#53), the coach's
+      correction to that play: separate from the stack, fake from where the disc could come in or
+      go deep, then cut the other way at an angle. O7 fakes out and cuts in; O6 fakes in and cuts
+      out to the near corner, for an easy throw. Four new rules check it for vertical stack cuts.
+      The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
 
    **Next:** the other three vertical plays the same way, with the same formula and easy throws. Keep to the basics
    (#43). Still open with the coach: the amount of curve, the hammer and scoober, and the release letter.
@@ -79,7 +80,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 57 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
+- **Tests:** 58 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
