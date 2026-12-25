@@ -17,8 +17,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run test:e2e",
     "screenshots": "playwright test --grep @screenshots",
     "play": "node scripts/play.mjs",
-    "engine": "cargo build --manifest-path ../engine/Cargo.toml --release --target wasm32-unknown-unknown",
-    "test:engine": "cargo test --manifest-path ../engine/Cargo.toml && npm run engine && vitest run --config vitest.engine.config.ts",
+    "engine": "cd ../engine && cargo build --release --target wasm32-unknown-unknown",
+    "test:engine": "(cd ../engine && cargo test) && npm run engine && vitest run --config vitest.engine.config.ts",
     "test:mutation": "stryker run"
   },
   "dependencies": {
