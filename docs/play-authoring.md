@@ -183,6 +183,7 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   1. **Separate:** one short, straight run, about 10 yd across, away from the stack (#54). Don't
      run in toward the thrower first: it takes too long. Plant at least 8 yd from the stack.
      Too close to the thrower and they can only cut out. Too close to the stack is a pick.
+     Go through the gaps between the other defenders: they don't step aside (#58).
   2. **Fake** 3 to 5 yd one way. Out is toward the end zone and the sideline; in is back toward
      the disc. Place the defender by hand, going a bit further than the cutter does.
   3. **Plant and cut the other way, at an angle,** rarely straight in or out, so the throw goes to

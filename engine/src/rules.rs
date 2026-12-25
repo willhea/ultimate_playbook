@@ -23,6 +23,7 @@ pub enum Rule {
     CutThreatensInAndDeep,
     CutClearOfTheStack,
     CutAtAnAngle,
+    DefendersHoldTheirGround,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -50,6 +51,9 @@ pub const DUMP_WITHIN: f64 = 2.0;
 pub const SHORT_PASS: f64 = 16.0;
 /// Someone who never gets this far (yd) from where they started has no job in the play.
 pub const A_JOB: f64 = 2.0;
+
+/// Someone who moves less than this (yd) in a step is standing still. A guess.
+pub const HOLDS: f64 = 1.0;
 
 // The next four are for cuts out of a vertical stack (decision #53): get clear of it, fake
 // from where the disc could come in or go deep, then cut the other way at an angle.
@@ -83,6 +87,7 @@ pub fn check_rules(playback: &Playback) -> Vec<RuleBreak> {
     breaks.extend(throws.iter().flat_map(|t| receiver_beats_defender_to_disc(playback, t)));
     breaks.extend(throws.iter().filter_map(|t| dump_in_reach(playback, &throws, t)));
     breaks.extend(throws.iter().flat_map(|t| vertical_stack_cut(playback, t)));
+    breaks.extend(defenders_hold_their_ground(&playback.play));
     breaks.extend(everyone_has_a_job(&playback.play));
     breaks
 }
@@ -286,6 +291,33 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
     breaks
 }
 
+/// While nobody throws, a defender whose player stays put stays put too: they don't step out of
+/// the way of someone else's cut (#58). A throw is different, because every defender shifts with
+/// the disc, and so is whoever guards the thrower, who comes in to mark.
+fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
+    let mut breaks = Vec::new();
+    for (step, pair) in play.frames.windows(2).enumerate() {
+        let (from, to) = (&pair[0], &pair[1]);
+        if from.holder != to.holder {
+            continue;
+        }
+        let moved = |p: PlayerIx| dist(from.positions[p], to.positions[p]);
+        for (d, defender) in play.players.iter().enumerate() {
+            let Some(guarded) = defender.guards.filter(|&g| g != to.holder) else { continue };
+            if moved(guarded) < HOLDS && moved(d) >= HOLDS {
+                let (d, o) = (&defender.id, &play.players[guarded].id);
+                breaks.push(RuleBreak {
+                    rule: Rule::DefendersHoldTheirGround,
+                    step: step + 1,
+                    players: vec![d.clone(), o.clone()],
+                    message: format!("{d} moves while {o} stands still. Defenders don't step out of the way."),
+                });
+            }
+        }
+    }
+    breaks
+}
+
 /// Nobody watches the whole play from one spot: every player, on both teams, moves at some point.
 fn everyone_has_a_job(play: &Play) -> Option<RuleBreak> {
     let stays = |p: PlayerIx| play.frames.iter().all(|f| dist(f.positions[p], play.frames[0].positions[p]) < A_JOB);
@@ -385,6 +417,27 @@ mod tests {
         assert_eq!(stack_cut([clear, out, vec2(50.0, 27.0)]), [Rule::CutAtAnAngle]);
         assert_eq!(stack_cut([vec2(78.0, 24.0), vec2(83.0, 26.0), vec2(50.0, 36.0)]), [Rule::CutThreatensInAndDeep]);
         assert_eq!(stack_cut([vec2(60.0, 17.0), vec2(65.0, 18.5), catch]), [Rule::CutClearOfTheStack]);
+    }
+
+    #[test]
+    fn a_defender_whose_player_stands_still_holds_their_ground() {
+        let (o1, o6) = (vec2(40.0, 20.0), vec2(70.0, 14.0));
+        let steps_aside = |o6_goes: Vec2, d6_goes: Vec2, thrown: bool| {
+            let d6 = vec2(73.5, 17.5);
+            let mut p = play(&[
+                ("O1", None, &[o1, o1]),
+                ("O6", None, &[o6, o6_goes]),
+                ("D6", Some("O6"), &[d6, d6_goes]),
+                ("O7", None, &[vec2(75.0, 13.0), vec2(69.0, 24.0)]),
+            ]);
+            p.frames[1].holder = if thrown { 3 } else { 0 };
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::DefendersHoldTheirGround)
+        };
+        let aside = vec2(72.0, 17.5);
+        assert!(steps_aside(o6, aside, false));
+        assert!(!steps_aside(o6, vec2(73.5, 17.5), false));
+        assert!(!steps_aside(vec2(68.5, 14.0), aside, false)); // goes with their player
+        assert!(!steps_aside(o6, aside, true)); // shifts with the disc
     }
 
     #[test]

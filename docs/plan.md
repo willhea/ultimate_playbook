@@ -63,9 +63,9 @@ continue in a fresh session with no other context. Update it when a step lands.
       has already moved the disc on with a short pass, as in the dump and swing.
 
    10. **Shorter set-ups, and a stack that stays put** (built, December 2026; decisions #54, #55,
-      #57): cutters separate with one short, straight run. In "Clear, then the next cut" the
+      #57, #58): cutters separate with one short, straight run. In "Clear, then the next cut" the
       first cut is a real one that's covered. After a swing to the break side, O7 cuts from the
-      back and the stack holds. The coach is choosing between the stack as it is and a tighter one.
+      back and the stack holds. Defenders no longer step out of a cutter's way (#58).
 
    **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
    their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
