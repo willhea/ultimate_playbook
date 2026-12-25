@@ -7,8 +7,9 @@
 
 use crate::defense::DefenseTiming;
 use crate::field::{LENGTH, MARGIN, PLAYER_RADIUS, WIDTH};
-use crate::geometry::{Curve, Vec2, dist};
+use crate::geometry::{Vec2, dist};
 use crate::model::{Play, RawFrame, RawPlay, RawPlayer, Team};
+use crate::motion::leg;
 use crate::playback::Playback;
 use serde::Serialize;
 
@@ -61,7 +62,7 @@ const TEAM_SIZE: usize = 7;
 const MOMENTS: u32 = 24;
 
 /// Everything wrong with a play, in the order it happens. When someone's position or the disc
-/// is missing, the play can't be animated, so running through and throws aren't checked.
+/// is missing, the play can't be animated, so runs and throws aren't checked.
 pub fn validate(play: &RawPlay, timing: DefenseTiming) -> Vec<Issue> {
     let playback = Play::try_from(play).ok().map(|whole| Playback::new(whole, timing));
     let mut issues = team_sizes(play);
@@ -70,12 +71,12 @@ pub fn validate(play: &RawPlay, timing: DefenseTiming) -> Vec<Issue> {
         issues.extend(holder(play, k, f));
         issues.extend(step_timing(k, f));
         issues.extend(overlaps(play, k, f));
-        if k > 0 {
-            issues.extend(running_speeds(play, k));
-            if let Some(playback) = &playback {
-                issues.extend(run_throughs(playback, k));
-                issues.extend(throw_speed(playback, k));
-            }
+        if k > 0
+            && let Some(playback) = &playback
+        {
+            issues.extend(running_speeds(playback, timing, k));
+            issues.extend(run_throughs(playback, k));
+            issues.extend(throw_speed(playback, k));
         }
     }
     issues.extend(guarding_distances(play));
@@ -160,14 +161,16 @@ fn apart(f: &RawFrame, a: &str, b: &str) -> Option<f64> {
     Some(dist(*f.positions.get(a)?, *f.positions.get(b)?))
 }
 
-fn running_speeds(play: &RawPlay, k: usize) -> Vec<Issue> {
-    let (prev, f) = (&play.frames[k - 1], &play.frames[k]);
+fn running_speeds(playback: &Playback, timing: DefenseTiming, k: usize) -> Vec<Issue> {
+    let play = &playback.play;
     play.players
         .iter()
-        .filter_map(|RawPlayer { id, .. }| {
-            let path = Curve::bent(*prev.positions.get(id)?, *f.positions.get(id)?, f.curves.get(id).copied());
-            let speed = path.length() / f.duration;
+        .enumerate()
+        .filter_map(|(p, player)| {
+            let run = leg(play, timing, k, p);
+            let speed = run.length / run.duration;
             (speed > MAX_RUN_SPEED).then(|| {
+                let id = &player.id;
                 let message = format!("{id} runs {} yd/s; that's faster than a person can run.", one_place(speed));
                 issue(Level::Warning, Code::TooFast, k, &[id], message)
             })
@@ -263,8 +266,14 @@ mod tests {
             throw_curve: None,
             release: 0.4,
             manual: BTreeMap::new(),
+            timing: BTreeMap::new(),
         };
-        RawPlay { players: players.collect(), frames: frames.iter().map(frame).collect(), open: OpenSide::Bottom }
+        RawPlay {
+            players: players.collect(),
+            frames: frames.iter().map(frame).collect(),
+            open: OpenSide::Bottom,
+            stack: None,
+        }
     }
 
     fn found(play: &RawPlay) -> Vec<Code> {

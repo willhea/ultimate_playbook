@@ -15,8 +15,8 @@
 //! because the automatic defenders' paths are built point for point against their player's.
 
 use crate::defense::DefenseTiming;
-use crate::geometry::{Curve, Vec2, angle_diff, angle_lerp, clamp, polar};
-use crate::model::{Play, Player, PlayerIx, Team};
+use crate::geometry::{Curve, Vec2, angle_diff, angle_lerp, clamp, dist, polar};
+use crate::model::{Play, Player, PlayerIx, RunWindow, Team};
 
 /// Seconds to get going from standing, or to come to a stop.
 pub const START_RAMP: f64 = 0.6;
@@ -31,6 +31,8 @@ const MAX_JOIN_RATIO: f64 = 1.5;
 pub const MARK_HUSTLE: f64 = 6.0;
 /// A change of direction sharper than this (degrees) is a plant that a defender has to read.
 pub const PLANT_TURN: f64 = 60.0;
+/// A player who moves more than this (yd) in a step is running.
+pub const SHIFTED: f64 = 1.0;
 /// Rounds of settling the joins, since each leg's steady speed depends on the joins at its ends.
 const SETTLE_ROUNDS: usize = 6;
 
@@ -63,8 +65,41 @@ impl Leg {
     }
 }
 
-/// Player `p`'s path in step `i`, as drawn.
-pub fn leg(play: &Play, i: usize, p: PlayerIx) -> Leg {
+/// When player `p` runs within step `i`. A defender follows their player's timing, a
+/// reaction later at the end. One whose player stands still through a throw to someone else
+/// moves when the disc does: from the release.
+pub fn run_window(play: &Play, timing: DefenseTiming, i: usize, p: PlayerIx) -> RunWindow {
+    let f = &play.frames[i];
+    if let Some(own) = f.timing[p] {
+        return own;
+    }
+    let Some(guarded) = play.players[p].guards else { return RunWindow::WHOLE };
+    if let Some(theirs) = f.timing[guarded] {
+        let late = if f.duration > 0.0 { timing.reaction / f.duration } else { 0.0 };
+        return RunWindow { start: theirs.start, end: (theirs.end + late).min(1.0) };
+    }
+    let before = &play.frames[i - 1];
+    let thrown_to_another = before.holder != f.holder && f.holder != guarded;
+    // Stepping up to mark someone who just caught it: straight away, even if they throw it on.
+    let runs = dist(before.positions[guarded], f.positions[guarded]) > SHIFTED;
+    if !thrown_to_another || caught_in(play, i - 1, guarded) || runs {
+        return RunWindow::WHOLE;
+    }
+    RunWindow { start: clamp(f.release, 0.05, 0.6), end: 1.0 }
+}
+
+/// True when `p` caught the disc in step `i`.
+fn caught_in(play: &Play, i: usize, p: PlayerIx) -> bool {
+    i > 0 && play.frames[i].holder == p && play.frames[i - 1].holder != p
+}
+
+/// Player `p`'s path in step `i`, as drawn, in the time they run it.
+pub fn leg(play: &Play, timing: DefenseTiming, i: usize, p: PlayerIx) -> Leg {
+    Leg::new(play.path(i, p), play.frames[i].duration * run_window(play, timing, i, p).share())
+}
+
+/// Player `p`'s path in step `i`, as if they took the whole step over it.
+pub fn whole_leg(play: &Play, i: usize, p: PlayerIx) -> Leg {
     Leg::new(play.path(i, p), play.frames[i].duration)
 }
 
@@ -179,6 +214,9 @@ pub struct StepMotion {
     pub profile: Profile,
     /// The whole step, seconds.
     pub duration: f64,
+    /// Whether they wait before running, and whether they finish before the step does.
+    pub waits: bool,
+    pub early: bool,
 }
 
 /// Where a player is at one moment of a step.
@@ -194,7 +232,7 @@ pub struct Moment {
 impl StepMotion {
     /// Where the player is `u` of the way (in time) through the step.
     pub fn at(&self, u: f64) -> Moment {
-        let StepMotion { delay, overrun, main, profile, duration } = self;
+        let StepMotion { delay, overrun, main, profile, duration, .. } = self;
         if u >= 1.0 || u * duration >= delay + main.duration {
             return Moment { pos: main.path.p1, param: 1.0, t: u.min(1.0) * duration };
         }
@@ -220,7 +258,7 @@ impl StepMotion {
 /// cuts past, say), who would be run through if they waited.
 pub fn chases(play: &Play, i: usize, d: PlayerIx, guarded: PlayerIx) -> bool {
     let before = &play.frames[i - 1];
-    let run = leg(play, i, guarded);
+    let run = whole_leg(play, i, guarded);
     if before.holder == guarded || !run.moves() {
         return false;
     }
@@ -228,10 +266,12 @@ pub fn chases(play: &Play, i: usize, d: PlayerIx, guarded: PlayerIx) -> bool {
     if gap.dot(polar(run.path.direction(0.0), 1.0)) > 0.0 {
         return false;
     }
-    if i == 1 {
+    // Someone who waited first is starting from standing, whatever they did before.
+    let waited = play.frames[i].timing[guarded].is_some_and(|w| w.start > 0.0);
+    if waited || i == 1 {
         return true;
     }
-    let last = leg(play, i - 1, guarded);
+    let last = whole_leg(play, i - 1, guarded);
     !last.moves() || last.turn_into(&run) > PLANT_TURN
 }
 
@@ -257,18 +297,16 @@ pub fn steady_speed(leg: &Leg, planted: bool) -> f64 {
 /// How long player `p` takes to react in step `i`. 0 for anyone who doesn't have to.
 fn reaction_in(play: &Play, timing: DefenseTiming, i: usize, p: PlayerIx) -> f64 {
     let Player { team: Team::D, guards: Some(guarded), .. } = play.players[p] else { return 0.0 };
-    if !leg(play, i, p).moves() || !chases(play, i, p, guarded) {
+    let run = leg(play, timing, i, p);
+    if !run.moves() || !chases(play, i, p, guarded) {
         return 0.0;
     }
-    reaction_time(timing.reaction, play.frames[i].duration)
+    reaction_time(timing.reaction, run.duration)
 }
 
 /// True when `p` steps up to mark in step `i`: the player they guard caught the disc in the step before.
 fn marking(play: &Play, i: usize, p: PlayerIx) -> bool {
-    match play.players[p].guards {
-        Some(guarded) if i >= 2 => play.frames[i - 1].holder == guarded && play.frames[i - 2].holder != guarded,
-        _ => false,
-    }
+    i > 0 && play.players[p].guards.is_some_and(|guarded| caught_in(play, i - 1, guarded))
 }
 
 /// How one player moves through the whole play.
@@ -287,6 +325,11 @@ struct Settling<'a> {
     player: PlayerIx,
     /// Each step's leg as drawn.
     base: Vec<Leg>,
+    /// Seconds before they run in each step, because they (or, for a defender, their player) wait.
+    wait: Vec<f64>,
+    /// Whether they finish before the step does.
+    early: Vec<bool>,
+    /// Seconds before the run starts: the wait, then any late reaction.
     delay: Vec<f64>,
     /// Each step's leg as run: after a late reaction, or hustled to a mark.
     mains: Vec<Leg>,
@@ -299,14 +342,19 @@ impl Settling<'_> {
         if self.delay[i] > 0.0 { 0.0 } else { self.joins[i - 1].speed }
     }
 
-    /// Whether the player arrives early and holds the mark.
+    /// Whether the player arrives before the step ends and stands there (or holds the mark).
     fn holds(&self, k: usize) -> bool {
-        self.mains[k].duration < self.base[k].duration
+        self.early[k] || (self.delay[k] == self.wait[k] && self.mains[k].duration < self.base[k].duration)
+    }
+
+    /// Whether the player waits at the start of the step after frame `k`. None at the last frame.
+    fn waits_after(&self, k: usize) -> Option<bool> {
+        self.wait.get(k + 1).map(|w| *w > 0.0)
     }
 
     /// Whether the player reads a plant late in the step after frame `k`.
     fn reacting(&self, k: usize) -> bool {
-        self.delay.get(k + 1).is_some_and(|d| *d > 0.0)
+        self.waits_after(k) == Some(false) && self.delay[k + 1] > 0.0
     }
 
     /// The run itself in step `i`, given how fast the player comes into it.
@@ -324,7 +372,10 @@ impl Settling<'_> {
         };
         self.overruns[i] = overrun;
         let bend = self.play.frames[i].curves[self.player];
-        self.mains[i] = Leg::new(Curve::bent(from, base.p1, bend), duration - self.delay[i]);
+        self.mains[i] = {
+            let left = duration - (self.delay[i] - self.wait[i]);
+            Leg::new(Curve::bent(from, base.p1, bend), left.min(self.mains[i].duration))
+        };
     }
 
     /// The fastest the player can pass through frame `k` and still finish both legs on time.
@@ -342,7 +393,7 @@ impl Settling<'_> {
     /// The join at frame `k`. The first round goes by average speeds; later ones by steady speeds.
     fn settle(&self, k: usize, steady: bool) -> Join {
         let a = &self.mains[k];
-        if !a.moves() || self.holds(k) {
+        if !a.moves() || self.holds(k) || self.waits_after(k) == Some(true) {
             return STANDING;
         }
         let in_dir = a.path.direction(1.0);
@@ -373,7 +424,10 @@ impl Track {
         let n = play.frames.len();
         let spot = play.frames[0].positions[player];
         let still = Leg::new(Curve::bent(spot, spot, None), 0.0);
-        let base: Vec<Leg> = (0..n).map(|i| if i > 0 { leg(play, i, player) } else { still }).collect();
+        let windows: Vec<RunWindow> =
+            (0..n).map(|i| if i > 0 { run_window(play, timing, i, player) } else { RunWindow::WHOLE }).collect();
+        let wait: Vec<f64> = windows.iter().zip(&play.frames).map(|(w, f)| w.start * f.duration).collect();
+        let base: Vec<Leg> = (0..n).map(|i| if i > 0 { leg(play, timing, i, player) } else { still }).collect();
         // A defender stepping up to mark gets there as fast as they can, then holds it.
         let mains = base
             .iter()
@@ -389,7 +443,13 @@ impl Track {
         let mut s = Settling {
             play,
             player,
-            delay: (0..n).map(|i| if i > 0 { reaction_in(play, timing, i, player) } else { 0.0 }).collect(),
+            delay: wait
+                .iter()
+                .enumerate()
+                .map(|(i, w)| if i > 0 { w + reaction_in(play, timing, i, player) } else { 0.0 })
+                .collect(),
+            wait,
+            early: windows.iter().map(|w| w.end < 1.0).collect(),
             base,
             mains,
             overruns: vec![None; n],
@@ -421,7 +481,9 @@ impl Track {
                     overrun: s.overruns[i],
                     main: s.mains[i],
                     profile: Profile::new(&s.mains[i], v0, v1, s.overruns[i].is_some()),
-                    duration: s.base[i].duration,
+                    duration: if i > 0 { play.frames[i].duration } else { 0.0 },
+                    waits: windows[i].start > 0.0,
+                    early: s.early[i],
                 }
             })
             .collect();
@@ -496,6 +558,16 @@ mod tests {
         };
         assert_eq!(late(vec2(63.0, 22.0)), 0.35);
         assert_eq!(late(vec2(57.0, 22.0)), 0.0);
+    }
+
+    #[test]
+    fn a_player_can_wait_run_and_then_stand_within_a_step() {
+        let mut p = play(&[("O7", None, &[vec2(70.0, 20.0), vec2(80.0, 20.0)])]);
+        p.frames[1].timing[0] = Some(RunWindow { start: 0.25, end: 0.75 });
+        let step = Track::new(&p, DefenseTiming::default(), 0).steps[1];
+        assert_eq!(step.at(0.25).pos, vec2(70.0, 20.0));
+        assert!(step.at(0.5).pos.x > 71.0 && step.at(0.5).pos.x < 79.0);
+        assert_eq!(step.at(0.75).pos, vec2(80.0, 20.0));
     }
 
     fn spot() -> impl Strategy<Value = Vec2> {

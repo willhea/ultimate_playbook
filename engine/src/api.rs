@@ -1,13 +1,15 @@
 //! What the app can ask the engine, as JSON in and JSON out. A play is loaded once and kept,
 //! then asked about by its handle, so animating it doesn't send the whole play every frame.
+//! Editing questions (where the defenders go) take the play itself.
 //!
 //! Anything wrong with a request comes back as `{"error": "…"}`. Requests never panic: a
 //! panic would take the whole engine down with it in the browser.
 
+use crate::defenders::{guarding, place_defenders, placed_by_hand};
 use crate::defense::DefenseTiming;
 use crate::force::{ForceView, force_view};
 use crate::geometry::Vec2;
-use crate::model::{Incomplete, Play, RawPlay};
+use crate::model::{Frame, Incomplete, Play, RawPlay};
 use crate::motion::{Leg, Profile, StepMotion};
 use crate::playback::{PlayView, Playback};
 use crate::validate::validate;
@@ -48,6 +50,14 @@ enum Request {
         #[serde(default)]
         timing: DefenseTiming,
     },
+    /// Where the automatic defenders go in every frame.
+    PlaceDefenders {
+        play: RawPlay,
+        #[serde(default)]
+        timing: DefenseTiming,
+    },
+    /// Who to mark as placed by hand in an old play.
+    UpgradeDefenders { play: RawPlay },
 }
 
 impl From<Incomplete> for String {
@@ -81,6 +91,8 @@ impl Engine {
             Request::Evaluate { handle, time } => evaluate_json(self.loaded(handle)?, time),
             Request::Standing { handle } => standing_json(self.loaded(handle)?),
             Request::Throws { handle } => throws_json(self.loaded(handle)?),
+            Request::PlaceDefenders { play, timing } => placed_json(&Play::try_from(&play)?, timing),
+            Request::UpgradeDefenders { play } => by_hand_json(&Play::try_from(&play)?),
             Request::Validate { play, timing } => json!(validate(&play, timing)),
         })
     }
@@ -158,6 +170,32 @@ fn throws_json(loaded: &Playback) -> Value {
     json!((0..loaded.play.frames.len()).map(throw).collect::<Vec<_>>())
 }
 
+/// For every frame, `{ defender id: { to, bend } }` for those placed automatically in it.
+fn placed_json(play: &Play, timing: DefenseTiming) -> Value {
+    let placed = place_defenders(play, timing);
+    let of = |(i, frame): (usize, &Frame)| -> Value {
+        guarding(&placed)
+            .filter(|&(d, _)| i > 0 && !frame.manual[d])
+            .map(|(d, _)| {
+                let to = point(frame.positions[d]);
+                let bend = frame.curves[d].map(point);
+                (placed.players[d].id.clone(), json!({ "to": to, "bend": bend }))
+            })
+            .collect::<serde_json::Map<String, Value>>()
+            .into()
+    };
+    placed.frames.iter().enumerate().map(of).collect()
+}
+
+/// For every frame, the ids of the defenders to mark as placed by hand.
+fn by_hand_json(play: &Play) -> Value {
+    let by_hand = placed_by_hand(play, DefenseTiming::default());
+    let of = |i: usize| -> Value {
+        by_hand.iter().filter(|(k, _)| *k == i).map(|&(_, d)| json!(play.players[d].id)).collect()
+    };
+    (0..play.frames.len()).map(of).collect()
+}
+
 fn step_json(s: &StepMotion) -> Value {
     let Leg { path, length, duration } = s.main;
     let Profile { v0, v1, vc, ta, td, .. } = s.profile;
@@ -212,5 +250,14 @@ mod tests {
                 .contains("held by O2")
         );
         assert_eq!(engine.answer(LOAD.as_bytes()), r#"{"ok":1}"#);
+    }
+
+    #[test]
+    fn places_defenders_in_a_play_sent_with_the_question() {
+        let mut engine = Engine::default();
+        let request = LOAD.replace(r#""op":"load""#, r#""op":"placeDefenders""#);
+        assert_eq!(engine.answer(request.as_bytes()), r#"{"ok":[{}]}"#);
+        let request = LOAD.replace(r#""op":"load""#, r#""op":"upgradeDefenders""#);
+        assert_eq!(engine.answer(request.as_bytes()), r#"{"ok":[[]]}"#);
     }
 }
