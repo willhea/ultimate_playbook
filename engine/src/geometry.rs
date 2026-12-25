@@ -36,8 +36,15 @@ impl Mul<f64> for Vec2 {
 }
 
 impl Vec2 {
+    /// Worked out the way JavaScript's `Math.hypot` does it, to the last digit. When a
+    /// player is exactly on a line, that digit can decide which side of it they're on.
     pub fn length(self) -> f64 {
-        self.x.hypot(self.y)
+        let max = self.x.abs().max(self.y.abs());
+        if max == 0.0 {
+            return 0.0;
+        }
+        let (x, y) = (self.x / max, self.y / max);
+        (x * x + y * y).sqrt() * max
     }
 
     pub fn dot(self, o: Vec2) -> f64 {

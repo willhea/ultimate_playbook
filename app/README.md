@@ -21,7 +21,7 @@ for what it's meant to become.
 
 ## Running it locally
 
-Requires Node.js 20 or later.
+Requires Node.js 20 or later, and [Rust](https://rustup.rs) for the engine (the right version installs itself the first time).
 
 ```sh
 cd app
@@ -33,10 +33,11 @@ Other commands:
 
 | Command | What it does |
 |---------|--------------|
-| `npm run check` | Everything CI runs: lint, typecheck, unit tests, browser tests. Run it before pushing. |
-| `npm test` | Unit tests (Vitest, about 2 s). |
+| `npm run check` | Everything CI runs: lint, typecheck, the engine's checks, unit tests, browser tests. Run it before pushing. |
+| `npm test` | Unit tests (Vitest, about 7 s). |
 | `npm run test:e2e` | Browser tests (Playwright) against the production build (about 15 s). |
-| `npm run test:engine` | Compares the Rust engine being built in [`../engine/`](../engine/README.md) with this one on the same plays. Needs Rust. Not part of `npm run check`. |
+| `npm run test:rust` | The engine's own checks and tests, in Rust ([`../engine/`](../engine/README.md)). |
+| `npm run engine` | Builds the engine for the app. The other commands do this themselves. |
 | `npm run test:mutation` | Mutation testing with [Stryker](https://stryker-mutator.io), about 15 min. It makes hundreds of small changes to the logic and reports any that no unit test notices; see `reports/mutation/index.html`. Run it after big changes to the logic. Not part of CI. |
 | `npm run screenshots` | Saves pictures of every example play step, dark mode and a narrow window to `screenshots/` for looking over. It never fails. |
 | `npm run play -- <script.json>` | Checks a draft play written as a script (see [`docs/play-authoring.md`](../docs/play-authoring.md)): lists anything wrong, saves a picture of each step to `drafts/pictures/`, and prints a draft link to the live app. Exits with an error if the play has errors. `drafts/` is ignored by git. |
@@ -45,9 +46,11 @@ Other commands:
 
 ## Tests
 
-Two layers, each with one job.
+Three layers, each with one job.
 
-**Unit tests** (`src/**/*.test.ts`, next to the code they test) cover all the logic: the animation engine, editing, the playback clock, undo/redo, saving, formations, and the ultimate checks in `validatePlay()`. A few are **property tests** ([fast-check](https://fast-check.dev)), which check a rule against many generated plays. For example, nothing in an animation ever jumps (`src/test/continuity.ts`), and moving a player never changes earlier steps. They use a fixed seed, so results repeat. `FC_SEED=random npm test` explores new cases.
+**The engine's tests** are in Rust, next to the code (`cargo test` in `../engine/`). They cover how players and the disc move, the defenders and the coaching rules.
+
+**Unit tests** (`src/**/*.test.ts`, next to the code they test) cover the rest of the logic, and the engine as the app uses it: animation, editing, the playback clock, undo/redo, saving, formations, and the ultimate checks in `validatePlay()`. A few are **property tests** ([fast-check](https://fast-check.dev)), which check a rule against many generated plays. For example, nothing in an animation ever jumps (`src/test/continuity.ts`), and moving a player never changes earlier steps. They use a fixed seed, so results repeat. `FC_SEED=random npm test` explores new cases.
 
 **Browser tests** (`e2e/`) check that the app wires that logic up, with one test per thing a person does: building a step, undo, facing and guarding, managing steps, playing, saving and reloading, the plays list, import/export, Present mode, accessibility, small windows, and the one-file build. Helpers are in `e2e/fixtures.ts`. Tests read positions from `data-testid`, `data-x`, `data-y` and `data-facing` on the field's SVG, never from pixels. Any console error fails a test.
 
@@ -60,7 +63,8 @@ When adding a test:
 
 ## How the code is organized
 
-- `src/model/` has no UI code. It holds the data format (`types.ts`), the USAU field (`field.ts`), the animation engine (`engine.ts`), the editing operations (`edit.ts`), and saving/loading (`storage.ts`). Tests live in `model.test.ts`.
+- `src/model/` has no UI code. It holds the data format (`types.ts`), the USAU field (`field.ts`), the questions the app asks the engine (`engine.ts`, `defenders.ts`, `throws.ts`, `rules.ts`, `validate.ts`), the editing operations (`edit.ts`), and saving/loading (`storage.ts`). Tests live in `model.test.ts`.
+- `src/engine/` runs the engine, which is written in Rust in [`../engine/`](../engine/README.md), and is the only code that talks to it.
 - `src/model/formations.ts` builds the vertical and horizontal stack starting positions; `src/plays/` holds the example plays, written as scripts, and `draft.ts`, which reads and checks scripts written as JSON for `npm run play`.
 - `src/state/` holds the saved-plays library with undo/redo (`library.ts`) and the playback clock (`playbackClock.ts`, used by `usePlayback.ts`).
 - `src/components/` holds the React UI: the SVG field, side panel, timeline, and dialogs.

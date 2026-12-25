@@ -8,7 +8,7 @@ import { evaluate, frameTimes } from './engine';
 import { PLAYER_RADIUS } from './field';
 import { TRAIL, withDefense } from './defenders';
 import { DEFENSE } from './defense';
-import { join, stepMotion } from './motion';
+import { join, stepMotion } from '../test/motion';
 import { evaluate as at } from './engine';
 import { exportPlay, importPlay } from './storage';
 import { buildPlay, stepScript } from '../test/arbitraries';
