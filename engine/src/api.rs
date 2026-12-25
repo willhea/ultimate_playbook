@@ -10,6 +10,7 @@ use crate::geometry::Vec2;
 use crate::model::{Incomplete, Play, RawPlay};
 use crate::motion::{Leg, Profile, StepMotion};
 use crate::playback::{PlayView, Playback};
+use crate::validate::validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -41,6 +42,12 @@ enum Request {
     Standing { handle: u32 },
     /// The throw into each frame, if there is one.
     Throws { handle: u32 },
+    /// What's wrong with a play. Takes the play itself, since it may not be whole enough to load.
+    Validate {
+        play: RawPlay,
+        #[serde(default)]
+        timing: DefenseTiming,
+    },
 }
 
 impl From<Incomplete> for String {
@@ -74,6 +81,7 @@ impl Engine {
             Request::Evaluate { handle, time } => evaluate_json(self.loaded(handle)?, time),
             Request::Standing { handle } => standing_json(self.loaded(handle)?),
             Request::Throws { handle } => throws_json(self.loaded(handle)?),
+            Request::Validate { play, timing } => json!(validate(&play, timing)),
         })
     }
 
