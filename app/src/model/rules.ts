@@ -16,7 +16,8 @@ export type RuleName =
   | 'cut-threatens-in-and-deep'
   | 'cut-clear-of-the-stack'
   | 'cut-at-an-angle'
-  | 'defenders-hold-their-ground';
+  | 'defenders-hold-their-ground'
+  | 'no-picks';
 
 export interface RuleBreak {
   rule: RuleName;

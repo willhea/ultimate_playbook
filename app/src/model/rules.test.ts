@@ -49,6 +49,11 @@ const TO_REBUILD = [
 ];
 
 describe('the playbook keeps the rules', () => {
+  // Also for the plays still to be rebuilt.
+  it('nobody runs through a defender or sets a pick', () => {
+    expect(examplePlays.flatMap((script) => breaksOf(scriptPlay(script), 'no-picks'))).toEqual([]);
+  });
+
   for (const script of examplePlays) {
     const waiting = TO_REBUILD.includes(script.title);
     it(`${script.title}: ${waiting ? 'still to be rebuilt' : 'keeps every rule'}`, () => {
