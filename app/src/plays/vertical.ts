@@ -96,7 +96,8 @@ export const underThenDeep: PlayScript = {
         // Placed by hand: D2 moves up with O2, between them and the end zone.
         D2: { to: { from: 'O2', open: 2, ahead: 3 }, start: 1.3, finish: 3.6 },
         O3: { to: { from: 'O3', ahead: 14 }, start: 0.3, finish: 3 },
-        O4: { to: { from: 'O4', ahead: 14 }, start: 0.2, finish: 3 },
+        // Under 5 yd/s, so D4 moves up in position with them instead of chasing into O3's way.
+        O4: { to: { from: 'O4', ahead: 14 }, start: 0.2, finish: 3.1 },
         O5: { to: { from: 'O5', ahead: 14 }, start: 0.1, finish: 3 },
       },
       throwTo: 'O6',
@@ -154,7 +155,7 @@ export const clearAndReCut: PlayScript = {
       name: 'O6 plants and cuts in',
       notes:
         'O6 plants and cuts in at an angle, toward the sideline, into the lane O7 just cleared. D6 is still going the other way, so it’s an easy flick, out on the side away from D6. O7 keeps going to the break side, and the handlers start moving up while the disc is in the air.',
-      duration: 2.9,
+      duration: 3,
       runs: {
         O6: { x: 58, y: 31.5 },
         // Placed by hand: D6 turns around a beat late and chases, on the inside.
