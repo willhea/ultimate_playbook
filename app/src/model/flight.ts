@@ -8,7 +8,7 @@
  * along it the disc is, and its height. The numbers are
  * simple stand-ins that agree with a simulation, not a simulation themselves.
  */
-import type { Vec } from './types';
+import type { ThrowKind, Vec } from './types';
 import { add, clamp, dist, scale, sub } from './geometry';
 
 /**
@@ -63,8 +63,46 @@ export function flightProgress(v: number, seconds: number): number {
   return k < 1e-6 ? v : (1 - Math.exp(-k * v)) / (1 - Math.exp(-k));
 }
 
+export const THROW_KINDS: ThrowKind[] = ['flick', 'backhand', 'hammer', 'scoober'];
+
+/**
+ * The throws that go over the top and fly upside down (the coach, December 2026). A hammer
+ * leaves the hand on edge and turns over on the way; a scoober is upside down from the start.
+ * - `roll`: degrees the top of the disc has turned from facing the sky, at the release and at the catch;
+ * - `top`: how high it gets (0–1) after `hang` seconds in the air. Upside down there's little
+ *   lift, so it goes up and drops like a ball: twice the time is four times the height.
+ */
+const OVERHEAD_FLIGHT = {
+  hammer: { roll: [95, 155], hang: 2.1, top: 0.85 },
+  scoober: { roll: [155, 165], hang: 1.7, top: 0.38 },
+};
+const overheadFlight = (kind: ThrowKind | undefined) => (kind === 'hammer' || kind === 'scoober' ? OVERHEAD_FLIGHT[kind] : null);
+
 /** The disc's height, 0–1 (1 = the top of a long huck), `v` of the way through `seconds` in the air. */
-export function flightHeight(v: number, seconds: number): number {
+export function flightHeight(v: number, seconds: number, kind?: ThrowKind): number {
   if (v <= 0 || v >= 1) return 0;
-  return 4 * v * (1 - v) * clamp(seconds / HANG_FOR_TOP, 0.15, 1);
+  const over = overheadFlight(kind);
+  const top = over ? over.top * (seconds / over.hang) ** 2 : seconds / HANG_FOR_TOP;
+  return 4 * v * (1 - v) * clamp(top, 0.15, 1);
+}
+
+/** Degrees the top of a hammer or scoober has turned from facing the sky, `v` of the way through the flight. 0 for other throws. */
+export function overheadRoll(kind: ThrowKind | undefined, v: number): number {
+  const over = overheadFlight(kind);
+  if (!over) return 0;
+  const [start, end] = over.roll;
+  return start + (end - start) * clamp(v, 0, 1);
+}
+
+/**
+ * How a hammer or scoober is turned over: a vector toward the side its top faces, as long as
+ * the angle in radians. That's the side the throw bows out to (the thrower's left, for a
+ * right-hander), which is why it drops back the other way. Null for other throws.
+ */
+export function overheadTilt(from: Vec, to: Vec, bend: Vec | null | undefined, kind: ThrowKind | undefined, v: number): Vec | null {
+  const length = dist(from, to);
+  if (!overheadFlight(kind) || length === 0) return null;
+  const left = { x: (to.y - from.y) / length, y: -(to.x - from.x) / length };
+  const side = bend && bend.x * left.x + bend.y * left.y < 0 ? -1 : 1;
+  return scale(left, side * ((overheadRoll(kind, v) * Math.PI) / 180));
 }

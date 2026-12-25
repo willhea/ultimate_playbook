@@ -893,6 +893,10 @@ input[type='range'] {
   stroke-width: 0.12;
 }
 
+.disc-body.is-underside {
+  fill: #f2b705;
+}
+
 .disc-ring {
   fill: none;
   stroke: #1b241d;
@@ -1573,12 +1577,6 @@ input[type='range'] {
   stroke: var(--muted);
   stroke-width: 0.18;
   stroke-dasharray: 0.7 0.5;
-}
-
-.throw-side-disc {
-  fill: #fff;
-  stroke: var(--ink);
-  stroke-width: 0.18;
 }
 
 .compare-key {

@@ -41,9 +41,9 @@ test('watch one example of each throw on a phone, from above and from the side (
   await expect(page.locator('.compare-cell')).toHaveCount(6);
   await expect(page.locator('.throw-side')).toHaveCount(6);
   const disc = page.locator('.throw-side-disc').first();
-  const before = await disc.getAttribute('cx');
+  const before = await disc.getAttribute('transform');
   await page.getByRole('slider', { name: 'Time' }).fill('1.2');
-  expect(await disc.getAttribute('cx')).not.toBe(before);
+  expect(await disc.getAttribute('transform')).not.toBe(before);
   // Nothing scrolls sideways.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

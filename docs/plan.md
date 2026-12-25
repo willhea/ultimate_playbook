@@ -42,9 +42,15 @@ continue in a fresh session with no other context. Update it when a step lands.
    6. **Six throws to look at** (built, December 2026; decision #42): `#compare=throws` plays an
       outside-in flick, inside-out flick, backhand, flick huck, hammer and scoober side by side,
       from above and from the side. Distances and hang times are from a simulation; the bend and
-      height are the app's own. Known differences from the simulation: the app sends flicks
-      (short and long) about 1 yd higher and the hammer about 1 yd lower. The disc's flight waits for the
-      coach's answer (which letters look wrong).
+      height are the app's own. Known difference from the simulation: the app sends flicks
+      (short and long) about 1 yd higher. The coach's
+      answer: mostly good, but more curve, and the hammer and scoober fly their own way.
+   7. **More curve, and hammers and scoobers turned over** (built, December 2026; decision #42):
+      throws curve half again as much (`CURVE` in `throws.ts`), and a step stores which throw it
+      is (`Frame.throwKind`). `overheadTilt` in `flight.ts` turns a hammer or scoober over, for
+      the board and 3D alike. The coach picks an amount of curve at `#compare=curve` (A–C) and
+      checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
+      apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
    **Next:** the coach's corrections to that play, then the other three vertical plays the
    same way. Keep to the basics (#43). The defense letter is no longer needed; the release letter still is.

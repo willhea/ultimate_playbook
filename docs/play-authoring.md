@@ -108,7 +108,8 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
 - **`throwTo`**: who catches the disc in this step.
 - **`throw`** (optional) says the throw in coaching words (decision #36):
   `{ "kind": "flick", "shape": "slight", "pace": "normal" }`, each optional.
-  - `kind`: `flick` (default), `backhand` or `overhead` (hammer and scoober are drawn the same: out to the thrower's left, dropping back right).
+  - `kind`: `flick` (default), `backhand`, `hammer` or `scoober`. A hammer leaves the hand on
+    edge and turns over; a scoober flies upside down. Both go out to the thrower's left and drop back right.
   - `shape`: `slight` (default), `big`, `straight`, `io` (inside-out) or `oi` (outside-in).
     Seen by a right-handed thrower: an inside-out flick bows out to their left and flattens
     back right (the break-side flick, #38); outside-in bows right. A backhand is the mirror

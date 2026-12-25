@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { DiscShape } from './DiscShape';
 import type { Play, Player, Vec } from '../model/types';
 import type { PlayView } from '../model/engine';
 import { throwGeometry } from '../model/engine';
@@ -306,8 +307,7 @@ export function Field({
         }}
       >
         {view.disc.height > 0 && <ellipse className="disc-shadow" rx="0.55" ry="0.4" cx={view.disc.height * 0.9} cy={view.disc.height * 1.1} />}
-        <circle r={0.58 * (1 + view.disc.height * 0.5)} className="disc-body" />
-        <circle r={0.3 * (1 + view.disc.height * 0.5)} className="disc-ring" />
+        <DiscShape r={0.58 * (1 + view.disc.height * 0.5)} tilt={view.disc.tilt} />
       </g>
 
       {editing && prevFrame && (
