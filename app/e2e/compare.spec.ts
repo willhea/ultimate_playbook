@@ -34,3 +34,16 @@ test('the release comparison shows the throw released late and on the plant', as
   await expect(page.locator('.compare-cell.is-current .compare-key')).toHaveText('A');
   await expect(cells.locator('.compare-result').nth(1)).toContainText('In the air');
 });
+
+test('watch one example of each throw on a phone, from above and from the side (decision #42)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#compare=throws');
+  await expect(page.locator('.compare-cell')).toHaveCount(6);
+  await expect(page.locator('.throw-side')).toHaveCount(6);
+  const disc = page.locator('.throw-side-disc').first();
+  const before = await disc.getAttribute('cx');
+  await page.getByRole('slider', { name: 'Time' }).fill('1.2');
+  expect(await disc.getAttribute('cx')).not.toBe(before);
+  // Nothing scrolls sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

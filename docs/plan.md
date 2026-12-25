@@ -39,6 +39,13 @@ continue in a fresh session with no other context. Update it when a step lands.
       defender whose player cuts still chases a step behind, a beat late, and the
       receiver's defender still marks after the catch. The speeds are first guesses.
 
+   6. **Six throws to look at** (built, December 2026; decision #42): `#compare=throws` plays an
+      outside-in flick, inside-out flick, backhand, flick huck, hammer and scoober side by side,
+      from above and from the side. Distances and hang times are from a simulation; the bend and
+      height are the app's own. Known differences from the simulation: the app sends flicks
+      (short and long) about 1 yd higher and the hammer about 1 yd lower. The disc's flight waits for the
+      coach's answer (which letters look wrong).
+
    **Next:** the coach's corrections to that play, then the other three vertical plays the
    same way. Keep to the basics (#43). The defense letter is no longer needed; the release letter still is.
 3. **3D view** (decision #39), in small pull requests:
@@ -61,7 +68,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md), a port of `app/src/model` (decision #50). The app doesn't use it yet. Order: how players move, playback, the checks, throws, defenders, then switch the app over. Disc flight and the automatic defenders are still changing in TypeScript, so they're ported once they settle. Until the switch, change the TypeScript engine as usual; `npm run test:engine` shows what Rust still has to catch up on.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 210 unit tests (about 4 s, including two fuzzers) and 26 browser tests (about 20 s). CI runs both on every pull request and on `main`.
+- **Tests:** 211 unit tests (about 4 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
