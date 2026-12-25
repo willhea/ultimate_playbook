@@ -181,7 +181,7 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   cuts come from the front (decision #7; a test enforces it for the built-in plays).
 - **A vertical stack cut has three parts, one step each** (#52, #53; `npm run play` checks them):
   1. **Separate:** about 10 yd across, away from the stack, and up or down the field, so that
-     after the fake they plant 16–24 yd downfield of the thrower (#54), at least 8 yd from the
+     after the fake they plant 14–22 yd downfield of the thrower (#54), at least 8 yd from the
      stack, where the thrower could throw it in or deep. Shorter is better: a long throw gives
      the defender time to catch up. Too far away and
      they can only cut in; too close, only out. Too close to the stack is a pick.

@@ -60,8 +60,8 @@ pub const IN_THE_STACK: f64 = 10.0;
 pub const A_FAKE: f64 = 3.0;
 /// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
 /// go out; further, only in, and the disc is in the air so long that the defender catches up
-/// (#54). The cut study says 16 to 24 for an ordinary throw, plus 2 yd of slack.
-pub const PLANT: std::ops::RangeInclusive<f64> = 14.0..=26.0;
+/// (#54). The cut study says to aim for 14 to 22; 12 to 26 covers the middle half of real throw speeds.
+pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=26.0;
 /// On the open side, a cutter plants at least this far (yd) from every teammate (the cut study).
 pub const PLANT_FROM_THE_STACK: f64 = 8.0;
 /// From the fake to the catch, a cutter stays at least this far (yd) from every teammate, so nobody sets a pick.

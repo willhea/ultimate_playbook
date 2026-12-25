@@ -42,9 +42,9 @@ export const underThenDeep: PlayScript = {
       duration: 3,
       runs: {
         // Out around D6 and D5, who stand on this side of the stack.
-        O7: { to: { from: 'O7', open: 9.5, ahead: -17 }, bend: { x: 12, y: 8 } },
+        O7: { to: { from: 'O7', open: 9.5, ahead: -18.5 }, bend: { x: 13.5, y: 8 } },
         // Placed by hand: D7 stays on the open side of O7, and deep.
-        D7: { to: { from: 'O7', open: 2.5, ahead: 3.5 }, bend: { x: 12, y: 9 } },
+        D7: { to: { from: 'O7', open: 2.5, ahead: 3.5 }, bend: { x: 13.5, y: 9 } },
       },
     },
     {
@@ -137,9 +137,9 @@ export const clearAndReCut: PlayScript = {
       runs: {
         O7: { x: 87, y: 8 },
         // Out around D5, who stands on this side of the stack.
-        O6: { to: { from: 'O6', open: 9.5, ahead: -12 }, bend: { x: 9, y: 6 }, start: 0.2 },
+        O6: { to: { from: 'O6', open: 9.5, ahead: -13.5 }, bend: { x: 10.5, y: 6 }, start: 0.2 },
         // Placed by hand: D6 stays on the open side of O6, and deep.
-        D6: { to: { from: 'O6', open: 2.5, ahead: 3.5 }, bend: { x: 9, y: 7 }, start: 0.2 },
+        D6: { to: { from: 'O6', open: 2.5, ahead: 3.5 }, bend: { x: 10.5, y: 7 }, start: 0.2 },
       },
     },
     {
