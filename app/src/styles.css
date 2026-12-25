@@ -1443,9 +1443,13 @@ input[type='range'] {
     width: min(100cqw, 100cqh * var(--shape));
   }
 
-  /* Keep the switch on the field, which can be narrower than its half of the screen. */
+  /* Keep the switch and the stall count on the field, which can be narrower than its half of the screen. */
   .watch:not(.is-3d) .view-switch {
     right: calc((100cqw - min(100cqw, 100cqh * var(--shape))) / 2 + 8px);
+  }
+
+  .watch:not(.is-3d) .stall-count {
+    left: calc((100cqw - min(100cqw, 100cqh * var(--shape))) / 2 + 8px);
   }
 
   .watch.is-3d .watch-stage {
@@ -1661,7 +1665,7 @@ input[type='range'] {
   }
 }
 
-/* ---------- Stall count (decision #58) ---------- */
+/* ---------- Stall count (decision #60) ---------- */
 
 /* In the corner opposite the board/3D switch. */
 .stall-count {

@@ -133,7 +133,7 @@ Priority key: **MVP** = first usable version · **V2** = next round, after using
 | S-7 | Visual timeline: steps as blocks, each move shown as a bar whose length and offset you can drag. | V2 |
 | S-8 | Duplicate, reorder, and delete steps. | MVP |
 | S-9 | **Branches/options**: from a given step, "If the under is denied → Option A: go deep, Option B: swing". Ultimate is read-and-react, so this matters. | Later [confirm priority] |
-| S-10 | Stall count, 1 to 10, from the catch to the throw (built, decision #58). | V2 |
+| S-10 | Stall count, 1 to 10, from the catch to the throw (built, decision #60). | V2 |
 
 ### 6.4 Playback
 

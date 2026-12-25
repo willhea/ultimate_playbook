@@ -1,4 +1,4 @@
-/** The stall count, in the corner of the board or 3D: just the number, redder as it gets closer to ten (decision #58). */
+/** The stall count, in the corner of the board or 3D: just the number, redder as it gets closer to ten (decision #60). */
 import type { CSSProperties } from 'react';
 import type { Play } from '../model/types';
 import type { PlayView } from '../model/engine';
