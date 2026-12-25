@@ -179,11 +179,11 @@ So a script describes the offense, and any deliberate defense, and nothing else:
 
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side
   cuts come from the front (decision #7; a test enforces it for the built-in plays).
-- **A cutter separates before cutting:** from the back of the stack, a set-up of about 10 yd,
-  **mostly across**, out into the open-side space and away from the stack, then the cut (#31).
-  Too far downfield and it doesn't clear the stack or open up angles. Never run through the
-  stack: that's a pick. The defender stays deep and on the open side of the cutter: place
-  them by hand (see the example).
+- **Every cut is a fake, then the cut the other way** (#52). Out is toward the end zone and the
+  sideline, away from the stack; in is back toward the disc. Fake out to cut in, fake in to cut
+  out. The fake moves the defender and gets the cutter clear of the stack. Never run through the
+  stack: that's a pick. Place the defender by hand on the fake, going a bit further than the
+  cutter does, then start their chase about 0.35 s late (see "Back cuts under, then deep").
 - **Cuts are straight legs with hard changes of direction**, not smooth arcs. Write a
   set-up and a cut as **two steps**, with no bend: the app plants where they meet (#24).
 - **Throws lead the receiver to space,** on the side away from their defender, at a good

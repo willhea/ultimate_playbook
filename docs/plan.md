@@ -52,11 +52,13 @@ continue in a fresh session with no other context. Update it when a step lands.
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   8. **O6 fakes in, then goes to the near corner** (built, December 2026; decision #51), the
-      coach's correction to that play. They approved the other players' jobs.
+   8. **The formula for a cut** (built, December 2026; decisions #51, #52), the coach's
+      correction to that play: fake one way to move the defender, then cut the other. O7 fakes
+      out and cuts in; O6 fakes in and cuts out to the near corner, for an easy throw. The coach
+      approved the other players' jobs. Defenders who bite are placed by hand for now.
 
-   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51):
-      everyone has a job, and each play ends with the handlers and the stack moved up to the new
+   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51, #52):
+      cuts follow the formula, everyone has a job, and each play ends with the handlers and the stack moved up to the new
       disc. All four vertical plays keep every rule. The dump rule now leaves out a player who
       has already moved the disc on with a short pass, as in the dump and swing.
 
