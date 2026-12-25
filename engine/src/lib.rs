@@ -8,9 +8,12 @@
 //! it (0–40). Angles are in degrees: 0 is toward x = 110, 90 toward y = 40.
 
 pub mod api;
+pub mod defenders;
 pub mod defense;
 pub mod field;
+pub mod flight;
 pub mod force;
+pub mod formations;
 pub mod geometry;
 pub mod model;
 pub mod motion;

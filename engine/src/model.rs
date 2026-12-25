@@ -42,6 +42,38 @@ pub struct RawFrame {
     pub release: f64,
     #[serde(default)]
     pub manual: BTreeMap<String, bool>,
+    #[serde(default)]
+    pub timing: BTreeMap<String, RunWindow>,
+}
+
+/// When a player runs within a step, as fractions of it: they wait until `start`, and stand
+/// where they end up from `end` on.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+pub struct RunWindow {
+    pub start: f64,
+    pub end: f64,
+}
+
+impl RunWindow {
+    pub const WHOLE: RunWindow = RunWindow { start: 0.0, end: 1.0 };
+
+    /// The share of the step spent running.
+    pub fn share(self) -> f64 {
+        self.end - self.start
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StackKind {
+    #[default]
+    Vertical,
+    Horizontal,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+pub struct RawStack {
+    pub kind: StackKind,
 }
 
 /// The parts of the app's `Play` the engine needs. Titles, notes and dates are ignored.
@@ -51,6 +83,9 @@ pub struct RawPlay {
     pub frames: Vec<RawFrame>,
     #[serde(default)]
     pub open: OpenSide,
+    /// The stack the play started from, if any.
+    #[serde(default)]
+    pub stack: Option<RawStack>,
 }
 
 /// A player's place in `Play::players`. Every per-player list in the engine is in this order.
@@ -79,6 +114,9 @@ pub struct Frame {
     pub release: f64,
     /// Defenders placed by hand in this step.
     pub manual: Vec<bool>,
+    /// Players who run for only part of this step. None is the whole step, or for a
+    /// defender, whatever their player does.
+    pub timing: Vec<Option<RunWindow>>,
 }
 
 #[derive(Clone, Debug)]
@@ -87,6 +125,8 @@ pub struct Play {
     /// Never empty.
     pub frames: Vec<Frame>,
     pub open: OpenSide,
+    /// Plays without a stack count as vertical.
+    pub stack: StackKind,
 }
 
 /// Why a play can't be animated.
@@ -157,10 +197,11 @@ impl TryFrom<&RawPlay> for Play {
                     throw_curve: f.throw_curve,
                     release: f.release,
                     manual: players.iter().map(|p| f.manual.get(&p.id).copied().unwrap_or(false)).collect(),
+                    timing: players.iter().map(|p| f.timing.get(&p.id).copied()).collect(),
                 })
             })
             .collect::<Result<Vec<Frame>, Incomplete>>()?;
-        Ok(Play { players, frames, open: raw.open })
+        Ok(Play { players, frames, open: raw.open, stack: raw.stack.map_or(StackKind::default(), |s| s.kind) })
     }
 }
 
@@ -197,9 +238,11 @@ pub(crate) mod testing {
                     throw_curve: None,
                     release: 0.4,
                     manual: BTreeMap::new(),
+                    timing: BTreeMap::new(),
                 })
                 .collect(),
             open: OpenSide::Bottom,
+            stack: None,
         };
         Play::try_from(&raw).expect("a whole play")
     }

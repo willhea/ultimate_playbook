@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     include: ['engine-tests/**/*.test.ts'],
     setupFiles: ['src/test/setup.ts'],
+    // Hundreds of plays, each compared at dozens of moments, on what may be a slow machine.
+    testTimeout: 60_000,
   },
 });
