@@ -302,17 +302,18 @@ export function WatchPlaysDialog({
 }
 
 /** A link to a play, to send to the team. */
-export function ShareDialog({ play, slug, onClose }: { play: Play; slug?: string; onClose: () => void }) {
+export function ShareDialog({ play, slug, in3d, onClose }: { play: Play; slug?: string; in3d: boolean; onClose: () => void }) {
+  const [opens3d, setOpens3d] = useState(in3d);
   const [link, setLink] = useState('');
   const [status, setStatus] = useState('');
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     let live = true;
-    linkFor(play, slug).then((l) => live && setLink(l));
+    linkFor(play, slug, opens3d).then((l) => live && setLink(l));
     return () => {
       live = false;
     };
-  }, [play, slug]);
+  }, [play, slug, opens3d]);
 
   const canShare = typeof navigator.share === 'function';
   const copy = async () => {
@@ -340,6 +341,17 @@ export function ShareDialog({ play, slug, onClose }: { play: Play; slug?: string
           : 'The whole play is inside this link, so nothing is uploaded. Anyone who opens it can watch the play and make their own copy.'}
       </p>
       <input ref={field} className="text-input code" readOnly value={link} aria-label="Link to this play" onFocus={(e) => e.target.select()} />
+      <label className="inline-control">
+        <input
+          type="checkbox"
+          checked={opens3d}
+          onChange={(e) => {
+            setOpens3d(e.target.checked);
+            setStatus('');
+          }}
+        />
+        <span>Open in 3D</span>
+      </label>
       <div className="button-row">
         {canShare && (
           <button type="button" className="btn btn-primary" onClick={share} data-autofocus>

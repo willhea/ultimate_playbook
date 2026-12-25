@@ -130,3 +130,29 @@ test('the player with the disc cannot be removed', async ({ app, page }) => {
   await page.keyboard.press('Digit1');
   await expect(app.button('Remove player')).toBeDisabled();
 });
+
+test('check a play in 3D while building it, and share it so it opens in 3D (decision #39)', async ({ app, page }) => {
+  const play = createDemoPlay();
+  await app.open({ plays: [play] });
+  await app.button('3D').click();
+  const canvas = page.getByRole('img', { name: `${play.title} in 3D` });
+  await expect(canvas).toBeVisible();
+  await expect(app.field).toHaveCount(0);
+
+  // Editing carries on around it.
+  await app.button('Add step').click();
+  await expect(app.stepChip(play.frames.length)).toBeVisible();
+
+  await app.button('Share').click();
+  await expect(page.getByLabel('Open in 3D')).toBeChecked();
+  const link = page.getByLabel('Link to this play');
+  await expect(link).toHaveValue(/#play=[A-Za-z0-9_-]+&view=3d$/);
+  await page.goto(await link.inputValue());
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(play.title);
+  await expect(canvas).toBeVisible();
+
+  // Players are moved on the board, so a copy opens there.
+  await app.button('Make my own copy').click();
+  await expect(app.field).toBeVisible();
+});

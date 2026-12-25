@@ -204,6 +204,16 @@ kbd {
   container-type: size;
 }
 
+/* 3D fills the editor's stage. */
+.stage .view3d {
+  flex: 1;
+}
+
+.stage .view-switch {
+  right: 24px;
+  bottom: 28px;
+}
+
 .stage-callout {
   position: absolute;
   left: 50%;
@@ -1222,13 +1232,13 @@ input[type='range'] {
   }
 }
 
-.watch-3d-wait {
+.wait-3d {
   margin: 0;
   padding: 24px 16px;
 }
 
 /* Board or 3D, in the corner of whichever is showing. */
-.watch-view {
+.view-switch {
   position: absolute;
   right: 8px;
   bottom: 12px;
@@ -1238,7 +1248,7 @@ input[type='range'] {
   background: rgb(18 40 25 / 0.82);
 }
 
-.watch-view button {
+.view-switch button {
   min-width: 52px;
   min-height: 40px;
   padding: 0 12px;
@@ -1249,7 +1259,7 @@ input[type='range'] {
   cursor: pointer;
 }
 
-.watch-view button[aria-pressed='true'] {
+.view-switch button[aria-pressed='true'] {
   background: #fff;
   color: #17201a;
 }

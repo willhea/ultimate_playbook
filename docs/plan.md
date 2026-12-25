@@ -59,7 +59,9 @@ continue in a fresh session with no other context. Update it when a step lands.
       cameras~~ (built);
    2. "Thrower's eyes" and "With the cutter" cameras. These need the mark to stand where the
       thrower would really see them; today the mark is too far to the side;
-   3. 3D from the editor, and links that open straight in 3D.
+   3. ~~3D in the editor (it keeps your angle while you edit; players are still moved on the
+      board), and links that open straight in 3D (`&view=3d`, "Open in 3D" when sharing)~~ (built);
+   4. tilt the disc like the flight simulation, once the new disc flight is in.
 4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
@@ -74,7 +76,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 57 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
+- **Tests:** the engine's own tests in Rust, unit tests (a few seconds, including two fuzzers) and browser tests (about half a minute). No counts here: they change in every pull request, and made each one conflict with the next. CI runs them all on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
