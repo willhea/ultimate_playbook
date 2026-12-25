@@ -37,7 +37,7 @@ pub struct Swings {
     pub oi: f64,
 }
 
-/// The amounts of curve the coach is choosing from (the app's address with #compare=curve).
+/// The amounts of curve the coach chose from (B, `More`; the app's address with #compare=curve).
 /// They asked for more than the first try.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

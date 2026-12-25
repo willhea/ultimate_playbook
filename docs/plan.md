@@ -48,7 +48,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    7. **More curve, and hammers and scoobers turned over** (built, December 2026; decision #42):
       throws curve half again as much (`CURVE` in `throws.ts`), and a step stores which throw it
       is (`Frame.throwKind`). `overheadTilt` in `flight.ts` turns a hammer or scoober over, for
-      the board and 3D alike. The coach picks an amount of curve at `#compare=curve` (A–C) and
+      the board and 3D alike. The coach picked B at `#compare=curve` (A–C) and
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
@@ -63,13 +63,13 @@ continue in a fresh session with no other context. Update it when a step lands.
       has already moved the disc on with a short pass, as in the dump and swing.
 
    10. **Shorter set-ups, and a stack that stays put** (built, December 2026; decisions #54, #55,
-      #57): cutters separate with one short, straight run. In "Clear, then the next cut" the
+      #57, #60): cutters separate with one short, straight run. In "Clear, then the next cut" the
       first cut is a real one that's covered. After a swing to the break side, O7 cuts from the
-      back and the stack holds. The coach is choosing between the stack as it is and a tighter one.
+      back and the stack holds. Defenders no longer step out of a cutter's way (#60).
 
    **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
-   their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
-   curve, the hammer and scoober, and the release letter.
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the
+   release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
@@ -89,7 +89,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 - **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack. [`research/disc-flight.md`](research/disc-flight.md) lists what we assume about throws, and which parts are measured, simulated or guessed.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
-  - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D.
+  - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D. The watch view always shows both sidelines, and on a phone held upright the play attacks up the screen (decision #58).
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
