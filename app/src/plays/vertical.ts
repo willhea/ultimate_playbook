@@ -103,7 +103,8 @@ export const clearAndReCut: PlayScript = {
   steps: [
     {
       name: 'O7 goes deep, but it’s covered',
-      notes: 'O7 cuts deep from the back of the stack, but D7 is already playing deep and stays with them, so there’s no huck.',
+      notes:
+        'O7 cuts deep from the back of the stack, but D7 is already playing deep and stays with them. It would take a great throw, so O1 doesn’t force it. The rest of the stack holds still to keep the lane open.',
       duration: 3.2,
       runs: {
         O7: { to: { x: 90, y: 24 }, bend: { x: 0, y: 1 } },
@@ -114,24 +115,42 @@ export const clearAndReCut: PlayScript = {
     {
       name: 'O7 clears, O6 sets up',
       notes:
-        'O7 clears across to the break side, out of the open-side lane. O6 is now the back of the stack, and takes about 10 yards out into the open side to get clear of it.',
+        'O7 clears across to the break side, out of the open-side lane, and takes D7 along. O6 is now the back of the stack. As O7 leaves, O6 takes about 10 yards out into the open side to get clear of the stack.',
       duration: 2.4,
       runs: {
         O7: { x: 86, y: 6 },
-        O6: { from: 'O6', open: 9, ahead: 4 },
+        O6: { to: { from: 'O6', open: 9, ahead: 4 }, start: 0.6 },
         // Placed by hand: D6 stays deep and on the open side of O6.
-        D6: { from: 'O6', open: 3.5, ahead: 3.5 },
+        D6: { to: { from: 'O6', open: 3.5, ahead: 3.5 }, start: 0.7 },
       },
     },
     {
       name: 'O6 plants and cuts in',
-      notes: 'O6 plants and cuts in, into the open-side lane O7 just cleared, for the flick.',
-      duration: 2.8,
+      notes:
+        'O6 plants and cuts in, into the open-side lane O7 just cleared, for an easy flick. While the disc is in the air, the handlers start moving up, and O7 jogs back in to be the back of the stack again.',
+      duration: 3.2,
       runs: {
         O6: { x: 55, y: 27 },
+        O7: { to: { from: 'O5', break: 1, ahead: 14 }, start: 0.4 },
+        O1: { to: { from: 'O1', ahead: 7 }, start: 1.6 },
+        O2: { to: { from: 'O2', ahead: 5 }, start: 2 },
       },
       throwTo: 'O6',
-      release: 0.45,
+      release: 0.42,
+    },
+    {
+      name: 'Everyone moves up',
+      notes:
+        'O6 looks upfield. O1 comes up to be the dump, O2 fills in behind, and the stack moves up to re-form ahead of the disc, with the open-side lane clear for the next cut.',
+      duration: 2.6,
+      runs: {
+        O1: { to: { from: 'disc', break: 9, back: 5 }, finish: 1.6 },
+        O2: { to: { from: 'disc', break: 18, back: 6 }, finish: 2 },
+        O3: { to: { from: 'O3', ahead: 11 }, start: 0.4 },
+        O4: { to: { from: 'O4', ahead: 11 }, start: 0.2 },
+        O5: { to: { from: 'O5', ahead: 11 }, finish: 2.4 },
+        O7: { to: { from: 'O5', ahead: 5, break: 0.4 }, finish: 2.2 },
+      },
     },
   ],
 };
@@ -148,15 +167,32 @@ export const breakSideFromFront: PlayScript = {
     {
       name: 'O3 cuts flat to the break side',
       notes:
-        'O3 makes a flat cut across to the break side. O1 throws as the cut starts: an inside-out flick past the mark’s low hand, the hard part, that bends back into O3’s path. It only works if that angle is open, and it has to be on for the stack to work. A backhand would have to go around the mark.',
+        'O3 makes a flat cut across to the break side. O1 throws as the cut starts: an inside-out flick past the mark’s low hand, the hard part, that bends back into O3’s path. It only works if that angle is open, and it has to be on for the stack to work. A backhand would have to go around the mark. O2 starts up the break side as the disc goes by.',
       duration: 1.6,
       runs: {
         O3: { from: 'O3', break: 8 },
+        O2: { to: { from: 'O2', ahead: 4 }, start: 0.5 },
       },
       throwTo: 'O3',
       release: 0.1,
       // Inside-out: the disc leaves toward the break side, then flattens into O3's path.
       throwBend: { x: 4, y: -6.4 },
+    },
+    {
+      name: 'Everyone moves up',
+      notes:
+        'O3 turns upfield with the disc on the break side, where the defense didn’t want it. O2 comes up to be the dump, O1 fills in behind, and the stack slides across and up to re-form ahead of the disc, leaving the break-side lane open for the next cut.',
+      duration: 2.8,
+      runs: {
+        // Placed by hand: D3 goes around O3 to mark, not through them.
+        D3: { to: { x: 57, y: 4.6 }, bend: { x: 5, y: 0 }, finish: 2 },
+        O2: { to: { x: 47.5, y: 10 }, finish: 1.4 },
+        O1: { to: { x: 48, y: 21 }, start: 0.3, finish: 2.2 },
+        O4: { to: { from: 'O4', open: 4, ahead: 10 }, start: 0.4 },
+        O5: { to: { from: 'O5', open: 4, ahead: 10 }, start: 0.2, finish: 2.6 },
+        O6: { to: { from: 'O6', open: 4, ahead: 10 }, start: 0.1, finish: 2.5 },
+        O7: { to: { from: 'O7', open: 4, ahead: 10 }, finish: 2.4 },
+      },
     },
   ],
 };
@@ -172,10 +208,16 @@ export const dumpSwing: PlayScript = {
   steps: [
     {
       name: 'The dump comes back',
-      notes: 'O2 comes back behind the thrower, and O1 throws as they start, in front of them. O2 runs onto the disc. The stall count starts over.',
+      notes:
+        'O2 comes back behind the thrower, and O1 throws as they start, in front of them. O2 runs onto the disc. The stall count starts over. Downfield, the stack starts sliding away from the break side, to open it up.',
       duration: 1.6,
       runs: {
         O2: { x: 33, y: 14 },
+        O3: { to: { from: 'O3', open: 3, ahead: 3 }, start: 0.5 },
+        O4: { to: { from: 'O4', open: 3, ahead: 3 }, start: 0.5 },
+        O5: { to: { from: 'O5', open: 3, ahead: 3 }, start: 0.5 },
+        O6: { to: { from: 'O6', open: 3, ahead: 3 }, start: 0.5 },
+        O7: { to: { from: 'O7', open: 3, ahead: 3 }, start: 0.5 },
       },
       throwTo: 'O2',
       release: 0.25,
@@ -183,14 +225,27 @@ export const dumpSwing: PlayScript = {
     {
       name: 'Swing to the break side',
       notes:
-        'O1 cuts up the break side, and O2 swings it as they go, into the space ahead of them. D2 steps up to mark O2. The disc is now on the side the defense was forcing away from, and the break-side lane is open.',
+        'O1 cuts up the break side, and O2 swings it as they go, into the space ahead of them. D2 steps up to mark O2. The disc is now on the side the defense was forcing away from, and the stack has moved over to leave the break-side lane open.',
       duration: 2.2,
       runs: {
         O1: { to: { x: 47, y: 10 }, bend: { x: 3, y: 1 } },
+        O3: { from: 'O3', open: 4, ahead: 4 },
+        O4: { from: 'O4', open: 4, ahead: 4 },
+        O5: { from: 'O5', open: 4, ahead: 4 },
+        O6: { from: 'O6', open: 4, ahead: 4 },
+        O7: { from: 'O7', open: 4, ahead: 4 },
       },
       throwTo: 'O1',
       release: 0.2,
       throwBend: { x: -1.5, y: -1 },
+    },
+    {
+      name: 'O2 comes up behind',
+      notes: 'O1 looks up the break side, which is wide open for the next cut. O2 comes up behind to be the dump again.',
+      duration: 2,
+      runs: {
+        O2: { to: { x: 41, y: 16 }, finish: 1.5 },
+      },
     },
   ],
 };

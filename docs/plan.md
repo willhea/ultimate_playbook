@@ -25,7 +25,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
       decisions #40–#42), the model for the other plays:
       - **Rules** (`engine/src/rules.rs`), checked in tests and by `npm run play`: a throw stays
-        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The three horizontal plays are still listed in
         `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
       - **Disc flight** (`engine/src/flight.rs`): slows down, curves late.
       - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
@@ -55,8 +55,14 @@ continue in a fresh session with no other context. Update it when a step lands.
    8. **O6 fakes in, then goes to the near corner** (built, December 2026; decision #51), the
       coach's correction to that play. They approved the other players' jobs.
 
-   **Next:** the other three vertical plays the same way, with easy throws. Keep to the basics
-   (#43). Still open with the coach: the amount of curve, the hammer and scoober, and the release letter.
+   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51):
+      everyone has a job, and each play ends with the handlers and the stack moved up to the new
+      disc. All four vertical plays keep every rule. The dump rule now leaves out a player who
+      has already moved the disc on with a short pass, as in the dump and swing.
+
+   **Next:** the coach's corrections to those three. Then the horizontal plays, which have
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
+   curve, the hammer and scoober, and the release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
@@ -77,7 +83,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 57 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
+- **Tests:** 58 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.

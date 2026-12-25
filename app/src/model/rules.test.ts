@@ -43,9 +43,6 @@ describe('the rules catch what the coach saw', () => {
  * below fails if a play on it already passes.
  */
 const TO_REBUILD = [
-  'Vertical stack: clear, then the next cut',
-  'Vertical stack: break-side cut from the front',
-  'Vertical stack: dump and swing',
   'Horizontal stack: poppers split',
   'Horizontal stack: wing isolation',
   'Horizontal stack: swing, then cut',
