@@ -5,7 +5,11 @@ const CI = Boolean(process.env.CI);
 // Cloud sessions pre-install a Chromium that can be newer than the one Playwright 1.56.1
 // expects; use it directly when it's there. CI uses the Playwright container's own browser.
 const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium';
-const launchOptions = !CI && existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM } : {};
+const launchOptions = {
+  // Test machines have no graphics card: let the 3D view draw with the processor.
+  args: ['--enable-unsafe-swiftshader'],
+  ...(!CI && existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM } : {}),
+};
 const PORT = 4173;
 
 export default defineConfig({

@@ -1,0 +1,68 @@
+/* The 3D view (decision #39). It fills the stage; the board/3D switch sits on top. */
+.view3d {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #bfd9ea;
+}
+
+.view3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.view3d canvas:active {
+  cursor: grabbing;
+}
+
+.view3d-cameras {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.view3d-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgb(18 40 25 / 0.82);
+  color: #fff;
+  font: 600 14px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.view3d-btn[aria-pressed='true'] {
+  background: #fff;
+  color: #17201a;
+}
+
+.view3d-hint {
+  position: absolute;
+  top: 58px;
+  left: 12px;
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
+
+.view3d-message {
+  margin: 0;
+  padding: 24px 16px;
+}
+
+/* A small picture has no room for a long hint: it would cover players. */
+@media (max-width: 760px), (max-height: 480px) {
+  .view3d-hint span {
+    display: none;
+  }
+}
