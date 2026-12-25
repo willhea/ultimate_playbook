@@ -98,6 +98,12 @@ export class Figure {
     this.root.scale.setScalar(SCALE);
   }
 
+  /** Hidden when you're looking out of this player's eyes. */
+  showHead(on: boolean): void {
+    this.parts.head.visible = on;
+    this.parts.neck.visible = on;
+  }
+
   /** Pose for time t. `disc` is where the disc would like to be; `grip` says where the hand got to. */
   pose(s: Sample, t: number, throws: Throw[], disc: V3): void {
     const b = s.bodies[this.id], { velocity: vel, acceleration: accel } = b;

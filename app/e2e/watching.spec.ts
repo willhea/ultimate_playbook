@@ -97,6 +97,9 @@ test('watch a play in 3D: look around, step through it, and go back to the board
   await changes(() => app.button('Sideline').click());
   await expect(app.button('Sideline')).toHaveAttribute('aria-pressed', 'true');
 
+  await changes(() => app.button('Thrower’s eyes').click());
+  await changes(() => app.button('With the cutter').click());
+
   // Taking hold of the picture frees the camera from wherever it is.
   const box = (await canvas.boundingBox())!;
   await changes(async () => {
