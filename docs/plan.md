@@ -78,7 +78,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md), a port of `app/src/model` (decision #50). The app doesn't use it yet. Order: how players move, playback, the checks, throws, defenders, then switch the app over. Disc flight and the automatic defenders are still changing in TypeScript, so they're ported once they settle. Until the switch, change the TypeScript engine as usual; `npm run test:engine` shows what Rust still has to catch up on.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 227 unit tests (about 4 s, including two fuzzers) and 28 browser tests (about 20 s). CI runs both on every pull request and on `main`.
+- **Tests:** unit tests (a few seconds, including two fuzzers) and browser tests (about half a minute). No counts here: they change in every pull request, and made each one conflict with the next. CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
