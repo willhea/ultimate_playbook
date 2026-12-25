@@ -20,6 +20,7 @@ export class Viewer {
   /** The free camera's last look at the middle of the action, so it can move with it. */
   private lastFocus: THREE.Vector3 | null = null;
   private swing: { position: THREE.Vector3; target: THREE.Vector3; start: number } | null = null;
+  private playId = '';
   private queued = 0;
   private resize: ResizeObserver;
 
@@ -49,9 +50,11 @@ export class Viewer {
 
   setPlay(play: Play) {
     const track = buildTrack(play);
+    // An edit keeps your angle; a different play opens afresh.
+    if (play.id !== this.playId) this.lastFocus = null;
+    this.playId = play.id;
     this.world.load(track);
     this.cameras = new Cameras(track);
-    this.lastFocus = null;
     this.redraw();
   }
 
