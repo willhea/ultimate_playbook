@@ -63,5 +63,6 @@ When adding a test:
 - `src/model/formations.ts` builds the vertical and horizontal stack starting positions; `src/plays/` holds the example plays, written as scripts, and `draft.ts`, which reads and checks scripts written as JSON for `npm run play`.
 - `src/state/` holds the saved-plays library with undo/redo (`library.ts`) and the playback clock (`playbackClock.ts`, used by `usePlayback.ts`).
 - `src/components/` holds the React UI: the SVG field, side panel, timeline, and dialogs.
+- `src/three/` draws a play in 3D with three.js, and loads only when someone picks 3D. `track.ts` is its only file that calls the animation engine; `figure.ts` poses the players, `world.ts` builds the scene, `cameras.ts` places the camera, and `viewer.ts` runs it.
 
 Positions are in yards. x runs along the field (0–110, attacking toward 110) and y across it (0–40).

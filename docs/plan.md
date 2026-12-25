@@ -37,7 +37,13 @@ continue in a fresh session with no other context. Update it when a step lands.
    **Next:** the coach's corrections to that play, then the other three vertical plays the
    same way. Keep to the basics (#43). Then the
    defender logic (#46). The defense letter is no longer needed; the release letter still is.
-3. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
+3. **3D view** (decision #39), in small pull requests:
+   1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
+      cameras~~ (built);
+   2. "Thrower's eyes" and "With the cutter" cameras. These need the mark to stand where the
+      thrower would really see them; today the mark is too far to the side;
+   3. 3D from the editor, and links that open straight in 3D.
+4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
 ## Where we are (November 2026)
@@ -46,11 +52,11 @@ continue in a fresh session with no other context. Update it when a step lands.
 - **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
-  - Watching it: playback, a close-up view, Present mode, and a watch view made for phones.
+  - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 189 unit tests (about 4 s, including two fuzzers) and 25 browser tests (about 22 s). CI runs both on every pull request and on `main`.
+- **Tests:** 207 unit tests (about 4 s, including two fuzzers) and 26 browser tests (about 20 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
@@ -295,6 +301,10 @@ key and a budget, and the app must stay complete without AI (decision #33).
 
 - **Commands** (run in `app/`): `npm run check` before every push. It runs lint, types, unit tests and browser tests. `npm run screenshots` saves pictures to `screenshots/` for checking plays by eye; look at them after changing a play. `npm run test:mutation` runs Stryker (about 10 min, report in `reports/mutation/`).
 - **Playwright is pinned to 1.56.1** because that version matched the Chromium pre-installed in cloud sessions (`/opt/pw-browsers/chromium-1194`). **Since late October 2026 cloud sessions have Chromium 1243 instead,** which Playwright 1.56.1 doesn't look for. `playwright.config.ts` uses `/opt/pw-browsers/chromium` directly when it exists (not in CI), so local browser tests and screenshots still work. CI runs browser tests in the `mcr.microsoft.com/playwright:v1.56.1-noble` container, because GitHub's `ubuntu-latest` (26.04) can't install Playwright 1.56's browser. If you upgrade Playwright, update both.
+- **3D view** (`src/three/`, three.js). It loads only when someone picks 3D, so the board stays quick to open.
+  - Only `track.ts` calls the animation engine. The disc's path, timing and height come from the engine; the 3D view adds only its tilt, worked out from how sharply the path curves.
+  - Running strides are counted by distance covered, so feet don't slide and scrubbing matches playing.
+  - Test machines have no graphics card, so Playwright starts Chromium with `--enable-unsafe-swiftshader`. `npm run screenshots` saves `*-3d-step-N.png`.
 - **TypeScript is 6.0**, not 7, because `typescript-eslint` doesn't support 7 yet.
 - **Property tests use a fixed seed** (`src/test/setup.ts`). `FC_SEED=random npm test` explores new cases.
 - **Plays from outside are untrusted.** Share links, imports and saved browser data all go through `readPlay` (`src/model/sanitize.ts`). A new field on `Play` or `Frame` must be added there too, or it will be dropped when a play is shared or reloaded; the example-plays test in `sanitize.test.ts` catches that.
