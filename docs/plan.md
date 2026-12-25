@@ -64,10 +64,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. ~~the disc turns as it flies~~ (built): flicks and backhands lean into their curve, more as
       they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
       has a green print and the underside is yellow, so you can tell which way up it is.
-4. **The field looks its real width when watching** (built, December 2026; decision #58): both
-   sidelines always show, players are drawn smaller, and on a phone held upright the play
-   attacks up the screen. The editor and Present mode keep their views.
-5. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
+4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
 ## Where we are (November 2026)
@@ -76,7 +73,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 - **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
-  - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D.
+  - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D. The watch view always shows both sidelines, and on a phone held upright the play attacks up the screen (decision #58).
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
