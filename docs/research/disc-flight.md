@@ -21,8 +21,9 @@ simulation. **Guess** means neither.
 | How high a throw gets | `HANG_FOR_TOP`, `height` | Simulated | Not measured |
 | A hammer is in the air 2.1 s over 27 yd, a scoober 1.7 s over 15 yd | `HAMMER`, `SCOOBER`, `flight.rs` | Simulated, beyond the angles anyone has published | A guess. We found no measurement |
 
-Two throws in the built-in plays are faster than any of the real ones: the break-side cut from the
+When this was checked, two throws in the built-in plays were as fast as or faster than any of the real ones: the break-side cut from the
 front (18.5 yd in 0.84 s, 22 yd/s) and the under in "clear, then the next cut" (17 yd in 0.94 s, 18 yd/s).
+The chart shows them as they were. Pull requests 43 to 45 slow both to under 15 yd/s.
 
 ## Time in the air, from real throws
 
