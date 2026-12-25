@@ -1,9 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { createPlay } from './defaults';
-import { FULL_VIEW, VIEW_ASPECT } from './field';
-import { fitView } from './view';
+import { FIELD, FULL_VIEW, VIEW_ASPECT } from './field';
+import { fitView, fullWidthView } from './view';
 import { anyPlay } from '../test/arbitraries';
+
+describe('the view for watching (decision #58)', () => {
+  it('always shows both sidelines and every position along the field, without leaving the field', () => {
+    fc.assert(
+      fc.property(anyPlay, (play) => {
+        const v = fullWidthView(play);
+        expect(v.y).toBeLessThan(0);
+        expect(v.y + v.h).toBeGreaterThan(FIELD.width);
+        expect(v.x).toBeGreaterThanOrEqual(FULL_VIEW.x - 1e-9);
+        expect(v.x + v.w).toBeLessThanOrEqual(FULL_VIEW.x + FULL_VIEW.w + 1e-9);
+        for (const f of play.frames) {
+          for (const p of Object.values(f.positions)) {
+            expect(p.x).toBeGreaterThanOrEqual(v.x - 1e-9);
+            expect(p.x).toBeLessThanOrEqual(v.x + v.w + 1e-9);
+          }
+        }
+      }),
+    );
+  });
+
+  it('crops the length to the part the play uses', () => {
+    expect(fullWidthView(createPlay()).w).toBeLessThan(60);
+  });
+});
 
 describe('close-up view', () => {
   it('contains every position the play uses, at the field’s aspect ratio, inside the field', () => {
