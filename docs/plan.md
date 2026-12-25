@@ -87,7 +87,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 ## Where we are (November 2026)
 
 - **Specs:** [`01-app-spec.md`](01-app-spec.md) for the tool (its §10 has a status table), plus [`02-video-series-spec.md`](02-video-series-spec.md) (parked) and [`03-3d-technique-videos-spec.md`](03-3d-technique-videos-spec.md) (not started). Decisions so far are in [`00-open-questions.md`](00-open-questions.md).
-- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack.
+- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack. [`research/disc-flight.md`](research/disc-flight.md) lists what we assume about throws, and which parts are measured, simulated or guessed.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
   - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D. The watch view always shows both sidelines, and on a phone held upright the play attacks up the screen (decision #58).
@@ -306,7 +306,7 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
         and back in, which is what the plays already drew); a backhand mirrors a flick, an
         overhead is drawn like a flick. A script's throw gets the slight bend unless it
         says otherwise or gives `throwBend`.
-      - **Pace** (`PACE_SPEED`, average yd/s): hard 20, normal 14, floaty 9, huck 13. With a
+      - **Pace** (`PACE_SPEED`, average yd/s): hard 17, normal 13, floaty 9, huck 13 (decision #56). With a
         pace, the release follows: the throw reaches the receiver as they catch it
         (`releaseForSpeed`). The script says so when the step is too short for the pace,
         or gives both a release and a pace.
