@@ -7,7 +7,7 @@
 
 use crate::field::GOAL_LINE;
 use crate::geometry::{Vec2, dist};
-use crate::model::{Play, PlayerIx, StackKind, Team};
+use crate::model::{OpenSide, Play, PlayerIx, StackKind, Team};
 use crate::playback::Playback;
 use crate::validate::one_place;
 use serde::Serialize;
@@ -58,12 +58,18 @@ pub const A_JOB: f64 = 2.0;
 pub const IN_THE_STACK: f64 = 10.0;
 /// A fake is a run of at least this far (yd), and the cut turns back the other way.
 pub const A_FAKE: f64 = 3.0;
-/// A fake starts this far (yd) from the disc. Nearer, the cutter can only go out; further, only in.
-pub const THREATENS_BOTH: std::ops::RangeInclusive<f64> = 12.0..=40.0;
+/// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
+/// go out; further, only in, and the disc is in the air so long that the defender catches up
+/// (#54). The cut study says 16 to 24 for an ordinary throw, plus 2 yd of slack.
+pub const PLANT: std::ops::RangeInclusive<f64> = 14.0..=26.0;
+/// On the open side, a cutter plants at least this far (yd) from every teammate (the cut study).
+pub const PLANT_FROM_THE_STACK: f64 = 8.0;
 /// From the fake to the catch, a cutter stays at least this far (yd) from every teammate, so nobody sets a pick.
 pub const CLEAR_OF_THE_STACK: f64 = 4.0;
 /// A cut goes at least this many degrees off straight up or down the field, so there's a side to throw to.
 pub const CUT_ANGLE: f64 = 12.0;
+/// An in cut on the open side is at most this many degrees off straight. Flatter, the defender gets there (the cut study).
+pub const IN_CUT_ANGLE: f64 = 45.0;
 
 /// How often a throw is checked on its way, seconds.
 const TICK: f64 = 0.05;
@@ -222,6 +228,12 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
         );
         breaks.push(found(Rule::CutAtAnAngle, vec![], message));
     }
+    // A break-side cut is open because of the side it's on, so where it starts matters less.
+    let open_side = (cut.y > 0.0) == (play.open == OpenSide::Bottom);
+    if open_side && cut.x < 0.0 && angle > IN_CUT_ANGLE {
+        let message = format!("{who} cuts in too flat across the field. Their defender gets to the disc first.");
+        breaks.push(found(Rule::CutAtAnAngle, vec![], message));
+    }
 
     let fake = (i >= 2).then(|| at(i - 1, r) - at(i - 2, r)).filter(|f| f.length() >= A_FAKE && f.dot(cut) < 0.0);
     if fake.is_none() {
@@ -230,14 +242,27 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
         return breaks;
     }
 
-    let away = dist(at(i - 2, r), at(i - 2, play.frames[i - 2].holder));
-    if !THREATENS_BOTH.contains(&away) {
-        let only = if away > *THREATENS_BOTH.end() { "in" } else { "out" };
+    let away = at(i - 1, r).x - at(i - 1, t.thrower).x;
+    if open_side && !PLANT.contains(&away) {
+        let only = if away > *PLANT.end() { "in" } else { "out" };
         let message = format!(
-            "{who} fakes from {} yd away, where they can only cut {only}. The defense knows what's coming.",
+            "{who} plants {} yd downfield, where they can only cut {only}. The defense knows what's coming.",
             one_place(away)
         );
         breaks.push(found(Rule::CutThreatensInAndDeep, vec![], message));
+    }
+
+    let teammate = |p: &PlayerIx| *p != r && play.players[*p].team == Team::O && *p != t.thrower;
+    let at_the_plant = (0..play.players.len())
+        .filter(teammate)
+        .map(|p| (p, dist(at(i - 1, p), at(i - 1, r))))
+        .filter(|&(_, gap)| open_side && gap < PLANT_FROM_THE_STACK)
+        .min_by(|a, b| a.1.total_cmp(&b.1));
+    if let Some((p, gap)) = at_the_plant {
+        let mate = &play.players[p].id;
+        let message = format!("{who} plants {} yd from {mate}. Get further from the stack first.", one_place(gap));
+        breaks.push(found(Rule::CutClearOfTheStack, vec![mate.clone()], message));
+        return breaks;
     }
 
     let mut nearest: Option<(PlayerIx, f64)> = None;
@@ -350,12 +375,15 @@ mod tests {
 
     #[test]
     fn a_vertical_stack_cut_separates_fakes_and_goes_at_an_angle() {
-        let (clear, out, catch) = (vec2(75.0, 24.0), vec2(80.0, 26.0), vec2(58.0, 33.0));
+        let (clear, out, catch) = (vec2(57.0, 24.0), vec2(61.5, 26.0), vec2(46.0, 31.0));
         assert_eq!(stack_cut([clear, out, catch]), []);
         assert_eq!(stack_cut([clear, clear, catch]), [Rule::CutAfterAFake]);
-        assert_eq!(stack_cut([clear, out, vec2(58.0, 27.0)]), [Rule::CutAtAnAngle]);
-        assert_eq!(stack_cut([vec2(85.0, 24.0), vec2(90.0, 26.0), catch]), [Rule::CutThreatensInAndDeep]);
-        assert_eq!(stack_cut([vec2(72.0, 16.0), vec2(78.0, 18.0), catch]), [Rule::CutClearOfTheStack]);
+        assert_eq!(stack_cut([clear, out, vec2(56.0, 36.0)]), [Rule::CutAtAnAngle]); // too flat
+        // On the break side they can start further out.
+        assert_eq!(stack_cut([vec2(75.0, 13.0), vec2(79.5, 11.5), vec2(66.0, 4.5)]), []);
+        assert_eq!(stack_cut([clear, out, vec2(50.0, 27.0)]), [Rule::CutAtAnAngle]);
+        assert_eq!(stack_cut([vec2(75.0, 24.0), vec2(80.0, 26.0), vec2(50.0, 36.0)]), [Rule::CutThreatensInAndDeep]);
+        assert_eq!(stack_cut([vec2(60.0, 17.0), vec2(65.0, 18.5), catch]), [Rule::CutClearOfTheStack]);
     }
 
     #[test]

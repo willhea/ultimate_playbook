@@ -59,11 +59,14 @@ continue in a fresh session with no other context. Update it when a step lands.
       The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
 
    9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51–#53):
-      cuts follow the formula, everyone has a job, and each play ends with the handlers and the stack moved up to the new
-      disc. All four vertical plays keep every rule. The dump rule now leaves out a player who
+      cuts follow the formula and everyone has a job. All four vertical plays keep every rule. The dump rule now leaves out a player who
       has already moved the disc on with a short pass, as in the dump and swing.
 
-   **Next:** the coach's corrections to those three. Then the horizontal plays, which have
+   10. **Shorter cuts, and a stack that stays put** (built, December 2026; decisions #54, #55):
+      cutters plant about 20 yd from the thrower, from the cut study's geometry. After a swing
+      to the break side, O7 cuts from the back and the stack holds.
+
+   **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
    their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
    curve, the hammer and scoober, and the release letter.
 3. **3D view** (decision #39), in small pull requests:
