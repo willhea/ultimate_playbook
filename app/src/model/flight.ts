@@ -5,15 +5,22 @@
  * - because it slows, it's past halfway when it's highest, then drops more steeply.
  *
  * A step stores one bend for the throw. These functions turn that into the path, how far
- * along it the disc is, and its height. The numbers are drawn by eye, not simulated.
+ * along it the disc is, and its height. The numbers are
+ * simple stand-ins that agree with a simulation, not a simulation themselves.
  */
 import type { Vec } from './types';
 import { add, clamp, dist, scale, sub } from './geometry';
 
-/** Where along the throw it's furthest from the straight line (a ball's or a plain curve's would be 0.5). */
-export const TURN_AT = 0.6;
-const POWER = TURN_AT / (1 - TURN_AT);
-const PEAK = TURN_AT ** POWER * (1 - TURN_AT);
+/**
+ * Where along the throw it's furthest from the straight line (0.5 would be an even curve).
+ * A short throw doesn't have time to slow much, so it bends nearly evenly; a long one
+ * turns late. From a simulation of disc flight (yards of throw, then the share of it).
+ */
+const TURN = { short: { length: 20, at: 0.53 }, long: { length: 35, at: 0.6 } };
+export function turnAt(from: Vec, to: Vec): number {
+  const { short, long } = TURN;
+  return short.at + (long.at - short.at) * clamp((dist(from, to) - short.length) / (long.length - short.length), 0, 1);
+}
 
 /** How quickly a disc slows, per second in the air: after 2.5 s it's at about half the speed it left with. */
 const DRAG = 0.28;
@@ -22,17 +29,20 @@ const HANG_FOR_TOP = 3;
 /** The point a fraction `s` of the way along a throw. The bend is stored like a run's: twice as far out as the path gets. */
 export function throwPoint(from: Vec, to: Vec, bend: Vec | null | undefined, s: number): Vec {
   const straight = add(from, scale(sub(to, from), s));
-  return bend ? add(straight, scale(bend, (s ** POWER * (1 - s)) / PEAK / 2)) : straight;
+  if (!bend) return straight;
+  const turn = turnAt(from, to);
+  const power = turn / (1 - turn);
+  return add(straight, scale(bend, (s ** power * (1 - s)) / (turn ** power * (1 - turn)) / 2));
 }
 
 /** Where the throw's bend handle is drawn: where the throw is furthest off the straight line. */
 export function throwHandle(from: Vec, to: Vec, bend: Vec | null | undefined): Vec {
-  return throwPoint(from, to, bend, TURN_AT);
+  return throwPoint(from, to, bend, turnAt(from, to));
 }
 
 /** Inverse of `throwHandle`: the bend that puts the widest part of the throw at `handle`. */
 export function throwBendFromHandle(from: Vec, to: Vec, handle: Vec): Vec {
-  return scale(sub(handle, throwPoint(from, to, null, TURN_AT)), 2);
+  return scale(sub(handle, throwPoint(from, to, null, turnAt(from, to))), 2);
 }
 
 const PIECES = 24;

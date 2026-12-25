@@ -184,7 +184,7 @@ export function Field({
       data-testid="field"
       data-frame={editIndex ?? ''}
       data-step={view.index}
-      data-time={time === undefined ? undefined : round(time, 4)}
+      data-time={time}
     >
       <defs>
         {(['O', 'D', 'disc'] as const).map((k) => (

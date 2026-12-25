@@ -106,24 +106,33 @@ export function makeLeg(p0: Vec, c: Vec, p1: Vec, duration: number): Leg {
   return { p0, c, p1, length, duration };
 }
 
+/** A player who moves more than this (yd) in a step is running. */
+export const SHIFTED = 1;
 /** The whole step. */
 const WHOLE: RunWindow = { start: 0, end: 1 };
 
 /**
  * When player `id` runs within a step. A defender follows their player's timing, a
- * reaction later at the end; a defender marking (their player has the disc) doesn't.
+ * reaction later at the end. One whose player stands still through a throw to someone else
+ * moves when the disc does: from the release.
  */
 export function runWindow(frames: Frame[], i: number, id: string, guarded: string | null, reaction: number): RunWindow {
   const f = frames[i];
   const own = f.timing?.[id];
   if (own) return own;
   const theirs = guarded ? f.timing?.[guarded] : undefined;
-  if (!theirs) return WHOLE;
+  if (!theirs) {
+    const [o0, o1] = [frames[i - 1].positions[guarded ?? ''], f.positions[guarded ?? '']];
+    const thrown = frames[i - 1].discHolder !== f.discHolder && f.discHolder !== guarded;
+    // Stepping up to mark someone who just caught it: straight away, even if they throw it on.
+    const justCaught = i > 1 && frames[i - 1].discHolder === guarded && frames[i - 2].discHolder !== guarded;
+    if (!thrown || justCaught || !o0 || !o1 || dist(o0, o1) > SHIFTED) return WHOLE;
+    return { start: clamp(f.release, 0.05, 0.6), end: 1 };
+  }
   return { start: theirs.start, end: Math.min(1, theirs.end + (f.duration > 0 ? reaction / f.duration : 0)) };
 }
 
 function windowOf(play: Play, i: number, id: string): RunWindow {
-  if (!play.frames[i].timing) return WHOLE;
   const player = play.players.find((p) => p.id === id);
   return runWindow(play.frames, i, id, player?.guards ?? null, defenseOf(play).reaction);
 }

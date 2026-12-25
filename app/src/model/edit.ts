@@ -130,8 +130,10 @@ export type FrameMeta = Partial<Pick<Frame, 'name' | 'notes' | 'duration' | 'rel
 
 export function updateFrame(play: Play, i: number, meta: FrameMeta): Play {
   const next = replaceFrame(play, i, { ...play.frames[i], ...meta });
-  // A step's length changes how much ground a defender who reacts late can make up.
-  return meta.duration !== undefined && meta.duration !== play.frames[i].duration ? placeDefenders(next) : next;
+  // A step's length, and when the disc goes up, change how far a defender can get.
+  const old = play.frames[i];
+  const timing = (meta.duration ?? old.duration) !== old.duration || (meta.release ?? old.release) !== old.release;
+  return timing ? placeDefenders(next) : next;
 }
 
 /** Insert a new step after frame i, starting with everyone where they are in frame i. */
