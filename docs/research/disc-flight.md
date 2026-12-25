@@ -17,7 +17,7 @@ simulation. **Guess** means neither.
 | A play may have a throw averaging up to 30 yd/s | `THROW_SPEED`, `validate.rs` | Same as above | Far too loose |
 | The disc slows all the way, losing about a quarter of its speed each second | `DRAG`, `flight.rs` | Simulated: about 17 to 12 yd/s over 17 yd, 24 to 12 over 40 yd | Plausible, not measured |
 | Short throws are widest about halfway, long ones about 60% along | `TURN_SHORT`, `TURN_LONG` | Simulated. The coach agrees that hucks curve until the catch | Plausible, not measured |
-| How far throws curve | `CURVE`, `throws.rs` | The coach's eye | The coach's pick, still open |
+| How far throws curve | `CURVE`, `throws.rs` | The coach's eye | Settled by the coach (decision #42) |
 | How high a throw gets | `HANG_FOR_TOP`, `height` | Simulated | Not measured |
 | A hammer is in the air 2.1 s over 27 yd, a scoober 1.7 s over 15 yd | `HAMMER`, `SCOOBER`, `flight.rs` | Simulated, beyond the angles anyone has published | A guess. We found no measurement |
 
