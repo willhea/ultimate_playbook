@@ -36,8 +36,9 @@ describe('share links', () => {
   });
 
   it('read what a page address asks for', () => {
-    expect(parseHash('#play=abc_-1')).toEqual({ kind: 'shared', code: 'abc_-1' });
-    expect(parseHash('#playbook=vertical-stack-dump-and-swing')).toEqual({ kind: 'playbook', slug: 'vertical-stack-dump-and-swing' });
+    expect(parseHash('#play=abc_-1')).toEqual({ kind: 'shared', code: 'abc_-1', in3d: false });
+    expect(parseHash('#playbook=vertical-stack-dump-and-swing')).toEqual({ kind: 'playbook', slug: 'vertical-stack-dump-and-swing', in3d: false });
+    expect(parseHash('#play=abc_-1&view=3d')).toEqual({ kind: 'shared', code: 'abc_-1', in3d: true });
     expect(parseHash('')).toEqual({ kind: 'none' });
     expect(parseHash('#something-else')).toEqual({ kind: 'none' });
   });

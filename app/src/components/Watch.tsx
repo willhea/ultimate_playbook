@@ -3,24 +3,22 @@
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */
-import { lazy, Suspense, useState } from 'react';
 import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
 import { stepLabel } from '../model/edit';
 import { fitView } from '../model/view';
+import { Play3D, ViewSwitch } from './BoardOr3D';
 import { Field } from './Field';
 import { Icon } from './Icon';
-
-const View3D = lazy(() =>
-  import('./View3D').catch(() => ({ default: () => <p className="watch-3d-wait">The 3D view didn’t load. Check your connection, then reload the page.</p> })),
-);
 
 interface Props {
   play: Play;
   playback: Playback;
   /** Watching a play that isn't saved in this browser: from a share link or the playbook. */
   guest: boolean;
+  in3d: boolean;
+  onIn3d: (in3d: boolean) => void;
   /** A message to show above the field, e.g. that a link was broken or a copy was saved. */
   notice?: string;
   onPlays: () => void;
@@ -33,12 +31,11 @@ interface Props {
   onPreview?: () => void;
 }
 
-export function Watch({ play, playback, guest, notice, onPlays, onShare, onCopy, onEdit, onPreview }: Props) {
+export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, onShare, onCopy, onEdit, onPreview }: Props) {
   const view = evaluate(play, playback.time);
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
   const steps = play.frames.length - 1;
-  const [in3d, setIn3d] = useState(false);
 
   return (
     <div className={`watch ${in3d ? 'is-3d' : ''}`}>
@@ -62,9 +59,7 @@ export function Watch({ play, playback, guest, notice, onPlays, onShare, onCopy,
 
       <section className="watch-stage" aria-label="Field">
         {in3d ? (
-          <Suspense fallback={<p className="watch-3d-wait">Loading 3D…</p>}>
-            <View3D play={play} time={playback.time} />
-          </Suspense>
+          <Play3D play={play} time={playback.time} />
         ) : (
           <Field
             play={play}
@@ -78,14 +73,7 @@ export function Watch({ play, playback, guest, notice, onPlays, onShare, onCopy,
             className="field-watch"
           />
         )}
-        <div className="watch-view" role="group" aria-label="View">
-          <button type="button" aria-pressed={!in3d} onClick={() => setIn3d(false)}>
-            Board
-          </button>
-          <button type="button" aria-pressed={in3d} onClick={() => setIn3d(true)}>
-            3D
-          </button>
-        </div>
+        <ViewSwitch in3d={in3d} onChange={onIn3d} />
       </section>
 
       <section className="watch-step" aria-live="polite">

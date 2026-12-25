@@ -14,6 +14,8 @@ interface Props {
   showForce: boolean;
   onShowForce: (on: boolean) => void;
   onFlipForce: () => void;
+  /** In 3D, the controls that only change the board are hidden. */
+  in3d: boolean;
   closeUp: boolean;
   onCloseUp: (on: boolean) => void;
   onAddStep: () => void;
@@ -21,7 +23,7 @@ interface Props {
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
 
-export function Timeline({ play, playback, activeIndex, showRoutes, onShowRoutes, showForce, onShowForce, onFlipForce, closeUp, onCloseUp, onAddStep }: Props) {
+export function Timeline({ play, playback, activeIndex, showRoutes, onShowRoutes, showForce, onShowForce, onFlipForce, in3d, closeUp, onCloseUp, onAddStep }: Props) {
   const times = frameTimes(play);
   const total = totalDuration(play);
 
@@ -91,14 +93,16 @@ export function Timeline({ play, playback, activeIndex, showRoutes, onShowRoutes
           {playback.time.toFixed(1)} / {total.toFixed(1)} s
         </output>
 
-        <div className="segmented" role="group" aria-label="View">
-          <button type="button" className={closeUp ? 'is-on' : ''} aria-pressed={closeUp} onClick={() => onCloseUp(true)}>
-            Close-up
-          </button>
-          <button type="button" className={!closeUp ? 'is-on' : ''} aria-pressed={!closeUp} onClick={() => onCloseUp(false)}>
-            Whole field
-          </button>
-        </div>
+        {!in3d && (
+          <div className="segmented" role="group" aria-label="View">
+            <button type="button" className={closeUp ? 'is-on' : ''} aria-pressed={closeUp} onClick={() => onCloseUp(true)}>
+              Close-up
+            </button>
+            <button type="button" className={!closeUp ? 'is-on' : ''} aria-pressed={!closeUp} onClick={() => onCloseUp(false)}>
+              Whole field
+            </button>
+          </div>
+        )}
         <label className="inline-control">
           <span>Speed</span>
           <select id="speed" value={playback.speed} onChange={(e) => playback.setSpeed(Number(e.target.value))}>
@@ -113,14 +117,18 @@ export function Timeline({ play, playback, activeIndex, showRoutes, onShowRoutes
           <input id="loop" type="checkbox" checked={playback.loop} onChange={(e) => playback.setLoop(e.target.checked)} />
           <span>Loop</span>
         </label>
-        <label className="inline-control">
-          <input id="routes" type="checkbox" checked={showRoutes} onChange={(e) => onShowRoutes(e.target.checked)} />
-          <span>Show runs while playing</span>
-        </label>
-        <label className="inline-control">
-          <input id="force" type="checkbox" checked={showForce} onChange={(e) => onShowForce(e.target.checked)} />
-          <span>Show force</span>
-        </label>
+        {!in3d && (
+          <>
+            <label className="inline-control">
+              <input id="routes" type="checkbox" checked={showRoutes} onChange={(e) => onShowRoutes(e.target.checked)} />
+              <span>Show runs while playing</span>
+            </label>
+            <label className="inline-control">
+              <input id="force" type="checkbox" checked={showForce} onChange={(e) => onShowForce(e.target.checked)} />
+              <span>Show force</span>
+            </label>
+          </>
+        )}
         <button
           type="button"
           className="btn btn-quiet"
