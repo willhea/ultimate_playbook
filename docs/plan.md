@@ -48,7 +48,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    7. **More curve, and hammers and scoobers turned over** (built, December 2026; decision #42):
       throws curve half again as much (`CURVE` in `throws.ts`), and a step stores which throw it
       is (`Frame.throwKind`). `overheadTilt` in `flight.ts` turns a hammer or scoober over, for
-      the board and 3D alike. The coach picks an amount of curve at `#compare=curve` (A–C) and
+      the board and 3D alike. The coach picked B at `#compare=curve` (A–C) and
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
@@ -68,8 +68,8 @@ continue in a fresh session with no other context. Update it when a step lands.
       back and the stack holds. Defenders no longer step out of a cutter's way (#60).
 
    **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
-   their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
-   curve and the release letter.
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the
+   release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);

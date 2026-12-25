@@ -64,9 +64,9 @@ pub const IN_THE_STACK: f64 = 10.0;
 pub const A_FAKE: f64 = 3.0;
 /// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
 /// go out; further, only in, and the disc is in the air so long that the defender catches up
-/// (#54). The far edge is loose on purpose: from the back of the stack it's better to plant deep,
-/// at 35 to 38, than to spend 2 s running in first.
-pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=40.0;
+/// (#54). From the back of the stack it's better to plant deep, at about 32, than to spend 2 s
+/// running in first. The coach found 38 too far.
+pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=35.0;
 /// On the open side, a cutter plants at least this far (yd) from every teammate (the cut study).
 pub const PLANT_FROM_THE_STACK: f64 = 8.0;
 /// From the fake to the catch, a cutter stays at least this far (yd) from every teammate, so nobody sets a pick.
