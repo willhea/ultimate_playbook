@@ -180,12 +180,10 @@ So a script describes the offense, and any deliberate defense, and nothing else:
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side
   cuts come from the front (decision #7; a test enforces it for the built-in plays).
 - **A vertical stack cut has three parts, one step each** (#52, #53; `npm run play` checks them):
-  1. **Separate:** about 10 yd across, away from the stack, and up or down the field, so that
-     after the fake they plant 14–22 yd downfield of the thrower (#54), at least 8 yd from the
-     stack, where the thrower could throw it in or deep. Shorter is better: a long throw gives
-     the defender time to catch up. Too far away and
-     they can only cut in; too close, only out. Too close to the stack is a pick.
-  2. **Fake** about 5 yd one way. Out is toward the end zone and the sideline; in is back toward
+  1. **Separate:** one short, straight run, about 10 yd across, away from the stack (#54). Don't
+     run in toward the thrower first: it takes too long. Plant at least 8 yd from the stack.
+     Too close to the thrower and they can only cut out. Too close to the stack is a pick.
+  2. **Fake** 3 to 5 yd one way. Out is toward the end zone and the sideline; in is back toward
      the disc. Place the defender by hand, going a bit further than the cutter does.
   3. **Plant and cut the other way, at an angle,** rarely straight in or out, so the throw goes to
      the side away from the defender. Start the defender's chase about 0.35 s late, on the inside.
