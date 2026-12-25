@@ -1,6 +1,6 @@
 /**
  * The stall count: one number a second from the catch, up to ten, which is a turnover
- * (decision #60). The counting is done in Rust (engine/src/stall.rs).
+ * (decision #61). The counting is done in Rust (engine/src/stall.rs).
  */
 import type { Play } from './types';
 import { askOnce } from '../engine/plays';

@@ -1,6 +1,6 @@
 //! The stall count. A thrower has until the mark counts to ten; still holding the disc at
 //! ten is a turnover. The count is here to keep plays realistic: a play where someone needs
-//! that long to throw isn't one to draw up (decision #60).
+//! that long to throw isn't one to draw up (decision #61).
 //!
 //! It's one number a second of play time. "One" comes as the disc is caught (the coach's
 //! choice: on the field it starts once the mark is there and says "stalling"), so "ten"
