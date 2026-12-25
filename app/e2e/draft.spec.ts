@@ -41,5 +41,5 @@ test('check a draft play', { tag: '@draft' }, async ({ app, page }) => {
     await page.locator('.stage').screenshot({ path });
     saved.push(path);
   }
-  save({ ok: check.ok, title: check.play.title, steps: check.play.frames.length - 1, lines: check.lines, pictures: saved, link: draftLink(code) });
+  save({ ok: check.ok, title: check.play.title, steps: check.play.frames.length - 1, lines: [...check.lines, ...check.rules], pictures: saved, link: draftLink(code) });
 });

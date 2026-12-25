@@ -5,8 +5,9 @@
  * limits, so a broken or malicious play is refused instead of crashing or freezing
  * the app for whoever opens it.
  */
-import type { Frame, OpenSide, Play, Player, StackSpacing, Vec } from './types';
+import type { Frame, OpenSide, Play, Player, RunWindow, StackSpacing, Vec } from './types';
 import { newId } from './edit';
+import { THROW_KINDS } from './flight';
 import { upgradeDefenders } from './defenders';
 
 export const LIMITS = {
@@ -16,6 +17,8 @@ export const LIMITS = {
   notes: 5000,
   /** Seconds per step. */
   duration: { min: 0.1, max: 60 },
+  /** The shortest a run can be, as a share of its step. */
+  run: 0.05,
   /** Yards from the field, either way; dragging can't get anywhere near this. */
   coordinate: 1000,
 };
@@ -65,17 +68,23 @@ function readFrame(raw: unknown, k: number, players: Player[], seenIds: Set<stri
   const facing: Record<string, number> = {};
   const curves: Record<string, Vec> = {};
   const manual: Record<string, true> = {};
+  const timing: Record<string, RunWindow> = {};
   for (const id of ids) {
     const a = field(raw.facing, id);
     if (finite(a, -720, 720)) facing[id] = a;
     const c = vec(field(raw.curves, id));
     if (c) curves[id] = c;
     if (field(raw.manual, id) === true) manual[id] = true;
+    const start = field(field(raw.timing, id), 'start');
+    const end = field(field(raw.timing, id), 'end');
+    if (k > 0 && finite(start, 0, 1) && finite(end, 0, 1) && end - start >= LIMITS.run) timing[id] = { start, end };
   }
 
   let id = text(raw.id, 64);
   if (!id || seenIds.has(id)) id = newId('f');
   seenIds.add(id);
+
+  const kind = THROW_KINDS.find((k) => k === raw.throwKind);
 
   return {
     id,
@@ -87,8 +96,10 @@ function readFrame(raw: unknown, k: number, players: Player[], seenIds: Set<stri
     curves,
     discHolder: holder.id,
     throwCurve: vec(raw.throwCurve),
+    ...(kind && { throwKind: kind }),
     release: finite(raw.release, 0, 0.95) ? raw.release : 0.4,
     ...(Object.keys(manual).length > 0 && { manual }),
+    ...(Object.keys(timing).length > 0 && { timing }),
   };
 }
 

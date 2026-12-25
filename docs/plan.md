@@ -22,8 +22,38 @@ continue in a fresh session with no other context. Update it when a step lands.
       The coach compares "released on the plant" with today's late release at
       https://willhea.github.io/ultimate_playbook/#compare=release and says a letter A–D.
 
-   **Next:** set the two letters the coach picks, then **checks** (step 5 in
-   [`strategy.md`](strategy.md#recommended-order-updated-after-the-strategy-session)).
+   4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
+      decisions #40–#42), the model for the other plays:
+      - **Rules** (`src/model/rules.ts`), checked in tests and by `npm run play`: a throw stays
+        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
+      - **Disc flight** (`src/model/flight.ts`): slows down, curves late.
+      - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
+        a player waits, runs, then stands. Their defender follows, a reaction later. The
+        editor keeps it but has no control for it yet.
+   5. **Defenders take position** (built, December 2026; decision #46), in
+      `src/model/defenders.ts`. When the disc moves, or their player shifts without cutting
+      (under 5 yd/s), a defender goes back to the spot the setup would give them, worked out from
+      their player, the disc and the open side, as far as they can run (7.5 yd/s). They go
+      when the disc is thrown. A handler behind the disc is guarded as the dump is. A
+      defender whose player cuts still chases a step behind, a beat late, and the
+      receiver's defender still marks after the catch. The speeds are first guesses.
+
+   6. **Six throws to look at** (built, December 2026; decision #42): `#compare=throws` plays an
+      outside-in flick, inside-out flick, backhand, flick huck, hammer and scoober side by side,
+      from above and from the side. Distances and hang times are from a simulation; the bend and
+      height are the app's own. Known difference from the simulation: the app sends flicks
+      (short and long) about 1 yd higher. The coach's
+      answer: mostly good, but more curve, and the hammer and scoober fly their own way.
+   7. **More curve, and hammers and scoobers turned over** (built, December 2026; decision #42):
+      throws curve half again as much (`CURVE` in `throws.ts`), and a step stores which throw it
+      is (`Frame.throwKind`). `overheadTilt` in `flight.ts` turns a hammer or scoober over, for
+      the board and 3D alike. The coach picks an amount of curve at `#compare=curve` (A–C) and
+      checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
+      apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
+
+   **Next:** the coach's corrections to that play, then the other three vertical plays the
+   same way. Keep to the basics (#43). The defense letter is no longer needed; the release letter still is.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
@@ -31,7 +61,9 @@ continue in a fresh session with no other context. Update it when a step lands.
       cutter" cameras~~ (built). Both cut to the next player at a catch;
    3. ~~3D in the editor (it keeps your angle while you edit; players are still moved on the
       board), and links that open straight in 3D (`&view=3d`, "Open in 3D" when sharing)~~ (built);
-   4. tilt the disc like the flight simulation, once the new disc flight is in.
+   4. ~~the disc turns as it flies~~ (built): flicks and backhands lean into their curve, more as
+      they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
+      has a green print and the underside is yellow, so you can tell which way up it is.
 4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
@@ -45,7 +77,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 187 unit tests (about 4 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs both on every pull request and on `main`.
+- **Tests:** 227 unit tests (about 4 s, including two fuzzers) and 28 browser tests (about 20 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
@@ -291,7 +323,7 @@ key and a budget, and the app must stay complete without AI (decision #33).
 - **Commands** (run in `app/`): `npm run check` before every push. It runs lint, types, unit tests and browser tests. `npm run screenshots` saves pictures to `screenshots/` for checking plays by eye; look at them after changing a play. `npm run test:mutation` runs Stryker (about 10 min, report in `reports/mutation/`).
 - **Playwright is pinned to 1.56.1** because that version matched the Chromium pre-installed in cloud sessions (`/opt/pw-browsers/chromium-1194`). **Since late October 2026 cloud sessions have Chromium 1243 instead,** which Playwright 1.56.1 doesn't look for. `playwright.config.ts` uses `/opt/pw-browsers/chromium` directly when it exists (not in CI), so local browser tests and screenshots still work. CI runs browser tests in the `mcr.microsoft.com/playwright:v1.56.1-noble` container, because GitHub's `ubuntu-latest` (26.04) can't install Playwright 1.56's browser. If you upgrade Playwright, update both.
 - **3D view** (`src/three/`, three.js). It loads only when someone picks 3D, so the board stays quick to open.
-  - Only `track.ts` calls the animation engine. The disc's path, timing and height come from the engine; the 3D view adds only its tilt, worked out from how sharply the path curves.
+  - Only `track.ts` calls the animation engine. The disc's path, timing and height, and how a hammer or scoober turns over, come from the engine. The 3D view adds the lean of a flick or backhand (how much comes from the sharpest part of the curve, how it builds from a flight simulation) and the overhead release height.
   - Running strides are counted by distance covered, so feet don't slide and scrubbing matches playing.
   - Test machines have no graphics card, so Playwright starts Chromium with `--enable-unsafe-swiftshader`. `npm run screenshots` saves `*-3d-step-N.png`.
 - **TypeScript is 6.0**, not 7, because `typescript-eslint` doesn't support 7 yet.

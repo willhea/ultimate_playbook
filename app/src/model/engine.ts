@@ -3,7 +3,7 @@
  * player and the disc are and which way each player faces. Pure functions only,
  * so playback, scrubbing and (later) video export all agree.
  */
-import type { Frame, Play, Player, Vec } from './types';
+import type { Frame, Play, Player, ThrowKind, Vec } from './types';
 import {
   add,
   angleDiff,
@@ -11,16 +11,14 @@ import {
   directionBlend,
   angleTo,
   clamp,
-  controlPoint,
   dist,
   easeInOut,
   normalizeAngle,
-  pathLength,
   polar,
-  quad,
   smoothstep,
 } from './geometry';
-import { join, legDirection, momentAt, stepMotion, type Moment } from './motion';
+import { flightHeight, overheadTilt, flightProgress, throwLength, throwPoint } from './flight';
+import { join, legDirection, momentAt, partOfStep, stepMotion, type Moment } from './motion';
 
 /** The disc is carried slightly in front of and to the right of the holder. */
 const HAND_REACH = 0.95;
@@ -38,6 +36,8 @@ export interface DiscView {
   inFlight: boolean;
   /** 0 on the ground/in hand, up to 1 at the top of a long throw. Used to draw height. */
   height: number;
+  /** Only a hammer or scoober in the air: which way the disc's top faces, and how far it has turned from the sky (radians). See `overheadTilt`. */
+  tilt?: Vec;
 }
 
 export interface PlayView {
@@ -118,8 +118,6 @@ export function releaseAt(f: Frame): number {
 
 /** The disc is in the air for at least this share of a step. */
 const MIN_FLIGHT = 0.1;
-/** Seconds in the air for the highest throw drawn (a huck). */
-const HANG_FOR_TOP = 3;
 
 /**
  * When the receiver catches the disc in step i, as a fraction of the step. A receiver
@@ -278,11 +276,12 @@ export function evaluate(play: Play, time: number): PlayView {
     // step keeps facing (mostly) where they run, turning through the halfway direction
     // between the two legs.
     const motion = stepMotion(play, i, id);
+    const part = partOfStep(play, i, id);
     const w0 = runWeightAt(play, i - 1, id);
     if (moments[id].t < motion.delay) {
       // A defender reacting late: still carrying on the old way, slowing to a plant (or still standing).
       const anchor = standingFacing(play, i - 1, id);
-      if (!motion.overrun) return anchor;
+      if (!motion.overrun) return part.waits ? base : anchor;
       const run = motion.overrun.dir;
       const w = w0 * (1 - moments[id].t / motion.delay);
       return normalizeAngle(anchor + closestTurn(angleDiff(anchor, run), angleDiff(anchor, run)) * w);
@@ -311,6 +310,8 @@ export function evaluate(play: Play, time: number): PlayView {
       run = angleLerp(runAtEnd, run, f);
     }
     if (w >= 1) return run;
+    // Waiting before the run, or standing after it, they keep watching the play.
+    if (t < ta ? part.waits : part.early) return directionBlend(base, run, w);
     // Turning into (or out of) the run can mean a turn of nearly 180°. Blend from
     // the standing facing at that end of the step, and pick the turn direction once
     // from where the run starts (or ends), so the player never flips between turning
@@ -351,9 +352,9 @@ export function evaluate(play: Play, time: number): PlayView {
     const from = releasePoint(play, i);
     const to = catchPoint(play, i);
     const v = (u - r) / (c - r);
-    const pos = quad(from, controlPoint(from, to, cur.throwCurve), to, v);
-    const height = Math.sin(Math.PI * v) * clamp(((c - r) * cur.duration) / HANG_FOR_TOP, 0.15, 1);
-    disc = { pos, inFlight: true, height };
+    const air = (c - r) * cur.duration;
+    const tilt = overheadTilt(from, to, cur.throwCurve, cur.throwKind, v);
+    disc = { pos: throwPoint(from, to, cur.throwCurve, flightProgress(v, air)), inFlight: true, height: flightHeight(v, air, cur.throwKind), ...(tilt && { tilt }) };
   } else {
     disc = { pos: add(positions[thrower], handOffset(facing[thrower])), inFlight: false, height: 0 };
   }
@@ -391,13 +392,13 @@ export function throwGeometry(play: Play, i: number): { from: Vec; to: Vec } | n
   return { from: releasePoint(play, i), to: catchPoint(play, i) };
 }
 
-/** The throw in step i: where and when (s into the step) it's released and caught, and its average speed (yd/s). */
-export function throwFlight(play: Play, i: number): { from: Vec; to: Vec; release: number; caught: number; speed: number } | null {
+/** The throw in step i: which throw, where and when (s into the step) it's released and caught, and its average speed (yd/s). */
+export function throwFlight(play: Play, i: number): { from: Vec; to: Vec; release: number; caught: number; speed: number; kind?: ThrowKind } | null {
   const g = throwGeometry(play, i);
   if (!g) return null;
   const f = play.frames[i];
   const release = releaseAt(f) * f.duration;
   const caught = catchAt(play, i) * f.duration;
-  const length = pathLength(g.from, controlPoint(g.from, g.to, f.throwCurve), g.to);
-  return { ...g, release, caught, speed: caught > release ? length / (caught - release) : Infinity };
+  const length = throwLength(g.from, g.to, f.throwCurve);
+  return { ...g, kind: f.throwKind, release, caught, speed: caught > release ? length / (caught - release) : Infinity };
 }

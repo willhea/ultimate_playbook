@@ -3,9 +3,12 @@ import * as fc from 'fast-check';
 import { evaluate } from '../model/engine';
 import { flipForce } from '../model/edit';
 import { buildExamplePlays, createDemoPlay } from '../plays';
+import type { ThrowKind } from '../model/types';
+import type { ThrowShape } from '../model/throws';
+import { bareThrow } from '../plays/compare';
 import { anyPlay } from '../test/arbitraries';
 import { discTilt } from './world';
-import { bankFor, buildTrack, sampleAt, stepAt, type ThrowKind } from './track';
+import { bankFor, buildTrack, sampleAt, stepAt } from './track';
 
 describe('buildTrack', () => {
   it('has everyone and the disc where the board has them', () => {
@@ -78,11 +81,37 @@ it('stepAt: the setup only at the very start', () => {
   expect([0, 0.1, 2, 2.1, 9].map((t) => stepAt([0, 2, 5], t))).toEqual([0, 1, 1, 2, 2]);
 });
 
+describe('the lean of a flick or a backhand', () => {
+  /** Degrees toward the thrower's left (minus is right), at the release, halfway and the catch. */
+  const leans = (kind: ThrowKind, shape: ThrowShape, yards: number, hang: number) => {
+    const track = buildTrack(bareThrow({ kind, shape }, yards, hang));
+    const { release, arrive, dir } = track.throws[0];
+    return [0.02, 0.5, 0.98].map((v) => {
+      const { bank } = sampleAt(track, release + v * (arrive - release)).disc;
+      return ((bank.x * dir.y - bank.y * dir.x) * 180) / Math.PI;
+    });
+  };
+
+  it('is toward the inside of the curve: left for an outside-in flick, right for an inside-out one or a backhand', () => {
+    for (const lean of leans('flick', 'oi', 17, 1.2)) expect(lean).toBeGreaterThan(20);
+    for (const lean of leans('flick', 'io', 17, 1.2)) expect(lean).toBeLessThan(-20);
+    for (const lean of leans('backhand', 'oi', 17, 1.2)) expect(lean).toBeLessThan(-20);
+  });
+
+  it('starts nearly flat on a huck and builds until the catch', () => {
+    const [start, middle, end] = leans('flick', 'big', 40, 2.8);
+    expect(Math.abs(start)).toBeLessThan(6);
+    expect(middle).toBeGreaterThan(15);
+    expect(end).toBeGreaterThan(middle);
+  });
+});
+
 describe('hammers and scoobers', () => {
-  const [demo] = buildExamplePlays();
+  /** One throw straight downfield to a teammate. */
+  const thrown = (kind: ThrowKind) => buildTrack(bareThrow({ kind, shape: 'oi' }, 20, 1.8));
   /** How high the top of the disc points: 1 is flat, 0 on edge, -1 upside down. */
   const top = (kind: ThrowKind, v: number) => {
-    const track = buildTrack(demo, () => kind);
+    const track = thrown(kind);
     const h = track.throws[0];
     return discTilt(track, h.release + v * (h.arrive - h.release));
   };
@@ -95,7 +124,7 @@ describe('hammers and scoobers', () => {
   });
 
   it('a hammer’s top faces the thrower’s left as it leaves', () => {
-    const { dir } = buildTrack(demo).throws[0];
+    const { dir } = thrown('hammer').throws[0];
     const n = top('hammer', 0.02);
     // Downfield is +x and the thrower's right is +y, so left of `dir` is (dir.y, -dir.x).
     expect(n.x * dir.y - n.z * dir.x).toBeGreaterThan(0.9);
@@ -110,11 +139,11 @@ describe('hammers and scoobers', () => {
 
   it('leave from overhead, and are caught where any throw is', () => {
     const height = (kind: ThrowKind, v: number) => {
-      const track = buildTrack(demo, () => kind);
+      const track = thrown(kind);
       const h = track.throws[0];
       return sampleAt(track, h.release + v * (h.arrive - h.release)).disc.height;
     };
-    expect(height('hammer', 0.01) - height('flick', 0.01)).toBeGreaterThan(1);
-    expect(height('hammer', 0.99) - height('flick', 0.99)).toBeLessThan(0.05);
+    expect(height('hammer', 0)).toBeGreaterThan(2.1);
+    expect(height('hammer', 1)).toBeCloseTo(height('flick', 1), 1);
   });
 });

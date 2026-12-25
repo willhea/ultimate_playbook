@@ -67,6 +67,18 @@ export function guardSpot(cutter: Vec, disc: Vec, open: OpenSide = 'bottom', gap
   return { x: cutter.x + gap * Math.sin(deep), y: cutter.y + gap * Math.cos(deep) * openSign(open) };
 }
 
+/**
+ * Where a defender guards someone behind the disc (the dump): downfield
+ * of them, shaded toward the disc, halfway between the two. That takes away the upline cut
+ * and the around swing.
+ */
+export function dumpGuardSpot(dump: Vec, disc: Vec, gap: number = GUARD_GAP): Vec {
+  const apart = Math.hypot(disc.x - dump.x, disc.y - dump.y) || 1;
+  const shade = { x: (disc.x - dump.x) / apart + 1, y: (disc.y - dump.y) / apart }; // toward the disc, plus downfield
+  const len = Math.hypot(shade.x, shade.y) || 1;
+  return { x: dump.x + (shade.x / len) * gap, y: dump.y + (shade.y / len) * gap };
+}
+
 /** Where the dump stands, from the thrower: yards to the break side, and behind (decision #28). */
 export const DUMP = { break: 10, back: 2 };
 /** The front of a vertical stack stands this far to the break side of the thrower (decision #28). */
@@ -127,13 +139,7 @@ export function verticalStack(opts: VerticalOptions = {}): Record<string, Vec> {
     O2: { x: disc.x - DUMP.back, y: onField(disc.y - DUMP.break * s) },
   };
   pos.D1 = markSpot(disc, open);
-  // The dump's defender takes away the upline cut and the around swing: downfield of
-  // the dump, shaded toward the thrower, halfway between the two directions.
-  const toThrower = { x: disc.x - pos.O2.x, y: disc.y - pos.O2.y };
-  const apart = Math.hypot(toThrower.x, toThrower.y) || 1;
-  const shade = { x: toThrower.x / apart + 1, y: toThrower.y / apart }; // toward the thrower, plus downfield
-  const shadeLen = Math.hypot(shade.x, shade.y) || 1;
-  pos.D2 = { x: pos.O2.x + (shade.x / shadeLen) * GUARD_GAP, y: pos.O2.y + (shade.y / shadeLen) * GUARD_GAP };
+  pos.D2 = dumpGuardSpot(pos.O2, disc);
   for (let n = 3; n <= 7; n++) {
     const across = STACK_OFFSET + (n - 3) * STACK_SLANT;
     const cutter = { x: disc.x + depth + (n - 3) * spacing, y: onField(disc.y + across * stackSide) };

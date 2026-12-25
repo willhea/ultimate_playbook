@@ -49,6 +49,13 @@ describe('reading plays from outside the app', () => {
     for (const p of originals) expect(readPlay(p)).toEqual(p);
   });
 
+  it('keeps which throw it is, and drops one it doesn’t know', () => {
+    const demo = createDemoPlay();
+    const say = (throwKind: unknown) => ({ ...demo, frames: demo.frames.map((f, i) => (i === 2 ? { ...f, throwKind } : f)) });
+    expect(readPlay(say('hammer'))!.frames[2].throwKind).toBe('hammer');
+    expect(readPlay(say('toString'))!.frames[2].throwKind).toBeUndefined();
+  });
+
   it('refuses or safely repairs a play with any part damaged', () => {
     fc.assert(
       fc.property(fc.nat(), fc.nat(), fc.jsonValue({ maxDepth: 2 }), (which, where, junk) => {

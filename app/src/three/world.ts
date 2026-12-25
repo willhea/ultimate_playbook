@@ -68,7 +68,10 @@ export class World {
     trees.forEach((tr) => { for (let i = 0; i < N; i++) { const a = rnd() * Math.PI * 2, d = 1 + rnd() * 0.25, h = 4 + rnd() * 6; o.position.set(55 + Math.cos(a) * 105 * d, h * 0.55, 20 + Math.sin(a) * 78 * d); o.scale.set(h * 0.9, h, h * 0.9); o.updateMatrix(); tr.setMatrixAt(i, o.matrix); } tr.name = 'trees'; s.add(tr); });
 
     const disc = (this.disc = new THREE.Group()); disc.name = 'disc';
-    const prof: [number, number][] = [[0, 0.03], [0.13, 0.03], [0.175, 0.018], [0.196, -0.008], [0.2, -0.036], [0.19, -0.036], [0.182, -0.01], [0.165, 0.004], [0, 0.012]];
+    const prof: [number, number][] = [[0, 0.03], [0.13, 0.03], [0.175, 0.018], [0.196, -0.008], [0.2, -0.036], [0.19, -0.036]];
+    // The hollow underneath is yellow, as on the board.
+    const under = new THREE.Mesh(new THREE.LatheGeometry([[0.19, -0.036], [0.182, -0.01], [0.165, 0.004], [0, 0.012]].map(([x, y]) => new THREE.Vector2(x, y)), 40), new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.45, side: THREE.DoubleSide, emissive: 0xf2b705, emissiveIntensity: 0.2 }));
+    under.name = 'disc_under'; disc.add(under);
     const dm = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 40), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.12 }));
     dm.castShadow = true; dm.name = 'disc_mesh'; disc.add(dm);
     // Printed on the top only, so you can tell when it's upside down.

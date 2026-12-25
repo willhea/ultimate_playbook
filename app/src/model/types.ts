@@ -28,6 +28,8 @@ export interface Player {
   guards: string | null;
 }
 
+export type ThrowKind = 'flick' | 'backhand' | 'hammer' | 'scoober';
+
 /**
  * One step of a play: where everyone is at the end of the step.
  * Frame 0 is the setup; frame i (i ≥ 1) is reached by animating from frame i − 1.
@@ -47,6 +49,8 @@ export interface Frame {
   discHolder: string;
   /** Bend of the throw into this frame (only used when the holder changes). */
   throwCurve: Vec | null;
+  /** Which throw it is. A hammer or scoober flies upside down. Missing = nobody said. */
+  throwKind?: ThrowKind;
   /** When the disc is released, as a fraction of the step (0–0.9). */
   release: number;
   /**
@@ -54,6 +58,18 @@ export interface Frame {
    * follows them automatically (see defenders.ts). Missing = all automatic.
    */
   manual?: Record<string, true>;
+  /**
+   * Players who run for only part of this step, as fractions of it: they wait where they
+   * are until `start`, and stand where they end up from `end` on. Missing = the whole
+   * step. A defender without their own follows their player's.
+   */
+  timing?: Record<string, RunWindow>;
+}
+
+/** When a player runs within a step: fractions of the step, 0–1. */
+export interface RunWindow {
+  start: number;
+  end: number;
 }
 
 export interface Play {

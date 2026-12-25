@@ -893,6 +893,10 @@ input[type='range'] {
   stroke-width: 0.12;
 }
 
+.disc-body.is-underside {
+  fill: #f2b705;
+}
+
 .disc-ring {
   fill: none;
   stroke: #1b241d;
@@ -1548,6 +1552,31 @@ input[type='range'] {
   align-items: baseline;
   gap: 10px;
   font-size: 14px;
+}
+
+.throw-side {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+
+.throw-side-ground {
+  stroke: var(--accent);
+  stroke-width: 0.3;
+}
+
+.throw-side-player {
+  stroke: var(--offense);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.throw-side-path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.18;
+  stroke-dasharray: 0.7 0.5;
 }
 
 .compare-key {

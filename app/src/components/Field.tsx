@@ -1,9 +1,11 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { DiscShape } from './DiscShape';
 import type { Play, Player, Vec } from '../model/types';
 import type { PlayView } from '../model/engine';
 import { throwGeometry } from '../model/engine';
 import { BRICKS, FIELD, FIELD_MARGIN, FULL_VIEW, GOAL_LINES, PLAYER_RADIUS, type ViewBox } from '../model/field';
 import { bendFromHandle, clamp, controlPoint, dist, handlePoint, quad } from '../model/geometry';
+import { throwBendFromHandle, throwHandle, throwPath } from '../model/flight';
 import { movePlayer, setCurve, setHolder, setThrowCurve } from '../model/edit';
 import { forceLabel, forceView, type ForceView } from '../model/force';
 
@@ -50,6 +52,13 @@ function trimmedPath(p0: Vec, c: Vec, p1: Vec, trim: number): string {
   const c2 = { x: p0.x + (c.x - p0.x) * t, y: p0.y + (c.y - p0.y) * t };
   const e = quad(p0, c, p1, t);
   return `M${p0.x},${p0.y} Q${c2.x},${c2.y} ${e.x},${e.y}`;
+}
+
+/** A throw's path as a line through its points, trimmed so the arrowhead stops short of the catch. */
+function trimmedThrow(points: Vec[], trim: number): string {
+  const end = points[points.length - 1];
+  const kept = points.filter((p, k) => k === 0 || dist(p, end) >= trim);
+  return `M${kept.map((p) => `${round(p.x, 3)},${round(p.y, 3)}`).join(' L')}`;
 }
 
 export function Field({
@@ -126,7 +135,7 @@ export function Field({
       onPreview?.(setCurve(d.base, editIndex, d.id, bendFromHandle(p0, f.positions[d.id], p)));
     } else if (d.kind === 'throw') {
       const g = throwGeometry(d.base, editIndex);
-      if (g) onPreview?.(setThrowCurve(d.base, editIndex, bendFromHandle(g.from, g.to, p)));
+      if (g) onPreview?.(setThrowCurve(d.base, editIndex, throwBendFromHandle(g.from, g.to, p)));
     } else {
       setDiscDrag({ pos: p, target: catcherNear(p) });
     }
@@ -176,7 +185,7 @@ export function Field({
       data-testid="field"
       data-frame={editIndex ?? ''}
       data-step={view.index}
-      data-time={time === undefined ? undefined : round(time, 4)}
+      data-time={time}
     >
       <defs>
         {(['O', 'D', 'disc'] as const).map((k) => (
@@ -227,7 +236,7 @@ export function Field({
           })}
           {throwGeo && (
             <path
-              d={trimmedPath(throwGeo.from, controlPoint(throwGeo.from, throwGeo.to, frame.throwCurve), throwGeo.to, 0.8)}
+              d={trimmedThrow(throwPath(throwGeo.from, throwGeo.to, frame.throwCurve), 0.8)}
               className="route route-throw"
               data-testid="route-throw"
               markerEnd="url(#arrow-disc)"
@@ -298,8 +307,7 @@ export function Field({
         }}
       >
         {view.disc.height > 0 && <ellipse className="disc-shadow" rx="0.55" ry="0.4" cx={view.disc.height * 0.9} cy={view.disc.height * 1.1} />}
-        <circle r={0.58 * (1 + view.disc.height * 0.5)} className="disc-body" />
-        <circle r={0.3 * (1 + view.disc.height * 0.5)} className="disc-ring" />
+        <DiscShape r={0.58 * (1 + view.disc.height * 0.5)} tilt={view.disc.tilt} />
       </g>
 
       {editing && prevFrame && (
@@ -323,8 +331,8 @@ export function Field({
           })}
           {throwGeo && (
             <circle
-              cx={handlePoint(throwGeo.from, throwGeo.to, frame.throwCurve).x}
-              cy={handlePoint(throwGeo.from, throwGeo.to, frame.throwCurve).y}
+              cx={throwHandle(throwGeo.from, throwGeo.to, frame.throwCurve).x}
+              cy={throwHandle(throwGeo.from, throwGeo.to, frame.throwCurve).y}
               r={0.55}
               className="handle handle-throw"
               data-testid="handle-throw"

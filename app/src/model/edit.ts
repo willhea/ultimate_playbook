@@ -1,5 +1,5 @@
 /** Pure editing operations. Each returns a new Play and never mutates its input. */
-import type { Frame, Play, Player, StackSpacing, Team, Vec } from './types';
+import type { Frame, Play, Player, RunWindow, StackSpacing, Team, ThrowKind, Vec } from './types';
 import { add, dist, sub } from './geometry';
 import { FIELD } from './field';
 import { isManual, placeDefenders } from './defenders';
@@ -77,6 +77,20 @@ export function setManual(play: Play, i: number, id: string, manual: boolean): P
   return placeDefenders(replaceFrame(play, i, { ...f, manual: Object.keys(rest).length ? rest : undefined }));
 }
 
+/** Have a player run for only part of step i (fractions of it), or, with null, the whole step. */
+export function setTiming(play: Play, i: number, id: string, window: RunWindow | null): Play {
+  if (i === 0) return play;
+  const timing = { ...play.frames[i].timing };
+  if (window) timing[id] = window;
+  else delete timing[id];
+  return placeDefenders(replaceFrame(play, i, { ...play.frames[i], timing: Object.keys(timing).length ? timing : undefined }));
+}
+
+/** Say which throw goes up in step i. */
+export function setThrowKind(play: Play, i: number, kind: ThrowKind): Play {
+  return replaceFrame(play, i, { ...play.frames[i], throwKind: kind });
+}
+
 export function setThrowCurve(play: Play, i: number, bend: Vec | null): Play {
   return replaceFrame(play, i, { ...play.frames[i], throwCurve: bend });
 }
@@ -88,7 +102,7 @@ export function setHolder(play: Play, i: number, id: string): Play {
   const frames = play.frames.map((f) => f);
   for (let j = i; j < frames.length; j++) {
     if (j > i && frames[j].discHolder !== old) break;
-    frames[j] = { ...frames[j], discHolder: id, throwCurve: j === i ? frames[j].throwCurve : null };
+    frames[j] = { ...frames[j], discHolder: id, ...(j !== i && { throwCurve: null, throwKind: undefined }) };
   }
   return placeDefenders(withFrames(play, frames));
 }
@@ -121,8 +135,10 @@ export type FrameMeta = Partial<Pick<Frame, 'name' | 'notes' | 'duration' | 'rel
 
 export function updateFrame(play: Play, i: number, meta: FrameMeta): Play {
   const next = replaceFrame(play, i, { ...play.frames[i], ...meta });
-  // A step's length changes how much ground a defender who reacts late can make up.
-  return meta.duration !== undefined && meta.duration !== play.frames[i].duration ? placeDefenders(next) : next;
+  // A step's length, and when the disc goes up, change how far a defender can get.
+  const old = play.frames[i];
+  const timing = (meta.duration ?? old.duration) !== old.duration || (meta.release ?? old.release) !== old.release;
+  return timing ? placeDefenders(next) : next;
 }
 
 /** Insert a new step after frame i, starting with everyone where they are in frame i. */
@@ -162,7 +178,7 @@ export function moveStep(play: Play, i: number, dir: -1 | 1): Play {
 /** Put a player back where they were at the start of step i. */
 export function resetMove(play: Play, i: number, id: string): Play {
   if (i === 0) return play;
-  const moved = movePlayer(play, i, id, play.frames[i - 1].positions[id]);
+  const moved = movePlayer(setTiming(play, i, id, null), i, id, play.frames[i - 1].positions[id]);
   return setCurve(moved, i, id, null);
 }
 
@@ -222,6 +238,7 @@ export function removePlayer(play: Play, id: string): Play {
       facing: strip(f.facing),
       curves: strip(f.curves),
       ...(f.manual && { manual: strip(f.manual) }),
+      ...(f.timing && { timing: strip(f.timing) }),
     })),
   };
 }
@@ -230,6 +247,9 @@ export function stepLabel(play: Play, i: number): string {
   if (i === 0) return play.frames[0].name || 'Setup';
   return play.frames[i].name || `Step ${i}`;
 }
+
+/** A flick from one side is a backhand from the other. */
+const MIRROR_THROW: Record<ThrowKind, ThrowKind> = { flick: 'backhand', backhand: 'flick', hammer: 'hammer', scoober: 'scoober' };
 
 /**
  * Switch the force (home ↔ away) by mirroring the whole play across the middle of
@@ -251,6 +271,7 @@ export function flipForce(play: Play): Play {
       curves: map(f.curves, bend),
       facing: map(f.facing, (a) => (360 - a) % 360),
       throwCurve: f.throwCurve && bend(f.throwCurve),
+      ...(f.throwKind && { throwKind: MIRROR_THROW[f.throwKind] }),
     })),
   };
 }

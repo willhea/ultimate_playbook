@@ -21,6 +21,7 @@ import {
   setManual,
   setStack,
   setThrowCurve,
+  setTiming,
   updateFrame,
 } from './edit';
 import { evaluate, totalDuration } from './engine';
@@ -57,6 +58,7 @@ const op: fc.Arbitrary<{ name: string; run: Op }> = fc.oneof(
     },
   })),
   fc.record({ k: fc.nat(), d: fc.double({ min: 0.5, max: 6, noNaN: true }), r: fc.double({ min: 0, max: 0.9, noNaN: true }) }).map(({ k, d, r }) => ({ name: 'timing', run: (p: Play) => updateFrame(p, step(p, k), { duration: d, release: r }) })),
+  fc.record({ k: fc.nat(), j: fc.nat(), a: fc.double({ min: 0, max: 0.8, noNaN: true }), l: fc.double({ min: 0.1, max: 1, noNaN: true }) }).map(({ k, j, a, l }) => ({ name: 'part of step', run: (p: Play) => setTiming(p, step(p, k), someone(p, j), l > 0.9 ? null : { start: a, end: Math.min(1, a + l) }) })),
   fc.nat().map((k) => ({ name: 'add step', run: (p: Play) => (p.frames.length < 8 ? addStep(p, step(p, k)) : p) })),
   fc.nat().map((k) => ({ name: 'delete step', run: (p: Play) => deleteStep(p, step(p, k)) })),
   fc.record({ k: fc.nat(), up: fc.boolean() }).map(({ k, up }) => ({ name: 'reorder', run: (p: Play) => moveStep(p, step(p, k), up ? -1 : 1) })),
