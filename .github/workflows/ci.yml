@@ -22,9 +22,37 @@ defaults:
   run:
     working-directory: app
 
+# The engine job builds the engine once; the others use it instead of building it again.
+env:
+  ENGINE_READY: true
+
 jobs:
+  engine:
+    name: Rust engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: rustup toolchain install
+        working-directory: engine
+      - run: npm run test:rust
+      - run: npm run engine
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine
+          path: app/src/engine/built.js
+          if-no-files-found: error
+          retention-days: 1
+
   checks:
     name: Lint, types and unit tests
+    # If the engine failed, this still runs and fails (there's nothing to download). A
+    # skipped job would count as passed, and let the pull request be merged.
+    needs: engine
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,6 +62,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: engine
+          path: app/src/engine
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -41,6 +73,8 @@ jobs:
 
   browser:
     name: Browser tests
+    needs: engine
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # The official image for the pinned Playwright version has the matching Chromium and
     # system libraries, so tests run on exactly the browser build used during development.
@@ -53,6 +87,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: engine
+          path: app/src/engine
       - run: npm ci
       - run: npm run test:e2e
         env:
@@ -72,7 +110,7 @@ jobs:
     # Every pull request and every change on main, once the tests pass, produces a
     # downloadable copy of the app: one self-contained HTML file that opens in any browser,
     # so a pull request can be tried before it's merged.
-    needs: [checks, browser]
+    needs: [engine, checks, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -82,6 +120,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: engine
+          path: app/src/engine
       - run: npm ci
       - run: npm run build:single
       - uses: actions/upload-artifact@v7
@@ -95,7 +137,7 @@ jobs:
     # Each change that lands on main, once the tests pass, goes live at
     # https://willhea.github.io/ultimate_playbook/ (Settings → Pages → Source: GitHub Actions).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [checks, browser]
+    needs: [engine, checks, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -115,6 +157,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: engine
+          path: app/src/engine
       - run: npm ci
       - run: npm run build
       - uses: actions/configure-pages@v6

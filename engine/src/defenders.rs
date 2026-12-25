@@ -387,7 +387,7 @@ mod tests {
 
     #[test]
     fn a_defender_exactly_in_line_with_a_run_gets_the_side_typescript_gives_them() {
-        // Found by the comparison with TypeScript: the defender waits where the run ends,
+        // Found while porting this from TypeScript: the defender waits where the run ends,
         // so is on neither side of it, and the last digit of the run's length decides.
         let o7 = [vec2(50.0, 15.0), vec2(1.776356839400251e-15, 0.0)];
         let d7 = [vec2(0.0, 0.0); 2];

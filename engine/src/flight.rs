@@ -68,8 +68,17 @@ impl Flight {
 
     /// Yards, along the curve.
     pub fn length(&self) -> f64 {
-        let at = |k: u32| self.at(f64::from(k) / f64::from(PIECES));
-        (1..=PIECES).map(|k| dist(at(k - 1), at(k))).sum()
+        self.path().windows(2).map(|ends| dist(ends[0], ends[1])).sum()
+    }
+
+    /// The path as points, for drawing it.
+    pub fn path(&self) -> Vec<Vec2> {
+        (0..=PIECES).map(|k| self.at(f64::from(k) / f64::from(PIECES))).collect()
+    }
+
+    /// Where the throw is furthest off the straight line: its bend handle is drawn there.
+    pub fn widest(&self) -> Vec2 {
+        self.at(self.turn)
     }
 
     /// How a hammer or scoober is turned over, `v` of the way (in time) through the flight: a
@@ -114,6 +123,34 @@ mod tests {
         assert!(huck.at(0.6).y > huck.at(0.5).y && huck.at(0.6).y > huck.at(0.7).y);
         assert!((huck.at(0.6).y - 24.0).abs() < 1e-9);
         assert!((huck.at(1.0) - vec2(80.0, 20.0)).length() < 1e-9);
+    }
+
+    #[test]
+    fn a_disc_leaves_fast_and_slows_down_and_is_highest_past_halfway() {
+        assert!(progress(0.1, 2.5) > 1.7 * (1.0 - progress(0.9, 2.5)));
+        assert!(progress(0.1, 0.5) < progress(0.1, 2.5));
+        assert_eq!(progress(0.0, 2.5), 0.0);
+        assert!((progress(1.0, 2.5) - 1.0).abs() < 1e-9);
+        // Highest halfway through its time in the air, when it's already more than halfway there.
+        assert_eq!(height(0.5, 3.0, None), 1.0);
+        assert!(progress(0.5, 3.0) > 0.55);
+        assert_eq!((height(0.0, 3.0, None), height(1.0, 3.0, None)), (0.0, 0.0));
+    }
+
+    #[test]
+    fn a_short_throw_bends_more_evenly_than_a_long_one() {
+        let widest = |yards: f64| Flight::new(vec2(40.0, 20.0), vec2(40.0 + yards, 20.0), None).widest().x - 40.0;
+        assert!((widest(15.0) / 15.0 - 0.53).abs() < 1e-9 && (widest(40.0) / 40.0 - 0.6).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_scoober_is_upside_down_all_the_way_and_a_hammer_goes_higher_than_a_flick() {
+        let throw = Flight::new(vec2(40.0, 20.0), vec2(55.0, 20.0), None);
+        for v in [0.0, 0.5, 1.0] {
+            let turned = throw.tilt(Some(ThrowKind::Scoober), v).expect("turned over").length();
+            assert!(turned > 145f64.to_radians());
+        }
+        assert!(height(0.5, 2.1, Some(ThrowKind::Hammer)) > height(0.5, 2.1, Some(ThrowKind::Flick)) + 0.1);
     }
 
     #[test]

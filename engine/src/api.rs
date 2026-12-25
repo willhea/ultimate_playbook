@@ -5,17 +5,19 @@
 //! Anything wrong with a request comes back as `{"error": "…"}`. Requests never panic: a
 //! panic would take the whole engine down with it in the browser.
 
-use crate::defenders::{guarding, place_defenders, placed_by_hand};
+use crate::defenders::{TRAIL, guarding, place_defenders, placed_by_hand};
 use crate::defense::DefenseTiming;
-use crate::force::{ForceView, force_view};
+use crate::flight::{self, Flight};
+use crate::force::{ForceView, force_view, holder_at};
+use crate::formations::{GUARD_GAP, HORIZONTAL_GUARD_GAP, dump_guard_spot, guard_spot, mark_spot};
 use crate::geometry::Vec2;
-use crate::model::{Frame, Incomplete, Play, RawPlay};
+use crate::model::{Frame, Incomplete, OpenSide, Play, RawPlay, ThrowKind};
 use crate::motion::{Leg, Profile, StepMotion};
-use crate::playback::{DiscView, PlayView, Playback};
+use crate::playback::{DiscView, Playback};
 use crate::rules::check_rules;
-use crate::throws::{Pace, Words, lead_on_the_plant, release_for_speed, shape_throw};
+use crate::throws::{self, CURVE, Curviness, Pace, Shape, Words, lead_on_the_plant, release_for_speed, shape_throw};
 use crate::validate::validate;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
@@ -70,6 +72,18 @@ enum Request {
     },
     /// Who to mark as placed by hand in an old play.
     UpgradeDefenders { play: RawPlay },
+    /// The numbers the app shows or measures with.
+    Numbers,
+    /// The bend for a throw in words.
+    Bend { from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape, curve: Curviness },
+    /// A throw to draw: its path from above, and how high it is along the way if it's `seconds` in the air.
+    Flight { from: Vec2, to: Vec2, bend: Option<Vec2>, kind: Option<ThrowKind>, seconds: f64 },
+    /// Where a mark stands.
+    MarkSpot { thrower: Vec2, open: OpenSide },
+    /// Where a defender guards someone downfield of the disc.
+    GuardSpot { cutter: Vec2, disc: Vec2, open: OpenSide, gap: f64 },
+    /// Where a defender guards someone behind the disc.
+    DumpGuardSpot { dump: Vec2, disc: Vec2, gap: f64 },
 }
 
 /// When a throw is released.
@@ -78,10 +92,10 @@ enum Request {
 enum Release {
     /// When the step says; only its shape changes.
     AsWritten,
-    /// So it flies at this pace and reaches the receiver as they catch it.
-    ForPace(Pace),
+    /// So it flies at this speed (yd/s) and reaches the receiver as they catch it.
+    ForSpeed(f64),
     /// As the receiver plants, leading them. Changes how long the step is and how far they run.
-    OnThePlant(Pace),
+    OnThePlant(f64),
 }
 
 impl From<Incomplete> for String {
@@ -93,8 +107,14 @@ impl From<Incomplete> for String {
 impl Engine {
     /// Answer one request: `{"ok": …}` or `{"error": "…"}`.
     pub fn answer(&mut self, request: &[u8]) -> String {
-        let answer = serde_json::from_slice(request).map_err(|e| e.to_string()).and_then(|r| self.run(r));
-        match answer {
+        let request = serde_json::from_slice(request).map_err(|e| e.to_string());
+        // Straight to text: this one is asked many times a second.
+        if let Ok(Request::Evaluate { handle, time }) = request {
+            let ok =
+                self.loaded(handle).and_then(|p| serde_json::to_string(&moment(p, time)).map_err(|e| e.to_string()));
+            return ok.map_or_else(|e| json!({ "error": e }).to_string(), |ok| format!(r#"{{"ok":{ok}}}"#));
+        }
+        match request.and_then(|r| self.run(r)) {
             Ok(value) => json!({ "ok": value }),
             Err(problem) => json!({ "error": problem }),
         }
@@ -112,13 +132,23 @@ impl Engine {
             Request::Unload { handle } => json!(self.plays.remove(&handle).is_some()),
             Request::Motion { handle } => motion_json(self.loaded(handle)?),
             Request::Times { handle } => json!(self.loaded(handle)?.frame_times()),
-            Request::Evaluate { handle, time } => evaluate_json(self.loaded(handle)?, time),
+            Request::Evaluate { handle, time } => json!(moment(self.loaded(handle)?, time)),
             Request::Standing { handle } => standing_json(self.loaded(handle)?),
             Request::Throws { handle } => throws_json(self.loaded(handle)?),
             Request::Rules { handle } => json!(check_rules(self.loaded(handle)?)),
             Request::PlaceDefenders { play, timing } => placed_json(&Play::try_from(&play)?, timing),
             Request::Throw { play, step, when, words } => thrown_json(&throw(&play, step, when, words)?),
             Request::UpgradeDefenders { play } => by_hand_json(&Play::try_from(&play)?),
+            Request::Numbers => numbers_json(),
+            Request::Bend { from, to, kind, shape, curve } => {
+                json!(throws::bend(from, to, kind, shape, curve).map(point))
+            }
+            Request::Flight { from, to, bend, kind, seconds } => {
+                flight_json(&Flight::new(from, to, bend), kind, seconds)
+            }
+            Request::MarkSpot { thrower, open } => point(mark_spot(thrower, open)),
+            Request::GuardSpot { cutter, disc, open, gap } => point(guard_spot(cutter, disc, open, gap)),
+            Request::DumpGuardSpot { dump, disc, gap } => point(dump_guard_spot(dump, disc, gap)),
             Request::Validate { play, timing } => json!(validate(&play, timing)),
         })
     }
@@ -135,8 +165,8 @@ fn throw(play: &RawPlay, step: usize, when: Release, words: Words) -> Result<Pla
     }
     match when {
         Release::AsWritten => Ok(shape_throw(&play, step, words)),
-        Release::ForPace(pace) => release_for_speed(&play, step, pace.speed(), words),
-        Release::OnThePlant(pace) => lead_on_the_plant(&play, step, pace.speed(), words),
+        Release::ForSpeed(speed) => release_for_speed(&play, step, speed, words),
+        Release::OnThePlant(speed) => lead_on_the_plant(&play, step, speed, words),
     }
 }
 
@@ -162,7 +192,7 @@ fn thrown_json(play: &Play) -> Value {
     play.frames.iter().map(of).collect()
 }
 
-/// `{ player id: { joins, steps } }`, in the shapes the TypeScript engine uses.
+/// `{ player id: { joins, steps } }`, for the app's tests.
 fn motion_json(loaded: &Playback) -> Value {
     let Playback { play, motion } = loaded;
     let of = |p: usize| {
@@ -178,26 +208,40 @@ fn motion_json(loaded: &Playback) -> Value {
     play.players.iter().enumerate().map(|(p, player)| (player.id.clone(), of(p))).collect()
 }
 
-/// `{ view, force }`: the TypeScript engine's `PlayView` and `ForceView` (or null).
-fn evaluate_json(loaded: &Playback, time: f64) -> Value {
-    let view = loaded.evaluate(time);
-    let force = force_view(&loaded.play, &view).map(|f| force_json(&loaded.play, f));
-    json!({ "view": view_json(&loaded.play, &view), "force": force })
+/// One moment of a play. Asked for on every frame while a play runs, so it's kept small: the
+/// players are one list of numbers, x, y and facing for each, in the play's order.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Moment<'a> {
+    players: Vec<f64>,
+    disc: Vec2,
+    in_flight: bool,
+    height: f64,
+    /// Only for a hammer or scoober in the air.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tilt: Option<Vec2>,
+    index: usize,
+    u: f64,
+    force: Option<Value>,
+    /// Who has the disc. Null in the air.
+    holder: Option<&'a str>,
 }
 
-fn view_json(play: &Play, view: &PlayView) -> Value {
-    let players: serde_json::Map<String, Value> = play
-        .players
-        .iter()
-        .zip(&view.players)
-        .map(|(player, v)| (player.id.clone(), json!({ "pos": point(v.pos), "facing": v.facing })))
-        .collect();
+fn moment(loaded: &Playback, time: f64) -> Moment<'_> {
+    let play = &loaded.play;
+    let view = loaded.evaluate(time);
     let DiscView { pos, in_flight, height, tilt } = view.disc;
-    let mut disc = json!({ "pos": point(pos), "inFlight": in_flight, "height": height });
-    if let Some(tilt) = tilt {
-        disc["tilt"] = point(tilt);
+    Moment {
+        players: view.players.iter().flat_map(|p| [p.pos.x, p.pos.y, p.facing]).collect(),
+        disc: pos,
+        in_flight,
+        height,
+        tilt,
+        index: view.index,
+        u: view.u,
+        force: force_view(play, &view).map(|f| force_json(play, f)),
+        holder: holder_at(play, &view).map(|p| play.players[p].id.as_str()),
     }
-    json!({ "players": players, "disc": disc, "index": view.index, "u": view.u })
 }
 
 fn force_json(play: &Play, f: ForceView) -> Value {
@@ -262,6 +306,39 @@ fn by_hand_json(play: &Play) -> Value {
         by_hand.iter().filter(|(k, _)| *k == i).map(|&(_, d)| json!(play.players[d].id)).collect()
     };
     (0..play.frames.len()).map(of).collect()
+}
+
+fn numbers_json() -> Value {
+    let paces = [("hard", Pace::Hard), ("normal", Pace::Normal), ("floaty", Pace::Floaty), ("huck", Pace::Huck)];
+    json!({
+        "trail": TRAIL,
+        "guardGap": GUARD_GAP,
+        "horizontalGuardGap": HORIZONTAL_GUARD_GAP,
+        "defense": DefenseTiming::default(),
+        "paceSpeed": paces.iter().map(|(name, pace)| (name.to_string(), json!(pace.speed()))).collect::<Value>(),
+        "curves": {
+            "first": Curviness::First.swings(),
+            "more": Curviness::More.swings(),
+            "most": Curviness::Most.swings(),
+        },
+        "curve": CURVE,
+    })
+}
+
+/// `{ path, widest, side }`: points from above, the point furthest from straight, and where the
+/// disc is and how high (0–1) at even moments of the flight.
+fn flight_json(throw: &Flight, kind: Option<ThrowKind>, seconds: f64) -> Value {
+    const MOMENTS: u32 = 40;
+    let moment = |k: u32| {
+        let v = f64::from(k) / f64::from(MOMENTS);
+        let pos = throw.at(flight::progress(v, seconds));
+        json!({ "pos": point(pos), "height": flight::height(v, seconds, kind) })
+    };
+    json!({
+        "path": throw.path().into_iter().map(point).collect::<Vec<_>>(),
+        "widest": point(throw.widest()),
+        "side": (0..=MOMENTS).map(moment).collect::<Vec<_>>(),
+    })
 }
 
 fn step_json(s: &StepMotion) -> Value {
@@ -333,7 +410,7 @@ mod tests {
     fn a_throw_in_a_step_that_isnt_there_is_refused() {
         let mut engine = Engine::default();
         for step in ["0", "1", "99"] {
-            let ask = format!(r#""op":"throw","step":{step},"when":{{"forPace":"huck"}}"#);
+            let ask = format!(r#""op":"throw","step":{step},"when":{{"forSpeed":14}}"#);
             assert!(engine.answer(LOAD.replace(r#""op":"load""#, &ask).as_bytes()).contains("There's no step"));
         }
     }

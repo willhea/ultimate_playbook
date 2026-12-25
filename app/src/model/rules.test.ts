@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { examplePlays } from '../plays';
 import { scriptPlay, type PlayScript, type StepScript } from '../plays/script';
 import { underThenDeep } from '../plays/vertical';
-import { checkRules, dumpInReach, everyoneHasAJob, receiverBeatsDefenderToDisc, throwClearOfDefenders } from './rules';
+import { breaksOf, checkRules } from './rules';
 
 /** "Under, then deep" with its last step changed. */
 const deep = (step: Partial<StepScript>): PlayScript => ({ ...underThenDeep, steps: [...underThenDeep.steps.slice(0, 2), { ...underThenDeep.steps[2], ...step }] });
@@ -19,21 +19,21 @@ const oldHuck = scriptPlay({
 
 describe('the rules catch what the coach saw', () => {
   it('a huck that crosses the defender', () => {
-    expect(throwClearOfDefenders(oldHuck).map((b) => b.players)).toEqual([['O6', 'D6']]);
+    expect(breaksOf(oldHuck, 'throw-clear-of-defenders').map((b) => b.players)).toEqual([['O6', 'D6']]);
   });
 
   it('players who never move', () => {
-    expect(everyoneHasAJob(oldHuck)[0].players).toEqual(expect.arrayContaining(['O1', 'O2', 'O3', 'O4', 'O5']));
+    expect(breaksOf(oldHuck, 'everyone-has-a-job')[0].players).toEqual(expect.arrayContaining(['O1', 'O2', 'O3', 'O4', 'O5']));
   });
 
   it('a thrower left with no dump', () => {
-    expect(dumpInReach(oldHuck).map((b) => [b.step, b.players[0]])).toEqual([[2, 'O7']]);
+    expect(breaksOf(oldHuck, 'dump-in-reach').map((b) => [b.step, b.players[0]])).toEqual([[2, 'O7']]);
   });
 
   it('a defender with the inside position on the receiver', () => {
     // D6 gets to where the disc is going first.
     const beaten = scriptPlay(deep({ runs: { ...underThenDeep.steps[2].runs, D6: { to: { x: 104, y: 19.5 }, finish: 4 } } }));
-    expect(receiverBeatsDefenderToDisc(beaten).map((b) => b.players)).toEqual([['O6', 'D6']]);
+    expect(breaksOf(beaten, 'receiver-beats-defender-to-disc').map((b) => b.players)).toEqual([['O6', 'D6']]);
   });
 });
 

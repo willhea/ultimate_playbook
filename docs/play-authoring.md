@@ -168,7 +168,7 @@ So a script describes the offense, and any deliberate defense, and nothing else:
 
 - **Everyone has a job** (#41): the players not cutting hold the lane open, come up to be the
   dump, or re-form the stack ahead of the disc. "Back cuts under, then deep" is the model.
-- **The rules in `src/model/rules.ts` hold** (#40). `npm run play` lists any the draft breaks,
+- **The rules in `engine/src/rules.rs` hold** (#40). `npm run play` lists any the draft breaks,
   as "Rule · …" lines.
 - **A huck goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
   with the receiver's body between their defender and the disc.
