@@ -13,7 +13,7 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(play.title);
     await expect(page.getByText(play.frames[0].notes)).toBeVisible();
     await expect(app.button('Phone preview')).toHaveCount(0); // already on a phone
-    await expect(page.getByTestId('stall')).toHaveText('Stall 1 Downfield'); // O1, a handler, has the disc
+    await expect(page.getByTestId('stall')).toHaveText('1'); // O1 has the disc
 
     await app.button('Next step').click();
     await page.clock.runFor(4000);

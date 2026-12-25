@@ -1626,25 +1626,15 @@ input[type='range'] {
   position: absolute;
   left: 8px;
   bottom: 12px;
+  min-width: 44px;
   margin: 0;
-  padding: 0 12px;
   border-radius: var(--radius);
-  background: rgb(18 40 25 / 0.82);
+  /* From dark to red as the count goes up. */
+  background: color-mix(in srgb, #d92d20 var(--heat), #1f3a28);
   color: #fff;
-  font: 600 14px/40px var(--font-body);
-  pointer-events: none;
-}
-
-.stall-count strong {
-  display: inline-block;
-  min-width: 1.4em;
-  font-size: 22px;
+  font: 700 26px/44px var(--font-display);
   text-align: center;
-  vertical-align: -2px;
-}
-
-.stall-count.is-out {
-  background: #b42318;
+  pointer-events: none;
 }
 
 .stage .stall-count {
@@ -1659,7 +1649,7 @@ input[type='range'] {
     right: 0;
     bottom: auto;
     left: auto;
-    line-height: 30px;
+    line-height: 34px;
   }
 
   .watch-step .eyebrow {

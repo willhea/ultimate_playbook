@@ -9,15 +9,8 @@ import { momentOf, type PlayView } from './engine';
 /** At this count the thrower has run out of time. */
 export const STALLED = 10;
 
-export interface StallView {
-  /** 1 to 10. */
-  count: number;
-  /** What the coach looks for at this count, as a cutter or a handler (decision #57). Guidance, not a rule. */
-  look: 'continuation' | 'downfield' | 'dump' | 'punt' | 'turnover';
-}
-
-/** The count at this moment. Null while the disc is in the air, and after a goal. */
-export function stallView(play: Play, view: PlayView): StallView | null {
+/** The count at this moment, 1 to 10. Null while the disc is in the air, and after a goal. */
+export function stallCount(play: Play, view: PlayView): number | null {
   return momentOf(play, view).stall;
 }
 

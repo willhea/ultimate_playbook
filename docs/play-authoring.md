@@ -182,6 +182,12 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   them by hand (see the example).
 - **Cuts are straight legs with hard changes of direction**, not smooth arcs. Write a
   set-up and a cut as **two steps**, with no bend: the app plants where they meet (#24).
+- **What the thrower looks for goes with the stall count** (#57). The coach's rules of thumb, not
+  checks; it depends on the situation:
+  - A **cutter** who has just caught it: 1–2 continuation, where the cutter was running (most
+    often the break side); 3–4 throws downfield; 6–9 the dump, facing them with their chest and
+    staying with them; 9–10 punt, as far downfield as they can, quickly.
+  - A **handler:** 1–6 throws downfield, 7–10 the dump.
 - **Throws lead the receiver to space,** on the side away from their defender, at a good
   angle. Most throws bend slightly (#25).
 - **Timing throws** (a break-side cut from the front, the dump and swing) go up as the cut

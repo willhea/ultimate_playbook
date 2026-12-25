@@ -36,11 +36,11 @@ test('holding the disc to stall 10 is flagged until the play is quick enough (de
   const problem = page.getByRole('status').filter({ hasText: 'O1 still has the disc at stall 10' });
   await expect(problem).toBeVisible();
   await app.stepChip(1).click();
-  await expect(page.getByTestId('stall')).toHaveText('Stall 10 Turnover');
+  await expect(page.getByTestId('stall')).toHaveText('10');
 
   await page.getByLabel(/^Length/).fill('2');
   await expect(problem).toHaveCount(0);
-  await expect(page.getByTestId('stall')).toHaveText('Stall 3 Downfield');
+  await expect(page.getByTestId('stall')).toHaveText('3');
 });
 
 test('defenders follow the player they guard, unless placed by hand', async ({ app, page }) => {

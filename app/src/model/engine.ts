@@ -8,7 +8,6 @@ import type { Play, ThrowKind, Vec } from './types';
 import { askAbout, askOnce } from '../engine/plays';
 import { clamp } from './geometry';
 import type { ForceView } from './force';
-import type { StallView } from './stall';
 
 export interface PlayerView {
   pos: Vec;
@@ -75,8 +74,8 @@ interface Moment {
   force: ForceView | null;
   /** Who has the disc, or null while it's in the air. */
   holder: string | null;
-  /** The stall count, or null while the disc is in the air and after a goal. */
-  stall: StallView | null;
+  /** The stall count, 1 to 10, or null while the disc is in the air and after a goal. */
+  stall: number | null;
 }
 /** The answer as it's sent: `players` is x, y and facing for each player in turn. */
 interface Answer extends Moment, Omit<DiscView, 'pos'> {

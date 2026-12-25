@@ -3,18 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { createPlay } from './defaults';
 import { addStep, updateFrame } from './edit';
 import { evaluate } from './engine';
-import { stalls, stallView } from './stall';
+import { stallCount, stalls } from './stall';
 import { validatePlay } from './validate';
 
 const held = (seconds: number) => updateFrame(addStep(createPlay(), 0), 1, { duration: seconds });
 
 describe('the stall count', () => {
-  it('goes up every second while the handler has the disc', () => {
+  it('goes up every second while someone has the disc', () => {
     const play = held(12);
-    const at = (time: number) => stallView(play, evaluate(play, time));
-    expect(at(0)).toEqual({ count: 1, look: 'downfield' });
-    expect(at(6)).toEqual({ count: 7, look: 'dump' });
-    expect(at(11)).toEqual({ count: 10, look: 'turnover' });
+    const at = (time: number) => stallCount(play, evaluate(play, time));
+    expect(at(0)).toBe(1);
+    expect(at(6)).toBe(7);
+    expect(at(11)).toBe(10);
   });
 
   it('makes a play that reaches ten impossible', () => {

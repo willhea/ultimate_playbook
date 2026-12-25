@@ -15,7 +15,7 @@ use crate::model::{Frame, Incomplete, OpenSide, Play, RawPlay, ThrowKind};
 use crate::motion::{Leg, Profile, StepMotion};
 use crate::playback::{DiscView, Playback};
 use crate::rules::check_rules;
-use crate::stall::{StallView, stall_view, stalls};
+use crate::stall::{stall_count, stalls};
 use crate::throws::{self, CURVE, Curviness, Pace, Shape, Words, lead_on_the_plant, release_for_speed, shape_throw};
 use crate::validate::validate;
 use serde::{Deserialize, Serialize};
@@ -229,8 +229,8 @@ struct Moment<'a> {
     force: Option<Value>,
     /// Who has the disc. Null in the air.
     holder: Option<&'a str>,
-    /// The stall count and what to look for. Null in the air and after a goal.
-    stall: Option<StallView>,
+    /// The stall count, 1 to 10. Null in the air and after a goal.
+    stall: Option<u8>,
 }
 
 fn moment(loaded: &Playback, time: f64) -> Moment<'_> {
@@ -247,7 +247,7 @@ fn moment(loaded: &Playback, time: f64) -> Moment<'_> {
         u: view.u,
         force: force_view(play, &view).map(|f| force_json(play, f)),
         holder: holder_at(play, &view).map(|p| play.players[p].id.as_str()),
-        stall: stall_view(loaded, time),
+        stall: stall_count(loaded, time),
     }
 }
 
