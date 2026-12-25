@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildExamplePlays } from './index';
 import { validatePlay } from '../model/validate';
 import { GOAL_LINES } from '../model/field';
-import { evaluate, throwFlight, totalDuration } from '../model/engine';
+import { evaluate, frameTimes, throwFlight, totalDuration } from '../model/engine';
 import { dist } from '../model/geometry';
 import { createPlay } from '../model/defaults';
 import { scriptPlay } from './script';
@@ -47,16 +47,27 @@ describe('example plays', () => {
   }
 });
 
-it('in "under, then deep", O6 fakes in, then beats D6 to the near corner of the end zone (decision #51)', () => {
-  // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
+it('in "under, then deep", both cutters fake one way, move their defender, and cut the other (decisions #51, #52)', () => {
+  // Which way to fake is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
-  const fake = play.frames[3].positions;
-  expect(fake.O6.x).toBeLessThan(play.frames[2].positions.O6.x - 4);
-  expect(fake.D6.x).toBeLessThan(fake.O6.x); // D6 bit on it
+  const [setup, out, , fakeIn] = play.frames.map((f) => f.positions);
+  // O7 goes out, toward the end zone and the sideline (y = 40), and D7 goes deeper still.
+  expect(out.O7.x - setup.O7.x).toBeGreaterThan(6);
+  expect(out.O7.y - setup.O7.y).toBeGreaterThan(6);
+  expect(out.D7.x).toBeGreaterThan(out.O7.x);
+  // O6 goes in, and D6 comes in further.
+  expect(fakeIn.O6.x).toBeLessThan(play.frames[2].positions.O6.x - 5);
+  expect(fakeIn.D6.x).toBeLessThan(fakeIn.O6.x);
+  // So both are wide open when the disc goes up.
+  for (const [step, cutter, defender] of [[2, 'O7', 'D7'], [4, 'O6', 'D6']] as const) {
+    const view = evaluate(play, frameTimes(play)[step - 1] + throwFlight(play, step)!.release);
+    expect(dist(view.players[cutter].pos, view.players[defender].pos), cutter).toBeGreaterThan(5);
+  }
+  // O6 catches it in the near corner of the end zone.
   const { to } = throwFlight(play, 4)!;
   expect(to.x).toBeGreaterThan(GOAL_LINES[1]);
   expect(to.x).toBeLessThan(GOAL_LINES[1] + 7);
-  expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
+  expect(to.y).toBeGreaterThan(33);
 });
 
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {

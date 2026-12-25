@@ -8,9 +8,10 @@ const setup = stackPositions(stack, { x: 40, y: 20 });
 // 5 yd to the break side of O1 (40,20), angling slightly further. The dump O2 is at (38,10).
 // Open side is the bottom (y → 40).
 //
-// A cutter separates before cutting (decision #31): a set-up of about 10 yd, mostly across
-// into the open side to get clear of the stack, a hard plant, then the cut, in straight legs
-// (#24). Their defender stays on the open side, deep (placed by hand until the app does it).
+// The formula for a cut (decision #52): fake one way so the defender has to go with it, plant,
+// then cut the other way, in straight legs (#24). Out is toward the end zone and the sideline,
+// away from the stack; in is back toward the disc. Fake out to cut in; fake in to cut out.
+// Defenders who bite on a fake are placed by hand.
 
 // Coaching rule (see docs/research/stacks.md): cuts come from the back of the stack,
 // where the cutter has the most room to build speed. The exceptions are end-zone sets
@@ -29,57 +30,59 @@ export const underThenDeep: PlayScript = {
   },
   steps: [
     {
-      name: 'O7 sets up',
+      name: 'O7 fakes out',
       notes:
-        'O7 takes about 10 yards out into the open side, away from the stack, to get clear of it. That opens the whole field for a deep cut or an in cut, and makes D7 choose. D7 stays on the open side and respects the deep threat. The rest of the stack holds still to keep the lane open, and O2 is there if O1 needs the dump.',
-      duration: 1.6,
+        'O7 cuts hard out of the stack, toward the end zone and the sideline, as if they want the deep throw. D7 has to respect it, and turns and runs with them. That clears O7 from the stack and leaves the space in front of D7 open. The rest of the stack holds still to keep the lane open, and O2 is there if O1 needs the dump.',
+      duration: 2.2,
       runs: {
-        O7: { from: 'O7', open: 9, ahead: 4 },
-        // Placed by hand: D7 stays deep and on the open side of O7.
-        D7: { from: 'O7', open: 3.5, ahead: 3.5 },
+        O7: { from: 'O7', open: 11, ahead: 9 },
+        // Placed by hand: D7 bites on the fake, and gets deep of O7.
+        D7: { from: 'O7', open: 1.5, ahead: 4 },
       },
     },
     {
       name: 'O7 plants and cuts in',
       notes:
-        'O7 plants hard and cuts back toward the disc in the open-side lane, away from the stack. O1 hits them with the flick. While the disc is in the air, O6 steps out into the lane behind O7, so they’re there as O7 catches it, and the handlers start moving up.',
-      duration: 3.4,
+        'O7 plants hard and cuts back in toward the disc, in the open-side lane. D7 is still going the other way, so O7 is wide open, and O1 hits them with an easy flick. While the disc is in the air, O6 steps out into the lane behind O7, so they’re there as O7 catches it, and the handlers start moving up.',
+      duration: 4.2,
       runs: {
-        O7: { x: 55, y: 28 },
-        O6: { to: { from: 'O6', open: 9, ahead: 4 }, start: 1, finish: 2.9 },
+        O7: { x: 56, y: 28 },
+        // Placed by hand: D7 turns around a beat late and chases.
+        D7: { to: { from: 'O7', open: 0, ahead: 5 }, start: 0.35 },
+        O6: { to: { from: 'O6', open: 9, ahead: 6 }, start: 1.8, finish: 3.7 },
         // Placed by hand: D6 stays on the open side of O6, about level, watching the in cut.
-        D6: { to: { from: 'O6', open: 3.5, ahead: 0.5 }, start: 1.2, finish: 3.1 },
-        O1: { to: { from: 'O1', ahead: 7 }, start: 1.8 },
-        O2: { to: { from: 'O2', ahead: 5 }, start: 2.2 },
+        D6: { to: { from: 'O6', open: 3.5, ahead: 0.5 }, start: 2, finish: 3.9 },
+        O1: { to: { from: 'O1', ahead: 7 }, start: 2.4 },
+        O2: { to: { from: 'O2', ahead: 5 }, start: 2.8 },
       },
       throwTo: 'O7',
-      release: 0.45,
+      throw: { pace: 'normal' },
     },
     {
       name: 'O6 fakes in',
       notes:
-        'O7 has the disc and looks up. O6 takes a few hard steps in, as if they want the disc right there. D6 has to come down with them, which leaves the space behind open. O1 comes up to be the dump.',
-      duration: 1.3,
+        'Now the same thing the other way around. O7 has the disc and looks up. O6 cuts hard in, as if they want the disc right there. D6 has to come down with them to stop it, which leaves the space behind open. O1 comes up to be the dump.',
+      duration: 1.6,
       runs: {
-        O6: { from: 'O6', ahead: -5, open: 0.5 },
+        O6: { from: 'O6', ahead: -7.5, open: 1 },
         // Placed by hand: D6 bites on the fake, and ends up between O6 and the disc.
-        D6: { from: 'O6', ahead: -1, open: 2 },
+        D6: { from: 'O6', ahead: -2.5, open: 1.5 },
         O1: { from: 'disc', break: 9, back: 5 },
         O2: { from: 'O2', ahead: 4 },
-        O3: { to: { from: 'O3', ahead: 4 }, start: 0.4 },
-        O4: { to: { from: 'O4', ahead: 5 }, start: 0.2 },
-        O5: { from: 'O5', ahead: 6 },
+        O3: { to: { from: 'O3', ahead: 5.5 }, start: 0.1 },
+        O4: { to: { from: 'O4', ahead: 6 }, start: 0.05 },
+        O5: { from: 'O5', ahead: 6.5 },
       },
     },
     {
-      name: 'O6 cuts to the corner',
+      name: 'O6 plants and cuts out',
       notes:
-        'O6 plants and cuts away on a diagonal, up and across to the near corner of the end zone, with D6 a step behind. It’s an easy throw for O7: they’re already facing that way, there’s nobody in between, and they put it out in front of O6 in the corner. O2 fills in behind, and the stack moves up to re-form ahead of the disc.',
+        'O6 plants and cuts out, toward the end zone and the sideline, to the near corner. D6 is going the wrong way and has to turn and chase. It’s an easy throw for O7: they’re already facing that way, there’s nobody in between, and they put it out in front of O6 in the corner. O2 fills in behind, and the stack moves up to re-form ahead of the disc.',
       duration: 4.4,
       runs: {
         O6: { x: 95, y: 36 },
         // Placed by hand: D6 turns a beat late and chases from behind, on the inside. D7 stays with O7 after the throw.
-        D6: { to: { x: 91, y: 32 }, start: 0.4 },
+        D6: { to: { x: 91, y: 32 }, start: 0.35 },
         D7: { from: 'O7', break: 3, ahead: 2 },
         O2: { to: { from: 'disc', break: 18, back: 6 }, finish: 2 },
         O3: { to: { from: 'O3', ahead: 7 }, finish: 2.4 },

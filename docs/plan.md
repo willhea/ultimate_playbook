@@ -52,10 +52,12 @@ continue in a fresh session with no other context. Update it when a step lands.
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   8. **O6 fakes in, then goes to the near corner** (built, December 2026; decision #51), the
-      coach's correction to that play. They approved the other players' jobs.
+   8. **The formula for a cut** (built, December 2026; decisions #51, #52), the coach's
+      correction to that play: fake one way to move the defender, then cut the other. O7 fakes
+      out and cuts in; O6 fakes in and cuts out to the near corner, for an easy throw. The coach
+      approved the other players' jobs. Defenders who bite are placed by hand for now.
 
-   **Next:** the other three vertical plays the same way, with easy throws. Keep to the basics
+   **Next:** the other three vertical plays the same way, with the same formula and easy throws. Keep to the basics
    (#43). Still open with the coach: the amount of curve, the hammer and scoober, and the release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
