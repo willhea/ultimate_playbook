@@ -27,8 +27,8 @@ continue in a fresh session with no other context. Update it when a step lands.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
-   2. "Thrower's eyes" and "With the cutter" cameras. These need the mark to stand where the
-      thrower would really see them; today the mark is too far to the side;
+   2. ~~"Thrower's eyes" (wide enough to see the mark and the cutter together) and "With the
+      cutter" cameras~~ (built). Both cut to the next player at a catch;
    3. ~~3D in the editor (it keeps your angle while you edit; players are still moved on the
       board), and links that open straight in 3D (`&view=3d`, "Open in 3D" when sharing)~~ (built);
    4. tilt the disc like the flight simulation, once the new disc flight is in.

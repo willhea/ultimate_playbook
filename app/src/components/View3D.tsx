@@ -13,6 +13,8 @@ const CAMERAS: [CameraName, string][] = [
   ['free', 'Free'],
   ['behind', 'Behind the disc'],
   ['sideline', 'Sideline'],
+  ['eyes', 'Thrower’s eyes'],
+  ['cutter', 'With the cutter'],
 ];
 
 /** Some browsers, and some locked-down computers, have no 3D graphics. */

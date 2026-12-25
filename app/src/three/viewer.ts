@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Play } from '../model/types';
-import { Cameras, LENS, type CameraName } from './cameras';
+import { Cameras, type CameraName } from './cameras';
 import { buildTrack } from './track';
 import { World } from './world';
 
@@ -12,14 +12,14 @@ const SWING = 0.7;
 export class Viewer {
   private gl: THREE.WebGLRenderer;
   private world: World;
-  private lens = new THREE.PerspectiveCamera(LENS, 1, 0.12, 600);
+  private lens = new THREE.PerspectiveCamera(42, 1, 0.12, 600);
   private orbit: OrbitControls;
   private cameras!: Cameras;
   private camera: CameraName = 'free';
   private time = 0;
   /** The free camera's last look at the middle of the action, so it can move with it. */
   private lastFocus: THREE.Vector3 | null = null;
-  private swing: { position: THREE.Vector3; target: THREE.Vector3; start: number } | null = null;
+  private swing: { position: THREE.Vector3; target: THREE.Vector3; lens: number; start: number } | null = null;
   private playId = '';
   private queued = 0;
   private resize: ResizeObserver;
@@ -69,7 +69,7 @@ export class Viewer {
     // Going free keeps the angle you're at; the set angles swing round to theirs.
     if (name === 'free') this.lastFocus = this.cameras.focus(this.time);
     else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.swing = { position: this.lens.position.clone(), target: this.orbit.target.clone(), start: performance.now() };
+      this.swing = { position: this.lens.position.clone(), target: this.orbit.target.clone(), lens: this.lens.fov, start: performance.now() };
     }
     this.redraw();
   }
@@ -102,7 +102,7 @@ export class Viewer {
     }
     const focus = this.cameras.focus(this.time);
     this.aim(focus);
-    this.world.update(this.time, focus);
+    this.world.update(this.time, focus, this.lens.position);
     this.gl.render(this.world.scene, this.lens);
   }
 
@@ -121,11 +121,16 @@ export class Viewer {
         const e = k * k * (3 - 2 * k);
         shot.position.lerpVectors(this.swing.position, shot.position, e);
         shot.target.lerpVectors(this.swing.target, shot.target, e);
+        shot.lens = THREE.MathUtils.lerp(this.swing.lens, shot.lens, e);
         if (k < 1) this.redraw();
         else this.swing = null;
       }
       position.copy(shot.position);
       target.copy(shot.target);
+      if (this.lens.fov !== shot.lens) {
+        this.lens.fov = shot.lens;
+        this.lens.updateProjectionMatrix();
+      }
     }
     this.lastFocus = focus;
     this.lens.lookAt(target);

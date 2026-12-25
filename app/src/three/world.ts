@@ -156,7 +156,8 @@ export class World {
   }
 
   /** Put everything where it is at time t. */
-  update(t: number, focus: THREE.Vector3) {
+  /** `eye` is where the camera is: a player it's inside of has their head out of the way. */
+  update(t: number, focus: THREE.Vector3, eye: THREE.Vector3) {
     const { track } = this;
     const s = sampleAt(track, t);
     let disc = discPosition(s, t, track.throws);
@@ -164,6 +165,9 @@ export class World {
       figure.pose(s, t, track.throws, disc);
       const { x, y } = s.bodies[figure.id].pos;
       tag.position.set(x, TAG_HEIGHT, y);
+      const inside = eye.y < TAG_HEIGHT && Math.hypot(eye.x - x, eye.z - y) < 0.9;
+      figure.showHead(!inside);
+      tag.visible = !inside;
     }
     // A held disc is wherever the hand really got to.
     const holder = this.players.find((p) => p.figure.id === s.holder);
