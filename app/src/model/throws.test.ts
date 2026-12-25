@@ -10,7 +10,7 @@ import { validatePlay } from './validate';
 /** The first two steps of "under, then deep": the set-up, then O7's cut under for O1's throw. */
 const cut = (step: Partial<PlayScript['steps'][number]> = {}): PlayScript => ({
   ...underThenDeep,
-  steps: [underThenDeep.steps[0], { ...underThenDeep.steps[1], ...step }],
+  steps: [underThenDeep.steps[0], { ...underThenDeep.steps[1], runs: { O7: underThenDeep.steps[1].runs!.O7 }, ...step }],
 });
 
 /** Which way a bend bows out from the line from `from` to `to`, seen by the thrower: +1 left, −1 right. */

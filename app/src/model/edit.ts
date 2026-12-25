@@ -1,5 +1,5 @@
 /** Pure editing operations. Each returns a new Play and never mutates its input. */
-import type { Frame, Play, Player, StackSpacing, Team, Vec } from './types';
+import type { Frame, Play, Player, RunWindow, StackSpacing, Team, Vec } from './types';
 import { add, dist, sub } from './geometry';
 import { FIELD } from './field';
 import { isManual, placeDefenders } from './defenders';
@@ -75,6 +75,15 @@ export function setManual(play: Play, i: number, id: string, manual: boolean): P
   const rest = { ...f.manual };
   delete rest[id];
   return placeDefenders(replaceFrame(play, i, { ...f, manual: Object.keys(rest).length ? rest : undefined }));
+}
+
+/** Have a player run for only part of step i (fractions of it), or, with null, the whole step. */
+export function setTiming(play: Play, i: number, id: string, window: RunWindow | null): Play {
+  if (i === 0) return play;
+  const timing = { ...play.frames[i].timing };
+  if (window) timing[id] = window;
+  else delete timing[id];
+  return placeDefenders(replaceFrame(play, i, { ...play.frames[i], timing: Object.keys(timing).length ? timing : undefined }));
 }
 
 export function setThrowCurve(play: Play, i: number, bend: Vec | null): Play {
@@ -162,7 +171,7 @@ export function moveStep(play: Play, i: number, dir: -1 | 1): Play {
 /** Put a player back where they were at the start of step i. */
 export function resetMove(play: Play, i: number, id: string): Play {
   if (i === 0) return play;
-  const moved = movePlayer(play, i, id, play.frames[i - 1].positions[id]);
+  const moved = movePlayer(setTiming(play, i, id, null), i, id, play.frames[i - 1].positions[id]);
   return setCurve(moved, i, id, null);
 }
 
@@ -222,6 +231,7 @@ export function removePlayer(play: Play, id: string): Play {
       facing: strip(f.facing),
       curves: strip(f.curves),
       ...(f.manual && { manual: strip(f.manual) }),
+      ...(f.timing && { timing: strip(f.timing) }),
     })),
   };
 }

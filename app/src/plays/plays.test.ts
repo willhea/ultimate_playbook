@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildExamplePlays } from './index';
 import { validatePlay } from '../model/validate';
-import { evaluate, totalDuration } from '../model/engine';
+import { GOAL_LINES } from '../model/field';
+import { evaluate, throwFlight, totalDuration } from '../model/engine';
 import { dist } from '../model/geometry';
 import { createPlay } from '../model/defaults';
 import { scriptPlay } from './script';
@@ -44,6 +45,12 @@ describe('example plays', () => {
       for (const f of play.frames) expect(f.name.trim() && f.notes.trim()).toBeTruthy();
     });
   }
+});
+
+it('the huck in "under, then deep" leads O6 deep into the end zone, on the far side of D6 (decision #42)', () => {
+  // How deep a huck lands is a coaching choice for each play, so it's checked here, not in rules.ts.
+  const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
+  expect(throwFlight(play, 3)!.to.x).toBeGreaterThan(GOAL_LINES[1] + 6);
 });
 
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {
