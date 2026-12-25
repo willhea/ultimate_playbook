@@ -76,6 +76,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
+- **Rust engine:** [`engine/`](../engine/README.md), a port of `app/src/model` (decision #50). The app doesn't use it yet. Order: how players move, playback, the checks, throws, defenders, then switch the app over. Disc flight and the automatic defenders are still changing in TypeScript, so they're ported once they settle. Until the switch, change the TypeScript engine as usual; `npm run test:engine` shows what Rust still has to catch up on.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
 - **Tests:** 227 unit tests (about 4 s, including two fuzzers) and 28 browser tests (about 20 s). CI runs both on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
