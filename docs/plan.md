@@ -69,7 +69,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 
    **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
    their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
-   curve, the hammer and scoober, and the release letter.
+   curve and the release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
