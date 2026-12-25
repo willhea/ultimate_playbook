@@ -22,6 +22,8 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
     () => comparison.variants.reduce((a, v) => (totalDuration(v.play) > totalDuration(a) ? v.play : a), comparison.variants[0].play),
     [comparison],
   );
+  /** Throws on their own, with nobody else on the field. */
+  const bare = topic === 'throws' || topic === 'curve' || topic === 'overheads';
   const playback = usePlayback(base);
   const [started, setStarted] = useState(false);
   const total = totalDuration(base);
@@ -72,9 +74,9 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
         </div>
       </nav>
 
-      <ol className={`compare-grid${comparison.variants.length === 4 ? ' is-pairs' : ''}`}>
+      <ol className={`compare-grid${comparison.variants.length === 4 || topic === 'curve' ? ' is-pairs' : ''}`}>
         {comparison.variants.map((v) => (
-          <li key={v.key} className={`compare-cell${v.current ? ' is-current' : ''}`} aria-label={`${v.key}: ${v.title}, ${v.detail}`}>
+          <li key={`${v.key} ${v.title}`} className={`compare-cell${v.current ? ' is-current' : ''}`} aria-label={`${v.key}: ${v.title}, ${v.detail}`}>
             <div className="compare-label">
               <span className="compare-key">{v.key}</span>
               <span>
@@ -89,11 +91,11 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
               editIndex={null}
               selectedId={null}
               showRoutes
-              showForce={topic !== 'throws'}
+              showForce={!bare}
               time={playback.time}
               className="field-compare"
             />
-            {topic === 'throws' && <ThrowSide play={v.play} view={evaluate(v.play, playback.time)} length={LONGEST_THROW} />}
+            {bare && <ThrowSide play={v.play} view={evaluate(v.play, playback.time)} length={LONGEST_THROW} />}
             {v.result && <p className="compare-result">{v.result}</p>}
           </li>
         ))}
