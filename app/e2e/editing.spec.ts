@@ -30,7 +30,7 @@ test('build a step: drag a run, bend it, and throw to the runner', async ({ app,
   expect(Math.hypot(disc.x - end.x, disc.y - end.y)).toBeLessThan(1.5);
 });
 
-test('holding the disc to stall 10 is flagged until the play is quick enough (decision #56)', async ({ app, page }) => {
+test('holding the disc to stall 10 is flagged until the play is quick enough (decision #57)', async ({ app, page }) => {
   const play = addStep(createPlay('Blank'), 0);
   await app.open({ plays: [updateFrame(play, 1, { duration: 9.5 })] });
   const problem = page.getByRole('status').filter({ hasText: 'O1 still has the disc at stall 10' });

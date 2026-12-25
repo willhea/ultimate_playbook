@@ -18,7 +18,7 @@ Focus for now: **the vertical stack** (decision #23).
    - explains anything malformed in the script, in plain words;
    - runs the same checks as every built-in play (`validatePlay`): players on the field,
      nobody on top of anyone or running through anyone, believable running and throwing
-     speeds, and nobody still holding the disc at stall 10 (9 seconds after the catch, #56);
+     speeds, and nobody still holding the disc at stall 10 (9 seconds after the catch, #57);
    - saves a picture of each step to `app/drafts/pictures/`;
    - prints a **draft link** to the live app, with the whole play inside the link.
 4. **Look at every picture** and fix the errors and warnings before the coach sees anything.
@@ -182,12 +182,6 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   them by hand (see the example).
 - **Cuts are straight legs with hard changes of direction**, not smooth arcs. Write a
   set-up and a cut as **two steps**, with no bend: the app plants where they meet (#24).
-- **What the thrower looks for goes with the stall count** (#57). The coach's rules of thumb, not
-  checks; it depends on the situation:
-  - A **cutter** who has just caught it: 1–2 continuation, where the cutter was running (most
-    often the break side); 3–4 throws downfield; 6–9 the dump, facing them with their chest and
-    staying with them; 9–10 punt, as far downfield as they can, quickly.
-  - A **handler:** 1–6 throws downfield, 7–10 the dump.
 - **Throws lead the receiver to space,** on the side away from their defender, at a good
   angle. Most throws bend slightly (#25).
 - **Timing throws** (a break-side cut from the front, the dump and swing) go up as the cut
@@ -197,6 +191,12 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   past the mark's low hand: it leaves toward the break side and flattens into the cutter's path
   (a bend toward the break side and downfield, like `{ "x": 4, "y": -6.4 }` for an 8 yd cut).
   A backhand would have to go around the mark. Don't draw step-outs (#38).
+- **What the thrower looks for goes with the stall count** (#58). The coach's rules of thumb, not
+  checks; it depends on the situation:
+  - A **cutter** who has just caught it: 1–2 continuation, where the cutter was running (most
+    often the break side); 3–4 throws downfield; 6–9 the dump, facing them with their chest and
+    staying with them; 9–10 punt, as far downfield as they can, quickly.
+  - A **handler:** 1–6 throws downfield, 7–10 the dump.
 - **Talk to the coach in relative terms** too: "O2 is 10 yd break side, 2 yd behind O1",
   not coordinates (#30).
 

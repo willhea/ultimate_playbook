@@ -64,7 +64,7 @@ The force is the defense's plan for the thrower. The mark makes it happen, and e
 - **Flat mark.** The mark stands square, side-on to the downfield direction, to take away throws into the middle and push the disc wide. The **half-flat mark** is a step toward the open side from there.
 - **Marking stance.** Feet a bit wider than the shoulders, knees bent, weight on the balls of the feet, hips low, chest open to the thrower, **arms out wide with open hands**. The mark moves their feet to stay in front of the throw, rather than just reaching.
   - The app draws this: only the mark shows arms, straight out to each side (180° apart), each one player radius long, with the break side shaded behind them (decision #10).
-- **Stall count / stalling (app).** The mark counts out loud ("Stalling one, two, …"). If the thrower still has the disc when the mark says "ten", that's a **stall** (a turnover). Outdoor USA Ultimate games count to 10; some small-sided formats count less. In the app it runs 1 to 10, one number a second from the catch (decision #56).
+- **Stall count / stalling (app).** The mark counts out loud ("Stalling one, two, …"). If the thrower still has the disc when the mark says "ten", that's a **stall** (a turnover). Outdoor USA Ultimate games count to 10; some small-sided formats count less. In the app it runs 1 to 10, one number a second from the catch (decision #57).
 - **Disc space.** The mark must stay at least one disc diameter from the thrower's body. Closer is a marking violation.
 - **Marking violations.** Breaking any of these marking rules lets the thrower call it, and play carries on while the mark fixes it:
   - **Fast count:** counting faster than one per second, or skipping numbers.
