@@ -74,6 +74,8 @@ interface Moment {
   force: ForceView | null;
   /** Who has the disc, or null while it's in the air. */
   holder: string | null;
+  /** The stall count, 1 to 10, or null while the disc is in the air and after a goal. */
+  stall: number | null;
 }
 /** The answer as it's sent: `players` is x, y and facing for each player in turn. */
 interface Answer extends Moment, Omit<DiscView, 'pos'> {
@@ -86,13 +88,13 @@ const moments = new WeakMap<PlayView, Moment>();
 
 /** The play `time` seconds in. */
 export function evaluate(play: Play, time: number): PlayView {
-  const { players: at, disc, inFlight, height, tilt, index, u, force, holder } = askAbout<Answer>(play, 'evaluate', { time });
+  const { players: at, disc, inFlight, height, tilt, index, u, force, holder, stall } = askAbout<Answer>(play, 'evaluate', { time });
   const players: PlayView['players'] = {};
   play.players.forEach((p, k) => {
     players[p.id] = { pos: { x: at[3 * k], y: at[3 * k + 1] }, facing: at[3 * k + 2] };
   });
   const view: PlayView = { players, disc: { pos: disc, inFlight, height, ...(tilt && { tilt }) }, index, u };
-  moments.set(view, { force, holder });
+  moments.set(view, { force, holder, stall });
   return view;
 }
 

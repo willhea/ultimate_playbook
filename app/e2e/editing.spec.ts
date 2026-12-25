@@ -3,6 +3,7 @@
 import { test, expect } from './fixtures';
 import { TRAIL } from '../src/model/defenders';
 import { createPlay } from '../src/model/defaults';
+import { addStep, updateFrame } from '../src/model/edit';
 import { createDemoPlay } from '../src/plays';
 
 test('build a step: drag a run, bend it, and throw to the runner', async ({ app, page }) => {
@@ -27,6 +28,19 @@ test('build a step: drag a run, bend it, and throw to the runner', async ({ app,
   await expect(page.getByLabel(/Throw released/)).toBeVisible();
   const disc = await app.discState();
   expect(Math.hypot(disc.x - end.x, disc.y - end.y)).toBeLessThan(1.5);
+});
+
+test('holding the disc to stall 10 is flagged until the play is quick enough (decision #61)', async ({ app, page }) => {
+  const play = addStep(createPlay('Blank'), 0);
+  await app.open({ plays: [updateFrame(play, 1, { duration: 9.5 })] });
+  const problem = page.getByRole('status').filter({ hasText: 'O1 still has the disc at stall 10' });
+  await expect(problem).toBeVisible();
+  await app.stepChip(1).click();
+  await expect(page.getByTestId('stall')).toHaveText('10');
+
+  await page.getByLabel(/^Length/).fill('2');
+  await expect(problem).toHaveCount(0);
+  await expect(page.getByTestId('stall')).toHaveText('3');
 });
 
 test('defenders follow the player they guard, unless placed by hand', async ({ app, page }) => {

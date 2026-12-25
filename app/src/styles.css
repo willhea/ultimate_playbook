@@ -230,6 +230,13 @@ kbd {
   text-align: center;
 }
 
+/* Something in the play that can't happen. At the top, clear of the stall count and the board/3D switch. */
+.stage-callout.is-problem {
+  top: 28px;
+  bottom: auto;
+  border-color: var(--danger);
+}
+
 /* ---------- Buttons and inputs ---------- */
 
 .btn {
@@ -1436,9 +1443,13 @@ input[type='range'] {
     width: min(100cqw, 100cqh * var(--shape));
   }
 
-  /* Keep the switch on the field, which can be narrower than its half of the screen. */
+  /* Keep the switch and the stall count on the field, which can be narrower than its half of the screen. */
   .watch:not(.is-3d) .view-switch {
     right: calc((100cqw - min(100cqw, 100cqh * var(--shape))) / 2 + 8px);
+  }
+
+  .watch:not(.is-3d) .stall-count {
+    left: calc((100cqw - min(100cqw, 100cqh * var(--shape))) / 2 + 8px);
   }
 
   .watch.is-3d .watch-stage {
@@ -1651,5 +1662,43 @@ input[type='range'] {
   .compare-grid,
   .compare-grid.is-pairs {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Stall count (decision #61) ---------- */
+
+/* In the corner opposite the board/3D switch. */
+.stall-count {
+  position: absolute;
+  left: 8px;
+  bottom: 12px;
+  min-width: 44px;
+  margin: 0;
+  border-radius: var(--radius);
+  /* From dark to red as the count goes up. */
+  background: color-mix(in srgb, #d92d20 var(--heat), #1f3a28);
+  color: #fff;
+  font: 700 26px/44px var(--font-display);
+  text-align: center;
+  pointer-events: none;
+}
+
+.stage .stall-count {
+  left: 24px;
+  bottom: 28px;
+}
+
+/* On a phone held upright the field is too small to cover, so the count goes under it, beside the step number. */
+@media (orientation: portrait) and (max-width: 760px) {
+  .watch-stage .stall-count {
+    top: calc(100% + 10px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+    line-height: 34px;
+  }
+
+  .watch-step .eyebrow {
+    line-height: 34px;
   }
 }

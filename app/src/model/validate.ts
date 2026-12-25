@@ -20,6 +20,7 @@ export type IssueCode =
   | 'too-fast'
   | 'throw-too-fast'
   | 'throw-too-slow'
+  | 'stalled'
   | 'defender-far';
 
 export interface Issue {
