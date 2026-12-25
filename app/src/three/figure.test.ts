@@ -44,6 +44,16 @@ describe('the mannequins', () => {
     }
   });
 
+  it('let go of every kind of throw where its flight starts', () => {
+    for (const kind of ['flick', 'backhand', 'hammer', 'scoober'] as const) {
+      const track = buildTrack(createDemoPlay(), () => kind);
+      const h = track.throws[0];
+      const { figure } = poser(track, h.from)(h.release - 1 / track.rate, 'handR');
+      const { disc } = sampleAt(track, h.release + 1 / track.rate);
+      expect(figure.grip.distanceTo(new THREE.Vector3(disc.x, disc.height, disc.y)), kind).toBeLessThan(0.6); // a few hundredths of a second at throwing speed
+    }
+  });
+
   it('put the mark’s arms out wide', () => {
     const track = buildTrack(createDemoPlay());
     const pose = poser(track, 'D1');

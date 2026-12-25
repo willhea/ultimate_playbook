@@ -4,7 +4,8 @@ import { evaluate } from '../model/engine';
 import { flipForce } from '../model/edit';
 import { buildExamplePlays, createDemoPlay } from '../plays';
 import { anyPlay } from '../test/arbitraries';
-import { bankFor, buildTrack, sampleAt, stepAt } from './track';
+import { discTilt } from './world';
+import { bankFor, buildTrack, sampleAt, stepAt, type ThrowKind } from './track';
 
 describe('buildTrack', () => {
   it('has everyone and the disc where the board has them', () => {
@@ -75,4 +76,45 @@ describe('the tilt of the disc', () => {
 
 it('stepAt: the setup only at the very start', () => {
   expect([0, 0.1, 2, 2.1, 9].map((t) => stepAt([0, 2, 5], t))).toEqual([0, 1, 1, 2, 2]);
+});
+
+describe('hammers and scoobers', () => {
+  const [demo] = buildExamplePlays();
+  /** How high the top of the disc points: 1 is flat, 0 on edge, -1 upside down. */
+  const top = (kind: ThrowKind, v: number) => {
+    const track = buildTrack(demo, () => kind);
+    const h = track.throws[0];
+    return discTilt(track, h.release + v * (h.arrive - h.release));
+  };
+
+  it('a hammer leaves nearly on edge and turns over to come down upside down', () => {
+    expect(Math.abs(top('hammer', 0.01).y)).toBeLessThan(0.35);
+    const turning = [0.1, 0.3, 0.5, 0.7, 0.9].map((v) => top('hammer', v).y);
+    expect([...turning].sort((a, b) => b - a)).toEqual(turning);
+    expect(top('hammer', 0.98).y).toBeLessThan(-0.85);
+  });
+
+  it('a hammer’s top faces the thrower’s left as it leaves', () => {
+    const { dir } = buildTrack(demo).throws[0];
+    const n = top('hammer', 0.02);
+    // Downfield is +x and the thrower's right is +y, so left of `dir` is (dir.y, -dir.x).
+    expect(n.x * dir.y - n.z * dir.x).toBeGreaterThan(0.9);
+  });
+
+  it('a scoober flies upside down the whole way, and a flick never does', () => {
+    for (const v of [0.02, 0.5, 0.98]) {
+      expect(top('scoober', v).y).toBeLessThan(-0.85);
+      expect(top('flick', v).y).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('leave from overhead, and are caught where any throw is', () => {
+    const height = (kind: ThrowKind, v: number) => {
+      const track = buildTrack(demo, () => kind);
+      const h = track.throws[0];
+      return sampleAt(track, h.release + v * (h.arrive - h.release)).disc.height;
+    };
+    expect(height('hammer', 0.01) - height('flick', 0.01)).toBeGreaterThan(1);
+    expect(height('hammer', 0.99) - height('flick', 0.99)).toBeLessThan(0.05);
+  });
 });

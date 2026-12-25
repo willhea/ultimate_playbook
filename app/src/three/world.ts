@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BRICKS, FIELD, GOAL_LINES } from '../model/field';
 import type { Player } from '../model/types';
 import { COLORS, discPosition, Figure } from './figure';
-import { sampleAt, stepAt, type Track } from './track';
+import { isOverhead, sampleAt, stepAt, type Throw, type Track } from './track';
 
 const V = THREE.Vector3;
 /** Width of the painted lines, in yards. */
@@ -70,7 +70,15 @@ export class World {
     const disc = (this.disc = new THREE.Group()); disc.name = 'disc';
     const prof: [number, number][] = [[0, 0.03], [0.13, 0.03], [0.175, 0.018], [0.196, -0.008], [0.2, -0.036], [0.19, -0.036], [0.182, -0.01], [0.165, 0.004], [0, 0.012]];
     const dm = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 40), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.12 }));
-    dm.castShadow = true; dm.name = 'disc_mesh'; disc.add(dm); s.add(disc);
+    dm.castShadow = true; dm.name = 'disc_mesh'; disc.add(dm);
+    // Printed on the top only, so you can tell when it's upside down.
+    const print = new THREE.MeshStandardMaterial({ color: 0x1f6b3a, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
+    const top = Math.max(...prof.map(([, y]) => y)) + 0.002;
+    for (const [inner, outer] of [[0, 0.045], [0.068, 0.092]]) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 40), print);
+      ring.rotation.x = -Math.PI / 2; ring.position.y = top; ring.name = 'disc_print'; disc.add(ring);
+    }
+    s.add(disc);
 
     this.trail = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
     this.trail.frustumCulled = false; s.add(this.trail);
@@ -197,19 +205,23 @@ export class World {
 const UP = new V(0, 1, 0);
 /** Seconds the disc takes to be tipped for a throw, and to level out once caught. */
 const TIP = 0.25;
+/** Turning it right over takes longer. */
+const tipFor = (h: Throw) => (isOverhead(h.kind) ? 0.45 : TIP);
 
 /** Which way the top of the disc points. */
 export function discTilt(track: Track, t: number): THREE.Vector3 {
-  const th = track.throws.find((h) => t > h.release - TIP && t < h.arrive + TIP);
+  const th = track.throws.find((h) => t > h.release - tipFor(h) && t < h.arrive + tipFor(h));
   if (!th) return UP.clone();
-  const ease = THREE.MathUtils.smoothstep(t, th.release - TIP, th.release) * (1 - THREE.MathUtils.smoothstep(t, th.arrive, th.arrive + TIP));
+  const tip = tipFor(th);
+  const ease = THREE.MathUtils.smoothstep(t, th.release - tip, th.release) * (1 - THREE.MathUtils.smoothstep(t, th.arrive, th.arrive + tip));
   // Tipped the way it's about to fly, and for a moment after the catch the way it was flying.
   const { bank } = sampleAt(track, THREE.MathUtils.clamp(t, th.release + 1 / track.rate, th.arrive - 1 / track.rate)).disc;
-  const angle = Math.hypot(bank.x, bank.y);
-  const lean = Math.sin(angle) / (angle || 1);
+  const full = Math.hypot(bank.x, bank.y);
+  const angle = full * ease;
+  const lean = Math.sin(angle) / (full || 1);
   // The nose rides a few degrees up, which is what keeps it gliding.
-  const top = new V(lean * bank.x - 0.09 * th.dir.x, Math.cos(angle), lean * bank.y - 0.09 * th.dir.y).normalize();
-  return top.lerp(UP, 1 - ease).normalize();
+  const nose = 0.09 * ease;
+  return new V(lean * bank.x - nose * th.dir.x, Math.cos(angle), lean * bank.y - nose * th.dir.y).normalize();
 }
 
 /** A flat strip along some points. `half` gives its half width, from 0 at the start to 1 at the end. */

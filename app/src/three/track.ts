@@ -31,6 +31,9 @@ export interface Body {
   marking: number;
 }
 
+/** The throws that look different in the hand and in the air. All by a right-hander. */
+export type ThrowKind = 'flick' | 'backhand' | 'hammer' | 'scoober';
+
 export interface Throw {
   step: number;
   from: string;
@@ -38,8 +41,8 @@ export interface Throw {
   /** Seconds into the play. */
   release: number;
   arrive: number;
-  /** A flick is drawn back on the right, a backhand across the body. */
-  kind: 'flick' | 'backhand';
+  /** A flick is drawn back on the right, a backhand across the body; a hammer and a scoober go up overhead. */
+  kind: ThrowKind;
   /** Unit vector from the thrower toward the catch. */
   dir: Vec;
 }
@@ -49,7 +52,10 @@ export interface Sample {
   disc: Vec & {
     height: number;
     inFlight: boolean;
-    /** Which way the disc is tipped, and how steeply (radians): toward the inside of its curve. */
+    /**
+     * Which way the top of the disc is tipped, and how far (radians): a lean toward the inside
+     * of its curve, or for a hammer or a scoober all the way over. A half turn is upside down.
+     */
     bank: Vec;
   };
   holder: string | null;
@@ -70,7 +76,7 @@ export interface Track {
 /** Yards covered in one full stride (two steps) at a given speed: longer when sprinting. */
 export const strideLength = (speed: number) => 1 + 0.38 * speed;
 
-export function buildTrack(play: Play): Track {
+export function buildTrack(play: Play, kindOf: (play: Play, step: number) => ThrowKind = throwKind): Track {
   const duration = totalDuration(play);
   const rate = Math.min(HZ, MAX_SAMPLES / Math.max(duration, 1));
   const n = Math.floor(duration * rate) + 2;
@@ -111,9 +117,17 @@ export function buildTrack(play: Play): Track {
       };
     }
   }
-  const throws = findThrows(play, times, samples, rate);
+  const throws = findThrows(play, times, samples, rate, kindOf);
   for (const h of throws) {
     const [first, last] = flightOf(h, rate);
+    if (isOverhead(h.kind)) {
+      for (let k = first; k <= last; k++) {
+        const v = Math.min(1, Math.max(0, (k / rate - h.release) / (h.arrive - h.release)));
+        samples[k].disc.bank = turnOver(h, v);
+        samples[k].disc.height += OVERHEAD_LIFT * (1 - v);
+      }
+      continue;
+    }
     // Look an eighth of a second each way, staying inside the flight.
     const reach = Math.max(1, Math.min(Math.round(rate / 8), Math.floor((last - first) / 2)));
     for (let k = first; k <= last; k++) {
@@ -126,6 +140,23 @@ export function buildTrack(play: Play): Track {
 
 /** The samples in which a throw is in the air, first and last. */
 const flightOf = (h: Throw, rate: number): [number, number] => [Math.ceil(h.release * rate), Math.max(Math.ceil(h.release * rate), Math.floor(h.arrive * rate))];
+
+export const isOverhead = (kind: ThrowKind): boolean => kind === 'hammer' || kind === 'scoober';
+
+/** How much higher than a flick a hammer or a scoober is let go: about 2.2 yd up. */
+export const OVERHEAD_LIFT = 1.08;
+
+const RAD = Math.PI / 180;
+
+/**
+ * How far over a hammer or a scoober is, `v` of the way through its flight. The arm goes up, so
+ * a hammer leaves nearly on edge with its top facing the thrower's left, and keeps turning over
+ * until it comes down upside down. A scoober is let go upside down and stays that way.
+ */
+export function turnOver(h: Pick<Throw, 'kind' | 'dir'>, v: number): Vec {
+  const angle = (h.kind === 'hammer' ? 75 + 80 * v : 165) * RAD;
+  return { x: h.dir.y * angle, y: -h.dir.x * angle };
+}
 
 /** Yards per second, per second. */
 const GRAVITY = 10.7;
@@ -144,7 +175,12 @@ export function bankFor(from: Vec, middle: Vec, to: Vec, seconds: number): Vec {
   return { x: across.x * angle, y: across.y * angle };
 }
 
-function findThrows(play: Play, times: number[], samples: Sample[], rate: number): Throw[] {
+/** A right-handed thrower forced home flicks, and forced away throws backhands (decisions #8, #9, #38). */
+function throwKind(play: Play): ThrowKind {
+  return (play.open ?? 'bottom') === 'bottom' ? 'flick' : 'backhand';
+}
+
+function findThrows(play: Play, times: number[], samples: Sample[], rate: number, kindOf: (play: Play, step: number) => ThrowKind): Throw[] {
   const throws: Throw[] = [];
   for (let i = 1; i < play.frames.length; i++) {
     const from = play.frames[i - 1].discHolder;
@@ -158,9 +194,7 @@ function findThrows(play: Play, times: number[], samples: Sample[], rate: number
     const b = sampleAt({ samples, rate }, arrive).bodies[to].pos;
     const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const dir = { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
-    // A right-handed thrower forced home flicks, and forced away throws backhands (decisions #8, #9, #38).
-    const kind = (play.open ?? 'bottom') === 'bottom' ? 'flick' : 'backhand';
-    throws.push({ step: i, from, to, release, arrive, kind, dir });
+    throws.push({ step: i, from, to, release, arrive, kind: kindOf(play, i), dir });
   }
   return throws;
 }

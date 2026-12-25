@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Team } from '../model/types';
-import { strideLength, type Sample, type Throw } from './track';
+import { isOverhead, OVERHEAD_LIFT, strideLength, type Sample, type Throw } from './track';
 
 const V = THREE.Vector3;
 type V3 = THREE.Vector3;
@@ -139,7 +139,7 @@ export class Figure {
     // Shoulders twist against the legs
     const swing = Math.sin(b.strides * 2 * Math.PI) * run;
     let twist = -0.28 * swing * mix(0.5, 1, sprint);
-    const throwSide = out?.kind === 'backhand' ? -1 : 1;
+    const throwSide = out?.kind === 'backhand' || out?.kind === 'scoober' ? -1 : 1;
     if (out) twist += throwSide * (0.5 * windup - 0.35 * follow);
     const tf = f.clone().applyAxisAngle(up, -twist), tr = r.clone().applyAxisAngle(up, -twist);
     const P = this.parts;
@@ -194,7 +194,7 @@ export class Figure {
         pole.lerp(up.clone().multiplyScalar(-1).addScaledVector(f, -0.3), mark);
       }
       if (reach > 0) hand.lerp(discL.clone().addScaledVector(r, side * 0.1), reach);
-      if (holding && (side > 0 || (throwSide < 0 && windup > 0))) {
+      if (holding && (side > 0 || (out?.kind === 'backhand' && windup > 0))) {
         const w = side > 0 ? 1 : windup * 0.7;
         const grip = discL.clone().sub(sh).setLength(0.13);
         hand.lerp(discL.clone().sub(grip), w);
@@ -215,9 +215,10 @@ export function discPosition(s: Sample, t: number, throws: Throw[]): V3 {
   if (!h || s.holder !== h.from) return out;
   const w = Math.sin(Math.PI * Math.pow((t - (h.release - WIND_UP)) / WIND_UP, 0.7));
   const { x: dx, y: dz } = h.dir;
-  const across = h.kind === 'backhand' ? -0.7 : 0.35; // to the thrower's right is positive
+  const across = { flick: 0.35, backhand: -0.7, hammer: 0.15, scoober: -0.45 }[h.kind]; // to the thrower's right is positive
   out.x += (-dx * 0.45 - dz * across) * w;
   out.z += (-dz * 0.45 + dx * across) * w;
-  out.y -= 0.12 * w;
+  if (isOverhead(h.kind)) out.y += OVERHEAD_LIFT * smooth(h.release - WIND_UP, h.release - 0.15, t);
+  else out.y -= 0.12 * w;
   return out;
 }
