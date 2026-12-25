@@ -3,11 +3,14 @@
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */
+import type { CSSProperties } from 'react';
 import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
 import { stepLabel } from '../model/edit';
-import { fitView } from '../model/view';
+import { WATCH_PLAYER_RADIUS } from '../model/field';
+import { useUprightPhone } from '../state/useUprightPhone';
+import { fullWidthView } from '../model/view';
 import { Play3D, ViewSwitch } from './BoardOr3D';
 import { Field } from './Field';
 import { Icon } from './Icon';
@@ -35,6 +38,8 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
   const view = evaluate(play, playback.time);
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
+  const viewBox = fullWidthView(play);
+  const upright = useUprightPhone();
   const steps = play.frames.length - 1;
 
   return (
@@ -57,14 +62,16 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
         </p>
       )}
 
-      <section className="watch-stage" aria-label="Field">
+      <section className="watch-stage" aria-label="Field" style={{ '--shape': upright ? viewBox.h / viewBox.w : viewBox.w / viewBox.h } as CSSProperties}>
         {in3d ? (
           <Play3D play={play} time={playback.time} />
         ) : (
           <Field
             play={play}
             view={view}
-            viewBox={fitView(play)}
+            viewBox={viewBox}
+            radius={WATCH_PLAYER_RADIUS}
+            upright={upright}
             editIndex={null}
             selectedId={null}
             showRoutes
@@ -129,7 +136,6 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             <Icon name="phone" size={16} /> Phone preview
           </button>
         )}
-        <p className="watch-rotate-hint">Turn your phone sideways for a bigger field.</p>
       </footer>
     </div>
   );

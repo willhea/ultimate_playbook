@@ -38,3 +38,6 @@ export const VIEW_ASPECT = FULL_VIEW.w / FULL_VIEW.h;
 
 /** Drawn radius of a player, in yards. Bigger than life so the numbers are readable. */
 export const PLAYER_RADIUS = 1.45;
+
+/** Players are drawn smaller when watching, so there's more grass between them (decision #58). Spacing in the play doesn't change. */
+export const WATCH_PLAYER_RADIUS = 1.1;
