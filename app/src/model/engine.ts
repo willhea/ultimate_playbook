@@ -3,7 +3,7 @@
  * player and the disc are and which way each player faces. Pure functions only,
  * so playback, scrubbing and (later) video export all agree.
  */
-import type { Frame, Play, Player, Vec } from './types';
+import type { Frame, Play, Player, ThrowKind, Vec } from './types';
 import {
   add,
   angleDiff,
@@ -17,7 +17,7 @@ import {
   polar,
   smoothstep,
 } from './geometry';
-import { flightHeight, flightProgress, throwLength, throwPoint } from './flight';
+import { flightHeight, overheadTilt, flightProgress, throwLength, throwPoint } from './flight';
 import { join, legDirection, momentAt, partOfStep, stepMotion, type Moment } from './motion';
 
 /** The disc is carried slightly in front of and to the right of the holder. */
@@ -36,6 +36,8 @@ export interface DiscView {
   inFlight: boolean;
   /** 0 on the ground/in hand, up to 1 at the top of a long throw. Used to draw height. */
   height: number;
+  /** Only a hammer or scoober in the air: which way the disc's top faces, and how far it has turned from the sky (radians). See `overheadTilt`. */
+  tilt?: Vec;
 }
 
 export interface PlayView {
@@ -351,7 +353,8 @@ export function evaluate(play: Play, time: number): PlayView {
     const to = catchPoint(play, i);
     const v = (u - r) / (c - r);
     const air = (c - r) * cur.duration;
-    disc = { pos: throwPoint(from, to, cur.throwCurve, flightProgress(v, air)), inFlight: true, height: flightHeight(v, air) };
+    const tilt = overheadTilt(from, to, cur.throwCurve, cur.throwKind, v);
+    disc = { pos: throwPoint(from, to, cur.throwCurve, flightProgress(v, air)), inFlight: true, height: flightHeight(v, air, cur.throwKind), ...(tilt && { tilt }) };
   } else {
     disc = { pos: add(positions[thrower], handOffset(facing[thrower])), inFlight: false, height: 0 };
   }
@@ -389,13 +392,13 @@ export function throwGeometry(play: Play, i: number): { from: Vec; to: Vec } | n
   return { from: releasePoint(play, i), to: catchPoint(play, i) };
 }
 
-/** The throw in step i: where and when (s into the step) it's released and caught, and its average speed (yd/s). */
-export function throwFlight(play: Play, i: number): { from: Vec; to: Vec; release: number; caught: number; speed: number } | null {
+/** The throw in step i: which throw, where and when (s into the step) it's released and caught, and its average speed (yd/s). */
+export function throwFlight(play: Play, i: number): { from: Vec; to: Vec; release: number; caught: number; speed: number; kind?: ThrowKind } | null {
   const g = throwGeometry(play, i);
   if (!g) return null;
   const f = play.frames[i];
   const release = releaseAt(f) * f.duration;
   const caught = catchAt(play, i) * f.duration;
   const length = throwLength(g.from, g.to, f.throwCurve);
-  return { ...g, release, caught, speed: caught > release ? length / (caught - release) : Infinity };
+  return { ...g, kind: f.throwKind, release, caught, speed: caught > release ? length / (caught - release) : Infinity };
 }

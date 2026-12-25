@@ -89,7 +89,7 @@ export interface StepScript {
    * from the pace). Leave it out when the throw has a pace: the release follows from it.
    */
   release?: number | 'plant';
-  /** The throw in words (decision #36): flick, backhand or overhead; its shape; its pace. Default: a flick with a slight bend. */
+  /** The throw in words (decision #36): flick, backhand, hammer or scoober; its shape; its pace. Default: a flick with a slight bend. */
   throw?: ThrowWords;
   /** Curve of the throw set by hand (offset of its control point from the middle of a straight throw). Overrides the shape. */
   throwBend?: Vec;

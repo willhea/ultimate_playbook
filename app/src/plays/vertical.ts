@@ -54,7 +54,6 @@ export const underThenDeep: PlayScript = {
       },
       throwTo: 'O7',
       release: 0.45,
-      throwBend: { x: 1.5, y: 1.5 },
     },
     {
       name: 'O6 goes deep',
@@ -115,7 +114,6 @@ export const clearAndReCut: PlayScript = {
       },
       throwTo: 'O6',
       release: 0.45,
-      throwBend: { x: 1.5, y: 1.5 },
     },
   ],
 };

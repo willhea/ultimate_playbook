@@ -28,6 +28,8 @@ export interface Player {
   guards: string | null;
 }
 
+export type ThrowKind = 'flick' | 'backhand' | 'hammer' | 'scoober';
+
 /**
  * One step of a play: where everyone is at the end of the step.
  * Frame 0 is the setup; frame i (i ≥ 1) is reached by animating from frame i − 1.
@@ -47,6 +49,8 @@ export interface Frame {
   discHolder: string;
   /** Bend of the throw into this frame (only used when the holder changes). */
   throwCurve: Vec | null;
+  /** Which throw it is. A hammer or scoober flies upside down. Missing = nobody said. */
+  throwKind?: ThrowKind;
   /** When the disc is released, as a fraction of the step (0–0.9). */
   release: number;
   /**

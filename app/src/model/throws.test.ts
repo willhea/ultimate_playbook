@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { scriptPlay, type PlayScript } from '../plays/script';
 import { underThenDeep, dumpSwing } from '../plays/vertical';
 import { catchAt, evaluate, frameTimes, throwFlight } from './engine';
+import { flipForce, setHolder } from './edit';
 import { dist } from './geometry';
 import { speedAt, stepMotion } from './motion';
-import { PACE_SPEED, throwBend } from './throws';
+import { CURVE, CURVES, PACE_SPEED, throwBend } from './throws';
 import { validatePlay } from './validate';
 
 /** The first two steps of "under, then deep": the set-up, then O7's cut under for O1's throw. */
@@ -65,6 +66,21 @@ describe('catching on the run', () => {
   });
 });
 
+describe('which throw it is', () => {
+  const flight = (kind?: 'flick' | 'hammer') => throwFlight(scriptPlay(cut({ throw: { kind } })), 2)!;
+
+  it('is stored with the throw, so it can be drawn that way', () => {
+    expect(flight('hammer').kind).toBe('hammer');
+    expect(flight().kind).toBeUndefined();
+  });
+
+  it('goes with the throw: a new receiver keeps it, and switching the force turns a flick into a backhand', () => {
+    const play = scriptPlay(cut({ throw: { kind: 'flick' } }));
+    expect(setHolder(play, 2, 'O6').frames[2].throwKind).toBe('flick');
+    expect(flipForce(play).frames[2].throwKind).toBe('backhand');
+  });
+});
+
 describe('throw shapes (decisions #25, #38)', () => {
   const from = { x: 40, y: 20 };
   const to = { x: 55, y: 9 };
@@ -77,13 +93,13 @@ describe('throw shapes (decisions #25, #38)', () => {
   it('mirrors a flick for a backhand, and bows an overhead the same way: out left, dropping back right', () => {
     expect(bows(from, to, throwBend(from, to, 'backhand', 'io'))).toBe(-1);
     expect(bows(from, to, throwBend(from, to, 'backhand', 'slight'))).toBe(1);
-    expect(throwBend(from, to, 'overhead', 'big')).toEqual(throwBend(from, to, 'backhand', 'big'));
+    expect(throwBend(from, to, 'hammer', 'big')).toEqual(throwBend(from, to, 'backhand', 'big'));
   });
 
   it('bends slightly by default, a lot when big, and not at all when straight', () => {
     const size = (b: { x: number; y: number } | null) => (b ? Math.hypot(b.x, b.y) / 2 / dist(from, to) : 0);
-    expect(size(throwBend(from, to))).toBeCloseTo(0.04, 6);
-    expect(size(throwBend(from, to, 'flick', 'big'))).toBeCloseTo(0.12, 6);
+    expect(size(throwBend(from, to))).toBeCloseTo(CURVES[CURVE].slight, 6);
+    expect(size(throwBend(from, to, 'flick', 'big'))).toBeCloseTo(CURVES[CURVE].big, 6);
     expect(throwBend(from, to, 'flick', 'straight')).toBeNull();
   });
 

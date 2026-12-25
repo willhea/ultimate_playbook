@@ -4,33 +4,39 @@
  * flies the disc from the thrower's hand to where the receiver catches it on the run.
  * Throwers are right-handed.
  */
-import type { Play, Vec } from './types';
+import type { Play, ThrowKind, Vec } from './types';
 import { add, dist, polar } from './geometry';
-import { setThrowCurve, updateFrame, movePlayer } from './edit';
+import { setThrowCurve, setThrowKind, updateFrame, movePlayer } from './edit';
 import { throwFlight } from './engine';
 import { leg, legDirection } from './motion';
 
-export type ThrowKind = 'flick' | 'backhand' | 'overhead';
 export type ThrowShape = 'straight' | 'slight' | 'big' | 'io' | 'oi';
 export type ThrowPace = 'hard' | 'normal' | 'floaty' | 'huck';
 
-export const THROW_KINDS: ThrowKind[] = ['flick', 'backhand', 'overhead'];
+export { THROW_KINDS } from './flight';
+export type { ThrowKind };
 export const THROW_SHAPES: ThrowShape[] = ['straight', 'slight', 'big', 'io', 'oi'];
 export const THROW_PACES: ThrowPace[] = ['hard', 'normal', 'floaty', 'huck'];
 
 /** Average speed of the disc over its flight for each pace, yd/s. A huck hangs because it's long, not because it's slow. */
 export const PACE_SPEED: Record<ThrowPace, number> = { hard: 20, normal: 14, floaty: 9, huck: 13 };
 
-/** How far the middle of the throw sits off a straight line, as a share of its length. */
-const SHAPE_BEND: Record<ThrowShape, number> = { straight: 0, slight: 0.04, big: 0.12, io: 0.08, oi: 0.08 };
+/** How far the throw swings off a straight line at its widest, as a share of its length. The coach asked for more curve than the first try (`CURVES.first`). */
+export const CURVES = {
+  first: { straight: 0, slight: 0.04, big: 0.12, io: 0.08, oi: 0.08 },
+  more: { straight: 0, slight: 0.07, big: 0.18, io: 0.12, oi: 0.12 },
+  most: { straight: 0, slight: 0.1, big: 0.24, io: 0.16, oi: 0.16 },
+} satisfies Record<string, Record<ThrowShape, number>>;
+/** The one the app uses. */
+export const CURVE: keyof typeof CURVES = 'more';
 
 /**
  * Which side of the straight line the throw bows out to, seen by the thrower: +1 left,
  * −1 right. An inside-out flick leaves to the thrower's left (past the mark's low hand,
  * toward the break side when forced to flick) and flattens back right (decision #38).
  * Outside-in is the opposite, and a backhand mirrors a flick. "Slight" and "big" are
- * outside-in: out away from the mark and back in, the everyday throw. An overhead (hammer
- * or scoober) goes out to the left and drops back right, so it bows like a backhand.
+ * outside-in: out away from the mark and back in, the everyday throw. A hammer or
+ * scoober goes out to the left and drops back right, so it bows like a backhand.
  */
 function side(kind: ThrowKind, shape: ThrowShape): number {
   const io = shape === 'io';
@@ -39,9 +45,9 @@ function side(kind: ThrowKind, shape: ThrowShape): number {
 }
 
 /** The bend (as stored on a step: the offset of the curve's control point) for a throw from `from` to `to`. */
-export function throwBend(from: Vec, to: Vec, kind: ThrowKind = 'flick', shape: ThrowShape = 'slight'): Vec | null {
+export function throwBend(from: Vec, to: Vec, kind: ThrowKind = 'flick', shape: ThrowShape = 'slight', curve: keyof typeof CURVES = CURVE): Vec | null {
   const length = dist(from, to);
-  const share = SHAPE_BEND[shape];
+  const share = CURVES[curve][shape];
   if (share === 0 || length === 0) return null;
   // The control point sits twice as far out as the middle of the curve.
   const left = { x: (to.y - from.y) / length, y: -(to.x - from.x) / length };
@@ -62,6 +68,7 @@ export interface ThrowShaping extends ThrowWords {
 
 /** Bend the throw in step i to match the words (or the bend set by hand). Done after the release is set, since the throw leaves from the thrower's hand. */
 export function shapeThrow(play: Play, i: number, words: ThrowShaping): Play {
+  if (words.kind && play.frames[i].throwKind !== words.kind) play = setThrowKind(play, i, words.kind);
   if (words.bend) return setThrowCurve(play, i, words.bend);
   const g = throwFlight(play, i);
   return g ? setThrowCurve(play, i, throwBend(g.from, g.to, words.kind, words.shape)) : play;
