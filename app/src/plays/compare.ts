@@ -4,23 +4,30 @@
  * &play=<playbook slug> to compare another play):
  * - defense: defender timing (decision #26), each reaction time and chasing speed in COMPARE;
  * - release: when the throw goes up (decision #36), released late as the plays are now,
- *   or a lead pass released on the plant at each pace.
+ *   or a lead pass released on the plant at each pace;
+ * - throws: how the disc flies, one example of each kind of throw (decision #42), seen from
+ *   above and from the side;
+ * - curve: a short flick and a huck with three amounts of curve;
+ * - overheads: the hammer and scoober, as first drawn and with their own flight.
+ *   The last three are bare throws, so &play= doesn't apply.
  */
 import type { Play } from '../model/types';
 import { COMPARE, DEFENSE } from '../model/defense';
 import { withDefense } from '../model/defenders';
 import { catchAt, evaluate, frameTimes, throwFlight } from '../model/engine';
 import { dist } from '../model/geometry';
-import { leadOnThePlant, PACE_SPEED, type ThrowPace } from '../model/throws';
+import { createPlay } from '../model/defaults';
+import { addStep, setHolder, setThrowCurve, updateFrame } from '../model/edit';
+import { CURVE, CURVES, leadOnThePlant, PACE_SPEED, shapeThrow, throwBend, type ThrowPace, type ThrowWords } from '../model/throws';
 import { scriptPlay } from './script';
 import { underThenDeep } from './vertical';
 import { playbook } from './index';
 
-export type Topic = 'defense' | 'release';
-const TOPICS: Topic[] = ['defense', 'release'];
+export type Topic = 'defense' | 'release' | 'throws' | 'curve' | 'overheads';
+const TOPICS: Topic[] = ['defense', 'release', 'throws', 'curve', 'overheads'];
 
 export interface Variant {
-  /** A letter to name it by: A, B, C along the first row, then D, E, F. */
+  /** A letter to name it by, in order. Versions that are the same choice share one. */
   key: string;
   /** What's different about this one, in a few words, and the rest of the description. */
   title: string;
@@ -88,6 +95,9 @@ const letter = (n: number) => String.fromCharCode(65 + n);
 const listed = (items: string[]) => items.join(', ').replace(/, ([^,]*)$/, ' or $1');
 
 export function compare(topic: Topic, base: Play): Comparison {
+  if (topic === 'throws') return compareThrows();
+  if (topic === 'curve') return compareCurve();
+  if (topic === 'overheads') return compareOverheads();
   return topic === 'release' ? compareRelease(base) : compareDefense(base);
 }
 
@@ -160,5 +170,92 @@ export function compareRelease(base: Play): Comparison {
       'Say which looks right and its letter. If it’s one released on the plant, that becomes the default for new plays.',
     focus: [thrower, receiver, defender].filter((id): id is string => !!id),
     variants,
+  };
+}
+
+/** One example of each kind of throw: how far, and how long it's in the air (s), from a simulation of disc flight. */
+export const THROWS: { title: string; detail: string; words: ThrowWords; yards: number; hang: number }[] = [
+  { title: 'Outside-in flick', detail: 'bows right, comes back left', words: { kind: 'flick', shape: 'oi' }, yards: 17, hang: 1.2 },
+  { title: 'Inside-out flick', detail: 'bows left, comes back right', words: { kind: 'flick', shape: 'io' }, yards: 17, hang: 1.2 },
+  { title: 'Backhand', detail: 'the mirror of an outside-in flick', words: { kind: 'backhand', shape: 'oi' }, yards: 17, hang: 1.2 },
+  { title: 'Flick huck', detail: 'long, curving most at the end', words: { kind: 'flick', shape: 'big' }, yards: 40, hang: 2.8 },
+  { title: 'Hammer', detail: 'on edge, turns over on the way', words: { kind: 'hammer', shape: 'oi' }, yards: 27, hang: 2.1 },
+  { title: 'Scoober', detail: 'upside down all the way', words: { kind: 'scoober', shape: 'oi' }, yards: 15, hang: 1.7 },
+];
+/** Every throw goes up this long into its play, so they leave together. */
+const WIND_UP = 0.6;
+
+type Curve = keyof typeof CURVES;
+
+/** O1 throws straight downfield to O7, who stands and waits. Nobody else is on the field. */
+export function bareThrow(words: ThrowWords, yards: number, hang: number, curve?: Curve): Play {
+  let play = createPlay('A throw');
+  play = { ...play, stack: undefined, players: play.players.filter((p) => p.id === 'O1' || p.id === 'O7') };
+  const { O1 } = play.frames[0].positions;
+  play = { ...play, frames: [{ ...play.frames[0], positions: { O1, O7: { x: O1.x + yards, y: O1.y } } }] };
+  const duration = WIND_UP + hang;
+  play = updateFrame(setHolder(addStep(play, 0), 1, 'O7'), 1, { duration, release: WIND_UP / duration });
+  play = shapeThrow(play, 1, words);
+  if (!curve) return play;
+  const { from, to } = throwFlight(play, 1)!;
+  return setThrowCurve(play, 1, throwBend(from, to, words.kind, words.shape, curve));
+}
+
+export function compareThrows(): Comparison {
+  return {
+    topic: 'throws',
+    eyebrow: 'How the disc flies · decision #42',
+    title: 'Six throws',
+    intro:
+      'One example of each throw by a right-handed thrower, from above and then from the side. They all leave the hand together. ' +
+      'The underside of the disc is yellow. ' +
+      'Say the letter of any that looks wrong, and what a real one does. The hammer and scoober are the least certain.',
+    focus: ['O1', 'O7'],
+    variants: THROWS.map((t, k) => {
+      const play = bareThrow(t.words, t.yards, t.hang);
+      return { key: letter(k), title: t.title, detail: t.detail, play, result: `${t.yards} yd, ${t.hang} s in the air`, current: false };
+    }),
+  };
+}
+
+const CURVE_WORDS: Record<Curve, string> = { first: 'the first try', more: 'half again as much', most: 'twice as much' };
+
+/** How much a throw curves: a short flick and a huck at each amount. Both throws of one amount share its letter. */
+export function compareCurve(): Comparison {
+  const [short, , , huck] = THROWS;
+  return {
+    topic: 'curve',
+    eyebrow: 'How much throws curve · decision #42',
+    title: 'More curve',
+    intro: 'A short outside-in flick and a flick huck, with three amounts of curve. Say the letter of the one that looks right.',
+    focus: ['O1', 'O7'],
+    variants: (Object.keys(CURVES) as Curve[]).flatMap((curve, k) =>
+      [short, huck].map((t) => {
+        const share = CURVES[curve][t.words.shape!];
+        const result = `Swings ${(share * t.yards).toFixed(1)} yd wide over ${t.yards} yd`;
+        return { key: letter(k), title: t.title, detail: CURVE_WORDS[curve], play: bareThrow(t.words, t.yards, t.hang, curve), result, current: curve === CURVE };
+      }),
+    ),
+  };
+}
+
+/** The hammer and scoober as they were first drawn, like a backhand, and with their own flight. */
+export function compareOverheads(): Comparison {
+  const variants = THROWS.slice(4).flatMap((t): Variant[] => {
+    const result = `${t.yards} yd, ${t.hang} s in the air`;
+    return [
+      { key: '', title: t.title, detail: 'before', play: bareThrow({ ...t.words, kind: 'backhand' }, t.yards, t.hang, 'first'), result, current: false },
+      { key: '', title: t.title, detail: t.detail, play: bareThrow(t.words, t.yards, t.hang), result, current: true },
+    ];
+  });
+  return {
+    topic: 'overheads',
+    eyebrow: 'Hammers and scoobers · decision #42',
+    title: 'Upside down',
+    intro:
+      'Before, both flew like a backhand. Now a hammer leaves the hand on edge and turns over on the way, and a scoober is upside down from the start. ' +
+      'The underside of the disc is yellow. Say the letter of any that looks wrong, and what a real one does.',
+    focus: ['O1', 'O7'],
+    variants: variants.map((v, k) => ({ ...v, key: letter(k) })),
   };
 }

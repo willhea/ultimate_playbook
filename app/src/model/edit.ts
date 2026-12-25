@@ -1,5 +1,5 @@
 /** Pure editing operations. Each returns a new Play and never mutates its input. */
-import type { Frame, Play, Player, RunWindow, StackSpacing, Team, Vec } from './types';
+import type { Frame, Play, Player, RunWindow, StackSpacing, Team, ThrowKind, Vec } from './types';
 import { add, dist, sub } from './geometry';
 import { FIELD } from './field';
 import { isManual, placeDefenders } from './defenders';
@@ -86,6 +86,11 @@ export function setTiming(play: Play, i: number, id: string, window: RunWindow |
   return placeDefenders(replaceFrame(play, i, { ...play.frames[i], timing: Object.keys(timing).length ? timing : undefined }));
 }
 
+/** Say which throw goes up in step i. */
+export function setThrowKind(play: Play, i: number, kind: ThrowKind): Play {
+  return replaceFrame(play, i, { ...play.frames[i], throwKind: kind });
+}
+
 export function setThrowCurve(play: Play, i: number, bend: Vec | null): Play {
   return replaceFrame(play, i, { ...play.frames[i], throwCurve: bend });
 }
@@ -97,7 +102,7 @@ export function setHolder(play: Play, i: number, id: string): Play {
   const frames = play.frames.map((f) => f);
   for (let j = i; j < frames.length; j++) {
     if (j > i && frames[j].discHolder !== old) break;
-    frames[j] = { ...frames[j], discHolder: id, throwCurve: j === i ? frames[j].throwCurve : null };
+    frames[j] = { ...frames[j], discHolder: id, ...(j !== i && { throwCurve: null, throwKind: undefined }) };
   }
   return placeDefenders(withFrames(play, frames));
 }
@@ -130,8 +135,10 @@ export type FrameMeta = Partial<Pick<Frame, 'name' | 'notes' | 'duration' | 'rel
 
 export function updateFrame(play: Play, i: number, meta: FrameMeta): Play {
   const next = replaceFrame(play, i, { ...play.frames[i], ...meta });
-  // A step's length changes how much ground a defender who reacts late can make up.
-  return meta.duration !== undefined && meta.duration !== play.frames[i].duration ? placeDefenders(next) : next;
+  // A step's length, and when the disc goes up, change how far a defender can get.
+  const old = play.frames[i];
+  const timing = (meta.duration ?? old.duration) !== old.duration || (meta.release ?? old.release) !== old.release;
+  return timing ? placeDefenders(next) : next;
 }
 
 /** Insert a new step after frame i, starting with everyone where they are in frame i. */
@@ -241,6 +248,9 @@ export function stepLabel(play: Play, i: number): string {
   return play.frames[i].name || `Step ${i}`;
 }
 
+/** A flick from one side is a backhand from the other. */
+const MIRROR_THROW: Record<ThrowKind, ThrowKind> = { flick: 'backhand', backhand: 'flick', hammer: 'hammer', scoober: 'scoober' };
+
 /**
  * Switch the force (home ↔ away) by mirroring the whole play across the middle of
  * the field: every position, bend and facing flips top to bottom, so the marks
@@ -261,6 +271,7 @@ export function flipForce(play: Play): Play {
       curves: map(f.curves, bend),
       facing: map(f.facing, (a) => (360 - a) % 360),
       throwCurve: f.throwCurve && bend(f.throwCurve),
+      ...(f.throwKind && { throwKind: MIRROR_THROW[f.throwKind] }),
     })),
   };
 }

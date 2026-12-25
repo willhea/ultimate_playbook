@@ -17,10 +17,10 @@ describe('close-up view', () => {
         expect(v.y + v.h).toBeLessThanOrEqual(FULL_VIEW.y + FULL_VIEW.h + 1e-9);
         for (const f of play.frames) {
           for (const p of Object.values(f.positions)) {
-            expect(p.x).toBeGreaterThanOrEqual(v.x);
-            expect(p.x).toBeLessThanOrEqual(v.x + v.w);
-            expect(p.y).toBeGreaterThanOrEqual(v.y);
-            expect(p.y).toBeLessThanOrEqual(v.y + v.h);
+            expect(p.x).toBeGreaterThanOrEqual(v.x - 1e-9);
+            expect(p.x).toBeLessThanOrEqual(v.x + v.w + 1e-9);
+            expect(p.y).toBeGreaterThanOrEqual(v.y - 1e-9);
+            expect(p.y).toBeLessThanOrEqual(v.y + v.h + 1e-9);
           }
         }
       }),

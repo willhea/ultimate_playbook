@@ -7,6 +7,7 @@
  */
 import type { Frame, OpenSide, Play, Player, RunWindow, StackSpacing, Vec } from './types';
 import { newId } from './edit';
+import { THROW_KINDS } from './flight';
 import { upgradeDefenders } from './defenders';
 
 export const LIMITS = {
@@ -83,6 +84,8 @@ function readFrame(raw: unknown, k: number, players: Player[], seenIds: Set<stri
   if (!id || seenIds.has(id)) id = newId('f');
   seenIds.add(id);
 
+  const kind = THROW_KINDS.find((k) => k === raw.throwKind);
+
   return {
     id,
     name: text(raw.name, LIMITS.name),
@@ -93,6 +96,7 @@ function readFrame(raw: unknown, k: number, players: Player[], seenIds: Set<stri
     curves,
     discHolder: holder.id,
     throwCurve: vec(raw.throwCurve),
+    ...(kind && { throwKind: kind }),
     release: finite(raw.release, 0, 0.95) ? raw.release : 0.4,
     ...(Object.keys(manual).length > 0 && { manual }),
     ...(Object.keys(timing).length > 0 && { timing }),

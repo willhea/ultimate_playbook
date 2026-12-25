@@ -7,10 +7,12 @@ import { useMemo, useState } from 'react';
 import { evaluate, totalDuration } from '../model/engine';
 import { fitView } from '../model/view';
 import { usePlayback } from '../state/usePlayback';
-import { compare, comparePlay, type Topic } from '../plays/compare';
+import { compare, comparePlay, THROWS, type Topic } from '../plays/compare';
 import { Field } from './Field';
 import { Icon } from './Icon';
+import { ThrowSide } from './ThrowSide';
 
+const LONGEST_THROW = Math.max(...THROWS.map((t) => t.yards));
 const SPEEDS = [1, 0.5, 0.25];
 
 export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) {
@@ -20,6 +22,8 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
     () => comparison.variants.reduce((a, v) => (totalDuration(v.play) > totalDuration(a) ? v.play : a), comparison.variants[0].play),
     [comparison],
   );
+  /** Throws on their own, with nobody else on the field. */
+  const bare = topic === 'throws' || topic === 'curve' || topic === 'overheads';
   const playback = usePlayback(base);
   const [started, setStarted] = useState(false);
   const total = totalDuration(base);
@@ -70,9 +74,9 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
         </div>
       </nav>
 
-      <ol className={`compare-grid${comparison.variants.length === 4 ? ' is-pairs' : ''}`}>
+      <ol className={`compare-grid${comparison.variants.length === 4 || topic === 'curve' ? ' is-pairs' : ''}`}>
         {comparison.variants.map((v) => (
-          <li key={v.key} className={`compare-cell${v.current ? ' is-current' : ''}`} aria-label={`${v.key}: ${v.title}, ${v.detail}`}>
+          <li key={`${v.key} ${v.title}`} className={`compare-cell${v.current ? ' is-current' : ''}`} aria-label={`${v.key}: ${v.title}, ${v.detail}`}>
             <div className="compare-label">
               <span className="compare-key">{v.key}</span>
               <span>
@@ -87,10 +91,11 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
               editIndex={null}
               selectedId={null}
               showRoutes
-              showForce
+              showForce={!bare}
               time={playback.time}
               className="field-compare"
             />
+            {bare && <ThrowSide play={v.play} view={evaluate(v.play, playback.time)} length={LONGEST_THROW} />}
             {v.result && <p className="compare-result">{v.result}</p>}
           </li>
         ))}
