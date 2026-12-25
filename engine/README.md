@@ -17,6 +17,7 @@ the reference, and every piece here has to give the same answers.
 | `src/defenders.rs`, `src/formations.rs` | Where automatic defenders go. The numbers to tune are at the top. |
 | `src/validate.rs`, `src/field.rs` | Whether a play is possible: speeds, collisions, the field. |
 | `src/rules.rs` | What good ultimate looks like: throws clear of defenders, a dump in reach, a job for everyone. |
+| `src/throws.rs` | The throw words: a kind, shape and pace, turned into a bend and a release. |
 | `src/api.rs` | What can be asked, as JSON in and out. |
 | `src/wasm.rs` | The way in from the browser. The only `unsafe` code. |
 
