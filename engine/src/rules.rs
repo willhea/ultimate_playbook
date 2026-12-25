@@ -7,7 +7,7 @@
 
 use crate::field::GOAL_LINE;
 use crate::geometry::{Vec2, dist};
-use crate::model::{Play, PlayerIx, StackKind, Team};
+use crate::model::{OpenSide, Play, PlayerIx, StackKind, Team};
 use crate::playback::Playback;
 use crate::validate::one_place;
 use serde::Serialize;
@@ -23,6 +23,8 @@ pub enum Rule {
     CutThreatensInAndDeep,
     CutClearOfTheStack,
     CutAtAnAngle,
+    DefendersHoldTheirGround,
+    NoPicks,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -51,6 +53,13 @@ pub const SHORT_PASS: f64 = 16.0;
 /// Someone who never gets this far (yd) from where they started has no job in the play.
 pub const A_JOB: f64 = 2.0;
 
+/// Someone who moves less than this (yd) in a step is standing still. A guess.
+pub const HOLDS: f64 = 1.0;
+
+/// Centre to centre, a runner stays at least this far (yd) from everyone on the other team except
+/// the player they guard or who guards them. Nearer is a foul or a pick (#63). A guess.
+pub const NO_PICK: f64 = 3.0;
+
 // The next four are for cuts out of a vertical stack (decision #53): get clear of it, fake
 // from where the disc could come in or go deep, then cut the other way at an angle.
 
@@ -58,12 +67,19 @@ pub const A_JOB: f64 = 2.0;
 pub const IN_THE_STACK: f64 = 10.0;
 /// A fake is a run of at least this far (yd), and the cut turns back the other way.
 pub const A_FAKE: f64 = 3.0;
-/// A fake starts this far (yd) from the disc. Nearer, the cutter can only go out; further, only in.
-pub const THREATENS_BOTH: std::ops::RangeInclusive<f64> = 12.0..=40.0;
+/// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
+/// go out; further, only in, and the disc is in the air so long that the defender catches up
+/// (#54). From the back of the stack it's better to plant deep, at about 32, than to spend 2 s
+/// running in first. The coach found 38 too far.
+pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=35.0;
+/// On the open side, a cutter plants at least this far (yd) from every teammate (the cut study).
+pub const PLANT_FROM_THE_STACK: f64 = 8.0;
 /// From the fake to the catch, a cutter stays at least this far (yd) from every teammate, so nobody sets a pick.
 pub const CLEAR_OF_THE_STACK: f64 = 4.0;
 /// A cut goes at least this many degrees off straight up or down the field, so there's a side to throw to.
 pub const CUT_ANGLE: f64 = 12.0;
+/// An in cut on the open side is at most this many degrees off straight. Flatter, the defender gets there (the cut study).
+pub const IN_CUT_ANGLE: f64 = 45.0;
 
 /// How often a throw is checked on its way, seconds.
 const TICK: f64 = 0.05;
@@ -76,6 +92,8 @@ pub fn check_rules(playback: &Playback) -> Vec<RuleBreak> {
     breaks.extend(throws.iter().flat_map(|t| receiver_beats_defender_to_disc(playback, t)));
     breaks.extend(throws.iter().filter_map(|t| dump_in_reach(playback, &throws, t)));
     breaks.extend(throws.iter().flat_map(|t| vertical_stack_cut(playback, t)));
+    breaks.extend(defenders_hold_their_ground(&playback.play));
+    breaks.extend(no_picks(playback));
     breaks.extend(everyone_has_a_job(&playback.play));
     breaks
 }
@@ -222,6 +240,12 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
         );
         breaks.push(found(Rule::CutAtAnAngle, vec![], message));
     }
+    // A break-side cut is open because of the side it's on, so where it starts matters less.
+    let open_side = (cut.y > 0.0) == (play.open == OpenSide::Bottom);
+    if open_side && cut.x < 0.0 && angle > IN_CUT_ANGLE {
+        let message = format!("{who} cuts in too flat across the field. Their defender gets to the disc first.");
+        breaks.push(found(Rule::CutAtAnAngle, vec![], message));
+    }
 
     let fake = (i >= 2).then(|| at(i - 1, r) - at(i - 2, r)).filter(|f| f.length() >= A_FAKE && f.dot(cut) < 0.0);
     if fake.is_none() {
@@ -230,14 +254,27 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
         return breaks;
     }
 
-    let away = dist(at(i - 2, r), at(i - 2, play.frames[i - 2].holder));
-    if !THREATENS_BOTH.contains(&away) {
-        let only = if away > *THREATENS_BOTH.end() { "in" } else { "out" };
+    let away = at(i - 1, r).x - at(i - 1, t.thrower).x;
+    if open_side && !PLANT.contains(&away) {
+        let only = if away > *PLANT.end() { "in" } else { "out" };
         let message = format!(
-            "{who} fakes from {} yd away, where they can only cut {only}. The defense knows what's coming.",
+            "{who} plants {} yd downfield, where they can only cut {only}. The defense knows what's coming.",
             one_place(away)
         );
         breaks.push(found(Rule::CutThreatensInAndDeep, vec![], message));
+    }
+
+    let teammate = |p: &PlayerIx| *p != r && play.players[*p].team == Team::O && *p != t.thrower;
+    let at_the_plant = (0..play.players.len())
+        .filter(teammate)
+        .map(|p| (p, dist(at(i - 1, p), at(i - 1, r))))
+        .filter(|&(_, gap)| open_side && gap < PLANT_FROM_THE_STACK)
+        .min_by(|a, b| a.1.total_cmp(&b.1));
+    if let Some((p, gap)) = at_the_plant {
+        let mate = &play.players[p].id;
+        let message = format!("{who} plants {} yd from {mate}. Get further from the stack first.", one_place(gap));
+        breaks.push(found(Rule::CutClearOfTheStack, vec![mate.clone()], message));
+        return breaks;
     }
 
     let mut nearest: Option<(PlayerIx, f64)> = None;
@@ -256,6 +293,66 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
         let mate = &play.players[p].id;
         let message = format!("{who} cuts {} yd from {mate}. That close to the stack, it's a pick.", one_place(gap));
         breaks.push(found(Rule::CutClearOfTheStack, vec![mate.clone()], message));
+    }
+    breaks
+}
+
+/// While nobody throws, a defender whose player stays put stays put too: they don't step out of
+/// the way of someone else's cut (#60). A throw is different, because every defender shifts with
+/// the disc, and so is whoever guards the thrower, who comes in to mark.
+fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
+    let mut breaks = Vec::new();
+    for (step, pair) in play.frames.windows(2).enumerate() {
+        let (from, to) = (&pair[0], &pair[1]);
+        if from.holder != to.holder {
+            continue;
+        }
+        let moved = |p: PlayerIx| dist(from.positions[p], to.positions[p]);
+        for (d, defender) in play.players.iter().enumerate() {
+            let Some(guarded) = defender.guards.filter(|&g| g != to.holder) else { continue };
+            if moved(guarded) < HOLDS && moved(d) >= HOLDS {
+                let (d, o) = (&defender.id, &play.players[guarded].id);
+                breaks.push(RuleBreak {
+                    rule: Rule::DefendersHoldTheirGround,
+                    step: step + 1,
+                    players: vec![d.clone(), o.clone()],
+                    message: format!("{d} moves while {o} stands still. Defenders don't step out of the way."),
+                });
+            }
+        }
+    }
+    breaks
+}
+
+/// A cutter runs around defenders, not through or past the shoulder of one, and a defender chasing
+/// their player doesn't have to dodge anyone else's (#63). Each pair is listed once a step.
+fn no_picks(playback: &Playback) -> Vec<RuleBreak> {
+    let (play, times) = (&playback.play, playback.frame_times());
+    let team = |t: Team| (0..play.players.len()).filter(move |&p| play.players[p].team == t);
+    let mut breaks = Vec::new();
+    for step in 1..play.frames.len() {
+        let moves = |p: PlayerIx| dist(play.frames[step - 1].positions[p], play.frames[step].positions[p]) >= HOLDS;
+        let ticks = ((times[step] - times[step - 1]) / TICK).ceil() as u32;
+        let views: Vec<_> =
+            (0..=ticks).map(|n| playback.evaluate((times[step - 1] + f64::from(n) * TICK).min(times[step]))).collect();
+        for (o, d) in team(Team::O).flat_map(|o| team(Team::D).map(move |d| (o, d))) {
+            if play.players[d].guards == Some(o) || !(moves(o) || moves(d)) {
+                continue;
+            }
+            let gap = views.iter().map(|v| dist(v.players[o].pos, v.players[d].pos)).fold(f64::INFINITY, f64::min);
+            if gap < NO_PICK {
+                let (o, d) = (&play.players[o].id, &play.players[d].id);
+                breaks.push(RuleBreak {
+                    rule: Rule::NoPicks,
+                    step,
+                    players: vec![o.clone(), d.clone()],
+                    message: format!(
+                        "{o} and {d} pass {} yd apart. That's a foul or a pick: go around.",
+                        one_place(gap)
+                    ),
+                });
+            }
+        }
     }
     breaks
 }
@@ -287,7 +384,7 @@ mod tests {
         let mut p = play(&[
             ("O1", None, &[o1, o1, vec2(40.0, 30.0)]),
             ("O7", None, &[vec2(65.0, 20.0), o7, o7]),
-            ("O2", None, &[vec2(80.0, 5.0), vec2(80.0, 5.0), o2]),
+            ("O2", None, &[vec2(70.0, 39.0), vec2(70.0, 39.0), o2]),
             ("D7", Some("O7"), &[vec2(67.0, 22.0), d7, d7]),
         ]);
         p.frames[1].holder = 1;
@@ -350,12 +447,54 @@ mod tests {
 
     #[test]
     fn a_vertical_stack_cut_separates_fakes_and_goes_at_an_angle() {
-        let (clear, out, catch) = (vec2(75.0, 24.0), vec2(80.0, 26.0), vec2(58.0, 33.0));
+        let (clear, out, catch) = (vec2(57.0, 24.0), vec2(61.5, 26.0), vec2(46.0, 31.0));
         assert_eq!(stack_cut([clear, out, catch]), []);
         assert_eq!(stack_cut([clear, clear, catch]), [Rule::CutAfterAFake]);
-        assert_eq!(stack_cut([clear, out, vec2(58.0, 27.0)]), [Rule::CutAtAnAngle]);
-        assert_eq!(stack_cut([vec2(85.0, 24.0), vec2(90.0, 26.0), catch]), [Rule::CutThreatensInAndDeep]);
-        assert_eq!(stack_cut([vec2(72.0, 16.0), vec2(78.0, 18.0), catch]), [Rule::CutClearOfTheStack]);
+        assert_eq!(stack_cut([clear, out, vec2(56.0, 36.0)]), [Rule::CutAtAnAngle]); // too flat
+        // On the break side they can start further out.
+        assert_eq!(stack_cut([vec2(75.0, 13.0), vec2(79.5, 11.5), vec2(66.0, 4.5)]), []);
+        assert_eq!(stack_cut([clear, out, vec2(50.0, 27.0)]), [Rule::CutAtAnAngle]);
+        assert_eq!(stack_cut([vec2(78.0, 24.0), vec2(83.0, 26.0), vec2(50.0, 36.0)]), [Rule::CutThreatensInAndDeep]);
+        assert_eq!(stack_cut([vec2(60.0, 17.0), vec2(65.0, 18.5), catch]), [Rule::CutClearOfTheStack]);
+    }
+
+    #[test]
+    fn a_defender_whose_player_stands_still_holds_their_ground() {
+        let (o1, o6) = (vec2(40.0, 20.0), vec2(70.0, 14.0));
+        let steps_aside = |o6_goes: Vec2, d6_goes: Vec2, thrown: bool| {
+            let d6 = vec2(73.5, 17.5);
+            let mut p = play(&[
+                ("O1", None, &[o1, o1]),
+                ("O6", None, &[o6, o6_goes]),
+                ("D6", Some("O6"), &[d6, d6_goes]),
+                ("O7", None, &[vec2(75.0, 13.0), vec2(69.0, 24.0)]),
+            ]);
+            p.frames[1].holder = if thrown { 3 } else { 0 };
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::DefendersHoldTheirGround)
+        };
+        let aside = vec2(72.0, 17.5);
+        assert!(steps_aside(o6, aside, false));
+        assert!(!steps_aside(o6, vec2(73.5, 17.5), false));
+        assert!(!steps_aside(vec2(68.5, 14.0), aside, false)); // goes with their player
+        assert!(!steps_aside(o6, aside, true)); // shifts with the disc
+    }
+
+    #[test]
+    fn a_cutter_goes_around_other_peoples_defenders() {
+        let (o6, d6, o7) = (vec2(70.0, 14.0), vec2(73.5, 17.5), vec2(75.0, 13.0));
+        let picks = |o7_goes: Vec2, bend: Option<Vec2>, guarded: &'static str| {
+            let mut p =
+                play(&[("O6", None, &[o6, o6]), ("O7", None, &[o7, o7_goes]), ("D6", Some(guarded), &[d6, d6])]);
+            p.frames[1].curves[1] = bend;
+            p.frames[1].duration = 2.0;
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::NoPicks)
+        };
+        let lane = vec2(70.0, 24.0);
+        assert!(picks(lane, None, "O6")); // straight through D6
+        assert!(picks(lane, Some(vec2(-3.0, -2.0)), "O6")); // brushes past D6
+        assert!(!picks(lane, Some(vec2(7.5, 2.5)), "O6")); // around D6
+        assert!(!picks(lane, None, "O7")); // their own defender can be close
+        assert!(!picks(o7, None, "O6")); // nobody runs
     }
 
     #[test]

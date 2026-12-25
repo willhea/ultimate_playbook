@@ -12,8 +12,8 @@ const deep = (step: Partial<StepScript>): PlayScript => ({ ...underThenDeep, ste
 const oldHuck = scriptPlay({
   ...underThenDeep,
   steps: [
-    underThenDeep.steps[0],
-    { ...underThenDeep.steps[2], runs: { O7: { x: 55, y: 28 } } },
+    { name: 'O7 separates', notes: '', duration: 1.8, runs: { O7: { x: 76.5, y: 23.9 } } },
+    { name: 'O7 cuts in', notes: '', duration: 4, runs: { O7: { x: 55, y: 28 } }, throwTo: 'O7', throw: { pace: 'normal' } },
     { name: 'O6 goes deep', notes: '', duration: 3.8, runs: { O6: { x: 93, y: 22 } }, throwTo: 'O6', throw: { pace: 'huck' }, throwBend: { x: -2, y: 5 } },
   ],
 });
@@ -49,6 +49,11 @@ const TO_REBUILD = [
 ];
 
 describe('the playbook keeps the rules', () => {
+  // Also for the plays still to be rebuilt.
+  it('nobody runs through a defender or sets a pick', () => {
+    expect(examplePlays.flatMap((script) => breaksOf(scriptPlay(script), 'no-picks'))).toEqual([]);
+  });
+
   for (const script of examplePlays) {
     const waiting = TO_REBUILD.includes(script.title);
     it(`${script.title}: ${waiting ? 'still to be rebuilt' : 'keeps every rule'}`, () => {
