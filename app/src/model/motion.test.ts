@@ -5,8 +5,8 @@ import { createPlay } from './defaults';
 import { addStep, movePlayer, setFacing, setTiming, updateFrame } from './edit';
 import { evaluate, frameTimes, staticFacing } from './engine';
 import { angleDiff, angleTo, dist } from './geometry';
-import { join, PLANT_RAMP, profile, speedAt, START_RAMP, stepMotion, travelled } from './motion';
 import { anyPlay } from '../test/arbitraries';
+import { join, stepMotion } from '../test/motion';
 
 /** O7 runs `first` in step 1 and `second` in step 2, from (70, 20), each step 2 s. */
 function twoLegs(first: { x: number; y: number }, second: { x: number; y: number }): Play {
@@ -53,13 +53,12 @@ describe('motion through a step', () => {
     expect(atJoin[2]).toBeLessThan(atJoin[1]);
     expect(atJoin[2]).toBeGreaterThan(0); // never a dead stop unless the play stops
     // The plant is quick: back at full speed soon after.
-    expect(speed(square, 2 + PLANT_RAMP + 0.01)).toBeGreaterThan(0.95 * speed(square, 3));
+    expect(speed(square, 2.31)).toBeGreaterThan(0.95 * speed(square, 3));
   });
 
   it('takes longer to get going from standing than to drive out of a plant', () => {
     const play = twoLegs({ x: 80, y: 20 }, { x: 80, y: 30 });
-    expect(profile(play, 1, 'O7').ta).toBe(START_RAMP);
-    expect(profile(play, 2, 'O7').ta).toBe(PLANT_RAMP);
+    expect(stepMotion(play, 1, 'O7').profile.ta).toBeGreaterThan(1.5 * stepMotion(play, 2, 'O7').profile.ta);
   });
 
   it('faces where they run while running on through a step, and turns to look on a hard plant', () => {
@@ -76,45 +75,9 @@ describe('motion through a step', () => {
   });
 });
 
+// engine/src/motion.rs also checks, for any play, that every run is covered exactly in its
+// time and that nobody's speed changes in an instant.
 describe('motion, for any play', () => {
-  it('covers each path exactly in the step’s time, never going backwards', () => {
-    fc.assert(
-      fc.property(anyPlay, (play) => {
-        for (let i = 1; i < play.frames.length; i++) {
-          for (const p of play.players) {
-            const { profile: prof, main: l } = stepMotion(play, i, p.id);
-            expect(travelled(prof, l.duration)).toBeCloseTo(l.length, 6);
-            expect(prof.vc).toBeGreaterThanOrEqual(0);
-            let last = 0;
-            for (let k = 1; k <= 20; k++) {
-              const s = travelled(prof, (l.duration * k) / 20);
-              expect(s).toBeGreaterThanOrEqual(last - 1e-9);
-              last = s;
-            }
-          }
-        }
-      }),
-      { numRuns: 60 },
-    );
-  });
-
-  it('never changes speed in an instant: each step starts at the speed the last one ended', () => {
-    fc.assert(
-      fc.property(anyPlay, (play) => {
-        for (let k = 1; k < play.frames.length - 1; k++) {
-          for (const p of play.players) {
-            const end = profile(play, k, p.id);
-            const next = stepMotion(play, k + 1, p.id);
-            // A defender reacting late starts the step still running the old way.
-            const startSpeed = next.overrun ? next.overrun.speed : next.delay > 0 ? 0 : speedAt(next.profile, 0);
-            expect(speedAt(end, end.duration)).toBeCloseTo(startSpeed, 9);
-          }
-        }
-      }),
-      { numRuns: 60 },
-    );
-  });
-
   it('reaches every step on time', () => {
     fc.assert(
       fc.property(anyPlay, (play) => {
