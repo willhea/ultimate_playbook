@@ -1265,7 +1265,7 @@ input[type='range'] {
 }
 
 .watch-stage .field-watch {
-  width: min(100%, 56vh * var(--shape));
+  width: min(100%, 52vh * var(--shape));
   aspect-ratio: var(--shape);
   margin: 0 auto;
 }

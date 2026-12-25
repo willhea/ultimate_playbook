@@ -77,7 +77,7 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             view={view}
             viewBox={look.full ? fullWidthView(play) : fitView(play)}
             radius={look.radius}
-            upright={look.upright}
+            upright={look.upright && matchMedia('(orientation: portrait) and (max-width: 760px)').matches}
             editIndex={null}
             selectedId={null}
             showRoutes
