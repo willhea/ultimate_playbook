@@ -7,10 +7,12 @@ import { useMemo, useState } from 'react';
 import { evaluate, totalDuration } from '../model/engine';
 import { fitView } from '../model/view';
 import { usePlayback } from '../state/usePlayback';
-import { compare, comparePlay, type Topic } from '../plays/compare';
+import { compare, comparePlay, THROWS, type Topic } from '../plays/compare';
 import { Field } from './Field';
 import { Icon } from './Icon';
+import { ThrowSide } from './ThrowSide';
 
+const LONGEST_THROW = Math.max(...THROWS.map((t) => t.yards));
 const SPEEDS = [1, 0.5, 0.25];
 
 export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) {
@@ -87,10 +89,11 @@ export function Compare({ topic, slug }: { topic: Topic; slug: string | null }) 
               editIndex={null}
               selectedId={null}
               showRoutes
-              showForce
+              showForce={topic !== 'throws'}
               time={playback.time}
               className="field-compare"
             />
+            {topic === 'throws' && <ThrowSide play={v.play} view={evaluate(v.play, playback.time)} length={LONGEST_THROW} />}
             {v.result && <p className="compare-result">{v.result}</p>}
           </li>
         ))}

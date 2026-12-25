@@ -4,20 +4,24 @@
  * &play=<playbook slug> to compare another play):
  * - defense: defender timing (decision #26), each reaction time and chasing speed in COMPARE;
  * - release: when the throw goes up (decision #36), released late as the plays are now,
- *   or a lead pass released on the plant at each pace.
+ *   or a lead pass released on the plant at each pace;
+ * - throws: how the disc flies, one example of each kind of throw (decision #42), seen from
+ *   above and from the side. These are bare throws, so &play= doesn't apply.
  */
 import type { Play } from '../model/types';
 import { COMPARE, DEFENSE } from '../model/defense';
 import { withDefense } from '../model/defenders';
 import { catchAt, evaluate, frameTimes, throwFlight } from '../model/engine';
 import { dist } from '../model/geometry';
-import { leadOnThePlant, PACE_SPEED, type ThrowPace } from '../model/throws';
+import { createPlay } from '../model/defaults';
+import { addStep, setHolder, updateFrame } from '../model/edit';
+import { leadOnThePlant, PACE_SPEED, shapeThrow, type ThrowPace, type ThrowWords } from '../model/throws';
 import { scriptPlay } from './script';
 import { underThenDeep } from './vertical';
 import { playbook } from './index';
 
-export type Topic = 'defense' | 'release';
-const TOPICS: Topic[] = ['defense', 'release'];
+export type Topic = 'defense' | 'release' | 'throws';
+const TOPICS: Topic[] = ['defense', 'release', 'throws'];
 
 export interface Variant {
   /** A letter to name it by: A, B, C along the first row, then D, E, F. */
@@ -88,6 +92,7 @@ const letter = (n: number) => String.fromCharCode(65 + n);
 const listed = (items: string[]) => items.join(', ').replace(/, ([^,]*)$/, ' or $1');
 
 export function compare(topic: Topic, base: Play): Comparison {
+  if (topic === 'throws') return compareThrows();
   return topic === 'release' ? compareRelease(base) : compareDefense(base);
 }
 
@@ -160,5 +165,45 @@ export function compareRelease(base: Play): Comparison {
       'Say which looks right and its letter. If it’s one released on the plant, that becomes the default for new plays.',
     focus: [thrower, receiver, defender].filter((id): id is string => !!id),
     variants,
+  };
+}
+
+/** One example of each kind of throw: how far, and how long it's in the air (s), from a simulation of disc flight. */
+export const THROWS: { title: string; detail: string; words: ThrowWords; yards: number; hang: number }[] = [
+  { title: 'Outside-in flick', detail: 'bows right, comes back left', words: { kind: 'flick', shape: 'oi' }, yards: 17, hang: 1.2 },
+  { title: 'Inside-out flick', detail: 'bows left, comes back right', words: { kind: 'flick', shape: 'io' }, yards: 17, hang: 1.2 },
+  { title: 'Backhand', detail: 'the mirror of an outside-in flick', words: { kind: 'backhand', shape: 'oi' }, yards: 17, hang: 1.2 },
+  { title: 'Flick huck', detail: 'long, curving most at the end', words: { kind: 'flick', shape: 'big' }, yards: 40, hang: 2.8 },
+  { title: 'Hammer', detail: 'out to the left, drops back right', words: { kind: 'overhead', shape: 'oi' }, yards: 27, hang: 2.1 },
+  { title: 'Scoober', detail: 'a short, soft overhead', words: { kind: 'overhead', shape: 'oi' }, yards: 15, hang: 1.7 },
+];
+/** Every throw goes up this long into its play, so they leave together. */
+const WIND_UP = 0.6;
+
+/** O1 throws straight downfield to O7, who stands and waits. Nobody else is on the field. */
+export function bareThrow(words: ThrowWords, yards: number, hang: number): Play {
+  let play = createPlay('A throw');
+  play = { ...play, stack: undefined, players: play.players.filter((p) => p.id === 'O1' || p.id === 'O7') };
+  const { O1 } = play.frames[0].positions;
+  play = { ...play, frames: [{ ...play.frames[0], positions: { O1, O7: { x: O1.x + yards, y: O1.y } } }] };
+  const duration = WIND_UP + hang;
+  play = updateFrame(setHolder(addStep(play, 0), 1, 'O7'), 1, { duration, release: WIND_UP / duration });
+  return shapeThrow(play, 1, words);
+}
+
+export function compareThrows(): Comparison {
+  return {
+    topic: 'throws',
+    eyebrow: 'How the disc flies · decision #42',
+    title: 'Six throws',
+    intro:
+      'One example of each throw by a right-handed thrower, from above and then from the side. They all leave the hand together. ' +
+      'Watch which way each one bends, how late it curves, how high it goes and how it slows down. ' +
+      'Say the letter of any that looks wrong, and what a real one does. The hammer and scoober are the least certain.',
+    focus: ['O1', 'O7'],
+    variants: THROWS.map((t, k) => {
+      const play = bareThrow(t.words, t.yards, t.hang);
+      return { key: letter(k), title: t.title, detail: t.detail, play, result: `${t.yards} yd, ${t.hang} s in the air`, current: false };
+    }),
   };
 }
