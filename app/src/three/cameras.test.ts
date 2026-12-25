@@ -6,7 +6,7 @@ import { buildTrack, sampleAt } from './track';
 const names: CameraName[] = ['free', 'behind', 'sideline', 'cutter'];
 
 describe('the cameras', () => {
-  const plays = buildExamplePlays().map(buildTrack);
+  const plays = buildExamplePlays().map((p) => buildTrack(p));
 
   it.each([
     ['a computer', 16 / 9],

@@ -61,7 +61,9 @@ continue in a fresh session with no other context. Update it when a step lands.
       cutter" cameras~~ (built). Both cut to the next player at a catch;
    3. ~~3D in the editor (it keeps your angle while you edit; players are still moved on the
       board), and links that open straight in 3D (`&view=3d`, "Open in 3D" when sharing)~~ (built);
-   4. tilt the disc like the flight simulation, once the new disc flight is in.
+   4. ~~the disc turns as it flies~~ (built): flicks and backhands lean into their curve, more as
+      they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
+      has a green print and the underside is yellow, so you can tell which way up it is.
 4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
@@ -322,7 +324,7 @@ key and a budget, and the app must stay complete without AI (decision #33).
 - **Commands** (run in `app/`): `npm run check` before every push. It runs lint, types, the engine's checks, unit tests and browser tests. They need Rust; `engine/rust-toolchain.toml` installs the right version. `npm run screenshots` saves pictures to `screenshots/` for checking plays by eye; look at them after changing a play. `npm run test:mutation` runs Stryker (about 10 min, report in `reports/mutation/`).
 - **Playwright is pinned to 1.56.1** because that version matched the Chromium pre-installed in cloud sessions (`/opt/pw-browsers/chromium-1194`). **Since late October 2026 cloud sessions have Chromium 1243 instead,** which Playwright 1.56.1 doesn't look for. `playwright.config.ts` uses `/opt/pw-browsers/chromium` directly when it exists (not in CI), so local browser tests and screenshots still work. CI runs browser tests in the `mcr.microsoft.com/playwright:v1.56.1-noble` container, because GitHub's `ubuntu-latest` (26.04) can't install Playwright 1.56's browser. If you upgrade Playwright, update both.
 - **3D view** (`src/three/`, three.js). It loads only when someone picks 3D, so the board stays quick to open.
-  - Only `track.ts` calls the animation engine. The disc's path, timing and height come from the engine; the 3D view adds only its tilt, worked out from how sharply the path curves.
+  - Only `track.ts` calls the animation engine. The disc's path, timing and height, and how a hammer or scoober turns over, come from the engine. The 3D view adds the lean of a flick or backhand (how much comes from the sharpest part of the curve, how it builds from a flight simulation) and the overhead release height.
   - Running strides are counted by distance covered, so feet don't slide and scrubbing matches playing.
   - Test machines have no graphics card, so Playwright starts Chromium with `--enable-unsafe-swiftshader`. `npm run screenshots` saves `*-3d-step-N.png`.
 - **TypeScript is 6.0**, not 7, because `typescript-eslint` doesn't support 7 yet.

@@ -7,7 +7,7 @@
  */
 import { evaluate, frameTimes, throwFlight, totalDuration } from '../model/engine';
 import { forceView, holderAt, type ForceView } from '../model/force';
-import type { Play, Vec } from '../model/types';
+import type { Play, ThrowKind, Vec } from '../model/types';
 
 const HZ = 60;
 /** A very long play gets fewer samples per second instead of more memory. */
@@ -38,8 +38,8 @@ export interface Throw {
   /** Seconds into the play. */
   release: number;
   arrive: number;
-  /** A flick is drawn back on the right, a backhand across the body. */
-  kind: 'flick' | 'backhand';
+  /** A flick is drawn back on the right, a backhand across the body; a hammer and a scoober go up overhead. */
+  kind: ThrowKind;
   /** Unit vector from the thrower toward the catch. */
   dir: Vec;
 }
@@ -49,7 +49,10 @@ export interface Sample {
   disc: Vec & {
     height: number;
     inFlight: boolean;
-    /** Which way the disc is tipped, and how steeply (radians): toward the inside of its curve. */
+    /**
+     * Which way the top of the disc is tipped, and how far (radians): a lean toward the inside
+     * of its curve, or for a hammer or a scoober all the way over. A half turn is upside down.
+     */
     bank: Vec;
   };
   holder: string | null;
@@ -79,7 +82,7 @@ export function buildTrack(play: Play): Track {
 
   const samples: Sample[] = views.map((v) => ({
     bodies: {},
-    disc: { x: v.disc.pos.x, y: v.disc.pos.y, height: HAND_HEIGHT + v.disc.height * PEAK, inFlight: v.disc.inFlight, bank: { x: 0, y: 0 } },
+    disc: { x: v.disc.pos.x, y: v.disc.pos.y, height: HAND_HEIGHT + v.disc.height * PEAK, inFlight: v.disc.inFlight, bank: v.disc.tilt ?? { x: 0, y: 0 } },
     holder: holderAt(play, v),
     force: forceView(play, v),
   }));
@@ -114,11 +117,25 @@ export function buildTrack(play: Play): Track {
   const throws = findThrows(play, times, samples, rate);
   for (const h of throws) {
     const [first, last] = flightOf(h, rate);
-    // Look an eighth of a second each way, staying inside the flight.
+    if (isOverhead(h.kind)) {
+      for (let k = first; k <= last; k++) {
+        // The engine says how it turns over; only where it leaves the hand is added here.
+        samples[k].disc.height += OVERHEAD_LIFT * Math.min(1, Math.max(0, (h.arrive - k / rate) / (h.arrive - h.release)));
+      }
+      continue;
+    }
+    // Look an eighth of a second each way, over the part of the flight where the curve is steady.
     const reach = Math.max(1, Math.min(Math.round(rate / 8), Math.floor((last - first) / 2)));
+    const left = { x: h.dir.y, y: -h.dir.x };
+    let most = 0;
+    for (let c = first + Math.max(reach, Math.round((last - first) * 0.2)); c <= last - reach; c++) {
+      const bank = bankFor(samples[at(c - reach)].disc, samples[at(c)].disc, samples[at(c + reach)].disc, (2 * reach) / rate);
+      const lean = Math.hypot(bank.x, bank.y) * Math.sign(bank.x * left.x + bank.y * left.y);
+      if (Math.abs(lean) > Math.abs(most)) most = lean;
+    }
     for (let k = first; k <= last; k++) {
-      const c = Math.min(Math.max(k, first + reach), last - reach);
-      samples[k].disc.bank = bankFor(samples[at(c - reach)].disc, samples[at(c)].disc, samples[at(c + reach)].disc, (2 * reach) / rate);
+      const lean = most * leanSoFar(Math.min(1, Math.max(0, (k / rate - h.release) / (h.arrive - h.release))), h.arrive - h.release);
+      samples[k].disc.bank = { x: left.x * lean, y: left.y * lean };
     }
   }
   return { play, samples, rate, duration, times, throws };
@@ -127,9 +144,14 @@ export function buildTrack(play: Play): Track {
 /** The samples in which a throw is in the air, first and last. */
 const flightOf = (h: Throw, rate: number): [number, number] => [Math.ceil(h.release * rate), Math.max(Math.ceil(h.release * rate), Math.floor(h.arrive * rate))];
 
+export const isOverhead = (kind: ThrowKind): boolean => kind === 'hammer' || kind === 'scoober';
+
+/** How much higher than a flick a hammer or a scoober is let go: about 2.2 yd up. */
+export const OVERHEAD_LIFT = 1.08;
+
 /** Yards per second, per second. */
 const GRAVITY = 10.7;
-const MAX_BANK = (50 * Math.PI) / 180;
+const MAX_BANK = (60 * Math.PI) / 180;
 
 /**
  * A disc curves because it's tilted: its lift holds it up and pulls it sideways at once.
@@ -142,6 +164,21 @@ export function bankFor(from: Vec, middle: Vec, to: Vec, seconds: number): Vec {
   const sideways = pull.x * across.x + pull.y * across.y; // speeding up or slowing down isn't a curve
   const angle = Math.max(-MAX_BANK, Math.min(MAX_BANK, Math.atan2(sideways, GRAVITY)));
   return { x: across.x * angle, y: across.y * angle };
+}
+
+/**
+ * How much of its full lean a flick or backhand has, `v` of the way through `seconds` in the air.
+ * From a flight simulation: a short throw leaves the hand already leaning, a huck leaves nearly
+ * flat, and both keep tipping over until the catch, fastest at first.
+ */
+export function leanSoFar(v: number, seconds: number): number {
+  const start = 0.65 - 0.6 * Math.min(1, Math.max(0, (seconds - 1.2) / 1.6));
+  return start + (1 - start) * (1 - (1 - v) ** 2);
+}
+
+/** For a play that doesn't say: a right-handed thrower forced home flicks, and forced away throws backhands (decisions #8, #9, #38). */
+function guessKind(play: Play): ThrowKind {
+  return (play.open ?? 'bottom') === 'bottom' ? 'flick' : 'backhand';
 }
 
 function findThrows(play: Play, times: number[], samples: Sample[], rate: number): Throw[] {
@@ -158,9 +195,7 @@ function findThrows(play: Play, times: number[], samples: Sample[], rate: number
     const b = sampleAt({ samples, rate }, arrive).bodies[to].pos;
     const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const dir = { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
-    // A right-handed thrower forced home flicks, and forced away throws backhands (decisions #8, #9, #38).
-    const kind = (play.open ?? 'bottom') === 'bottom' ? 'flick' : 'backhand';
-    throws.push({ step: i, from, to, release, arrive, kind, dir });
+    throws.push({ step: i, from, to, release, arrive, kind: flight.kind ?? guessKind(play), dir });
   }
   return throws;
 }
