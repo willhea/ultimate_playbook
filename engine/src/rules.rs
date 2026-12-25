@@ -60,8 +60,9 @@ pub const IN_THE_STACK: f64 = 10.0;
 pub const A_FAKE: f64 = 3.0;
 /// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
 /// go out; further, only in, and the disc is in the air so long that the defender catches up
-/// (#54). The cut study says to aim for 14 to 22; 12 to 26 covers the middle half of real throw speeds.
-pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=26.0;
+/// (#54). The far edge is loose on purpose: from the back of the stack it's better to plant deep,
+/// at 35 to 38, than to spend 2 s running in first.
+pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=40.0;
 /// On the open side, a cutter plants at least this far (yd) from every teammate (the cut study).
 pub const PLANT_FROM_THE_STACK: f64 = 8.0;
 /// From the fake to the catch, a cutter stays at least this far (yd) from every teammate, so nobody sets a pick.
@@ -382,7 +383,7 @@ mod tests {
         // On the break side they can start further out.
         assert_eq!(stack_cut([vec2(75.0, 13.0), vec2(79.5, 11.5), vec2(66.0, 4.5)]), []);
         assert_eq!(stack_cut([clear, out, vec2(50.0, 27.0)]), [Rule::CutAtAnAngle]);
-        assert_eq!(stack_cut([vec2(75.0, 24.0), vec2(80.0, 26.0), vec2(50.0, 36.0)]), [Rule::CutThreatensInAndDeep]);
+        assert_eq!(stack_cut([vec2(78.0, 24.0), vec2(83.0, 26.0), vec2(50.0, 36.0)]), [Rule::CutThreatensInAndDeep]);
         assert_eq!(stack_cut([vec2(60.0, 17.0), vec2(65.0, 18.5), catch]), [Rule::CutClearOfTheStack]);
     }
 
