@@ -25,7 +25,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
       decisions #40–#42), the model for the other plays:
       - **Rules** (`engine/src/rules.rs`), checked in tests and by `npm run play`: a throw stays
-        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The three horizontal plays are still listed in
         `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
       - **Disc flight** (`engine/src/flight.rs`): slows down, curves late.
       - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
@@ -58,8 +58,14 @@ continue in a fresh session with no other context. Update it when a step lands.
       out to the near corner, for an easy throw. Four new rules check it for vertical stack cuts.
       The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
 
-   **Next:** the other three vertical plays the same way, with the same formula and easy throws. Keep to the basics
-   (#43). Still open with the coach: the amount of curve, the hammer and scoober, and the release letter.
+   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51–#53):
+      cuts follow the formula, everyone has a job, and each play ends with the handlers and the stack moved up to the new
+      disc. All four vertical plays keep every rule. The dump rule now leaves out a player who
+      has already moved the disc on with a short pass, as in the dump and swing.
+
+   **Next:** the coach's corrections to those three. Then the horizontal plays, which have
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
+   curve, the hammer and scoober, and the release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
