@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { Play } from './types';
 import { createPlay } from './defaults';
-import { addStep, movePlayer, setFacing, updateFrame } from './edit';
+import { addStep, movePlayer, setFacing, setTiming, updateFrame } from './edit';
 import { evaluate, frameTimes, staticFacing } from './engine';
 import { angleDiff, angleTo, dist } from './geometry';
 import { join, PLANT_RAMP, profile, speedAt, START_RAMP, stepMotion, travelled } from './motion';
@@ -124,5 +124,39 @@ describe('motion, for any play', () => {
       }),
       { numRuns: 30 },
     );
+  });
+});
+
+describe('running for part of a step', () => {
+  const run = (window: { start: number; end: number } | null) => {
+    const base = scriptedRun();
+    return window ? setTiming(base, 1, 'O5', window) : base;
+  };
+  function scriptedRun() {
+    let play = addStep(createPlay('T'), 0);
+    play = updateFrame(play, 1, { duration: 4 });
+    const from = play.frames[0].positions.O5;
+    return movePlayer(play, 1, 'O5', { x: from.x, y: from.y - 8 });
+  }
+  const at = (play: Play, id: string, t: number) => evaluate(play, t).players[id].pos;
+
+  it('waits, runs, then stands where they end up', () => {
+    const play = run({ start: 0.25, end: 0.75 });
+    const [a, b] = [play.frames[0].positions.O5, play.frames[1].positions.O5];
+    expect(at(play, 'O5', 0.95)).toEqual(a);
+    expect(dist(at(play, 'O5', 2), a)).toBeGreaterThan(2);
+    expect(dist(at(play, 'O5', 3.05), b)).toBeLessThan(1e-6);
+  });
+
+  it('brings their defender along, a reaction later', () => {
+    const play = run({ start: 0.5, end: 1 });
+    expect(at(play, 'D5', 2.2)).toEqual(play.frames[0].positions.D5);
+    expect(dist(at(play, 'D5', 3.4), play.frames[0].positions.D5)).toBeGreaterThan(1);
+  });
+
+  it('is unchanged for everyone who runs the whole step', () => {
+    const whole = run(null);
+    const timed = setTiming(whole, 1, 'O5', { start: 0, end: 1 });
+    for (const t of [0.5, 1.7, 3]) expect(dist(at(whole, 'O5', t), at(timed, 'O5', t))).toBeLessThan(1e-9);
   });
 });

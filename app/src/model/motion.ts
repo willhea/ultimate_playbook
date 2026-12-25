@@ -19,7 +19,7 @@
  * automatic defenders assume (their paths are built point for point against their
  * player's). Pure functions, cached per play (plays are never changed in place).
  */
-import type { Frame, Play, Vec } from './types';
+import type { Frame, Play, RunWindow, Vec } from './types';
 import { add, angleDiff, angleLerp, angleOfVec, clamp, controlPoint, dist, polar, quad, quadDeriv, sub } from './geometry';
 import { defenseOf } from './defense';
 
@@ -106,12 +106,41 @@ export function makeLeg(p0: Vec, c: Vec, p1: Vec, duration: number): Leg {
   return { p0, c, p1, length, duration };
 }
 
-/** Player `id`'s path in step i (from frame i − 1 to frame i), as drawn. */
+/** The whole step. */
+const WHOLE: RunWindow = { start: 0, end: 1 };
+
+/**
+ * When player `id` runs within a step. A defender follows their player's timing, a
+ * reaction later at the end; a defender marking (their player has the disc) doesn't.
+ */
+export function runWindow(frames: Frame[], i: number, id: string, guarded: string | null, reaction: number): RunWindow {
+  const f = frames[i];
+  const own = f.timing?.[id];
+  if (own) return own;
+  const theirs = guarded ? f.timing?.[guarded] : undefined;
+  if (!theirs) return WHOLE;
+  return { start: theirs.start, end: Math.min(1, theirs.end + (f.duration > 0 ? reaction / f.duration : 0)) };
+}
+
+function windowOf(play: Play, i: number, id: string): RunWindow {
+  if (!play.frames[i].timing) return WHOLE;
+  const player = play.players.find((p) => p.id === id);
+  return runWindow(play.frames, i, id, player?.guards ?? null, defenseOf(play).reaction);
+}
+
+/** Whether player `id` waits before running, and finishes early, in step i. */
+export function partOfStep(play: Play, i: number, id: string): { waits: boolean; early: boolean } {
+  const w = windowOf(play, i, id);
+  return { waits: w.start > 0, early: w.end < 1 };
+}
+
+/** Player `id`'s path in step i (from frame i − 1 to frame i), as drawn, in the time they run it. */
 export function leg(play: Play, i: number, id: string): Leg {
   return cached(play, `leg ${i} ${id}`, () => {
     const p0 = play.frames[i - 1].positions[id];
     const p1 = play.frames[i].positions[id];
-    return makeLeg(p0, controlPoint(p0, p1, play.frames[i].curves[id]), p1, play.frames[i].duration);
+    const w = windowOf(play, i, id);
+    return makeLeg(p0, controlPoint(p0, p1, play.frames[i].curves[id]), p1, play.frames[i].duration * (w.end - w.start));
   });
 }
 
@@ -175,6 +204,8 @@ export function chases(frames: Frame[], i: number, defender: string, guarded: st
   const gap = sub(d0, run.p0);
   const heading = polar(legDirection(run, 0), 1);
   if (gap.x * heading.x + gap.y * heading.y > 0) return false;
+  // Someone who waited first is starting from standing, whatever they did before.
+  if ((frames[i].timing?.[guarded]?.start ?? 0) > 0) return true;
   const before = i > 1 ? frameLeg(frames, i - 1, guarded) : null;
   return !before || !moves(before) || turnBetween(before, run) > PLANT_TURN;
 }
@@ -207,7 +238,7 @@ function reactionIn(play: Play, i: number, id: string): number {
   const player = play.players.find((p) => p.id === id);
   if (!player || player.team !== 'D' || !player.guards) return 0;
   if (!moves(leg(play, i, id)) || !chases(play.frames, i, id, player.guards)) return 0;
-  return reactionTime(defenseOf(play).reaction, play.frames[i].duration);
+  return reactionTime(defenseOf(play).reaction, leg(play, i, id).duration);
 }
 
 const NOWHERE = makeLeg({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, 0);
@@ -235,17 +266,20 @@ function track(play: Play, id: string): Track {
   return cached(play, `track ${id}`, () => {
     const n = play.frames.length;
     const base = play.frames.map((_, i) => (i > 0 ? leg(play, i, id) : NOWHERE));
-    const delay = play.frames.map((_, i) => (i > 0 ? reactionIn(play, i, id) : 0));
+    // Seconds a player waits before they run (or, for a defender, before their player does).
+    const wait = play.frames.map((f, i) => (i > 0 ? windowOf(play, i, id).start * f.duration : 0));
+    const early = play.frames.map((_, i) => i > 0 && windowOf(play, i, id).end < 1);
+    const delay = play.frames.map((_, i) => (i > 0 ? wait[i] + reactionIn(play, i, id) : 0));
     const joins: Join[] = play.frames.map(() => STANDING);
     // A defender stepping up to mark gets there as fast as they can, then holds it.
     const mains: Leg[] = base.map((b, i) =>
       i > 0 && moves(b) && marking(play, i, id) ? makeLeg(b.p0, b.c, b.p1, Math.min(b.duration, START_RAMP + b.length / MARK_HUSTLE)) : b,
     );
-    const holds = (k: number) => mains[k].duration < base[k].duration;
+    const holds = (k: number) => early[k] || (delay[k] === wait[k] && mains[k].duration < base[k].duration);
     const overruns: StepMotion['overrun'][] = play.frames.map(() => null);
     const startSpeed = (i: number) => (delay[i] > 0 ? 0 : joins[i - 1].speed);
     const planted = (i: number) => overruns[i] !== null;
-    const reacting = (k: number) => k + 1 < n && delay[k + 1] > 0;
+    const reacting = (k: number) => k + 1 < n && delay[k + 1] > 0 && wait[k + 1] === 0;
 
     /** The run itself in step i, given how fast the player comes into it. */
     const remake = (i: number) => {
@@ -254,14 +288,14 @@ function track(play: Play, id: string): Track {
       const v = joins[i - 1].speed;
       const from = v > 0 ? add(b.p0, polar(joins[i - 1].dir, (v * delay[i]) / 2)) : b.p0;
       overruns[i] = v > 0 ? { from: b.p0, dir: joins[i - 1].dir, speed: v } : null;
-      mains[i] = makeLeg(from, controlPoint(from, b.p1, play.frames[i].curves[id]), b.p1, b.duration - delay[i]);
+      mains[i] = makeLeg(from, controlPoint(from, b.p1, play.frames[i].curves[id]), b.p1, Math.min(mains[i].duration, b.duration - (delay[i] - wait[i])));
     };
     /** The fastest a player can pass through frame k and still finish both legs on time. */
     const cap = (k: number) => MAX_JOIN_RATIO * (reacting(k) ? average(mains[k]) : Math.min(average(mains[k]), average(mains[k + 1])));
 
     const settle = (k: number, steady: boolean): Join => {
       const a = mains[k];
-      if (!moves(a) || holds(k)) return STANDING;
+      if (!moves(a) || holds(k) || wait[k + 1] > 0) return STANDING;
       if (reacting(k)) {
         // Reading the plant late: no plant here, just carry on.
         const target = steady ? shape(a, startSpeed(k), joins[k].speed, planted(k)).vc : average(a);
@@ -298,7 +332,7 @@ function track(play: Play, id: string): Track {
               overrun: overruns[i],
               main: mains[i],
               profile: shape(mains[i], startSpeed(i), i < n - 1 ? joins[i].speed : 0, planted(i)),
-              duration: base[i].duration,
+              duration: play.frames[i].duration,
             },
     );
     return { joins, steps };

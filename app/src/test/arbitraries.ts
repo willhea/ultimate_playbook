@@ -2,7 +2,7 @@
 import fc from 'fast-check';
 import type { Play, Vec } from '../model/types';
 import { createPlay } from '../model/defaults';
-import { addStep, movePlayer, setCurve, setFacing, setHolder, setThrowCurve, updateFrame } from '../model/edit';
+import { addStep, movePlayer, setCurve, setFacing, setHolder, setThrowCurve, setTiming, updateFrame } from '../model/edit';
 
 const OFFENSE = ['O1', 'O2', 'O3', 'O4', 'O5', 'O6', 'O7'];
 const EVERYONE = [...OFFENSE, 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7'];
@@ -24,6 +24,7 @@ export interface StepScript {
   throwTo: string | null;
   throwBend: Vec | null;
   facing: { player: string; angle: number } | null;
+  timing: { player: string; start: number; end: number } | null;
 }
 
 export const stepScript: fc.Arbitrary<StepScript> = fc.record({
@@ -38,6 +39,10 @@ export const stepScript: fc.Arbitrary<StepScript> = fc.record({
   facing: fc.option(fc.record({ player: fc.constantFrom(...EVERYONE), angle: fc.double({ min: 0, max: 359, noNaN: true }) }), {
     nil: null,
   }),
+  timing: fc.option(
+    fc.record({ player: fc.constantFrom(...EVERYONE), start: fc.double({ min: 0, max: 0.5, noNaN: true }), end: fc.double({ min: 0.7, max: 1, noNaN: true }) }),
+    { nil: null },
+  ),
 });
 
 /** Build a play from scripted steps, using the same edit operations the UI uses. */
@@ -55,6 +60,7 @@ export function buildPlay(steps: StepScript[]): Play {
       play = setHolder(play, i, s.throwTo);
       if (s.throwBend) play = setThrowCurve(play, i, s.throwBend);
     }
+    if (s.timing) play = setTiming(play, i, s.timing.player, { start: s.timing.start, end: s.timing.end });
     if (s.facing) play = setFacing(play, i, s.facing.player, s.facing.angle);
   });
   return play;

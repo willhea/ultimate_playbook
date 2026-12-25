@@ -5,6 +5,7 @@
  */
 import type { Play, Vec } from '../model/types';
 import { playLink } from '../model/share';
+import { checkRules } from '../model/rules';
 import { validatePlay, type Issue } from '../model/validate';
 import { scriptPlay, type PlayScript, type Run, type StepScript } from './script';
 import { THROW_KINDS, THROW_PACES, THROW_SHAPES } from '../model/throws';
@@ -95,7 +96,11 @@ export function parseScript(text: string): ParsedScript {
             const bent = isObject(run) && 'to' in run;
             const problem = bent ? spotProblem(run.to) : spotProblem(run);
             if (problem) errors.push(`${where}: ${id} runs to a spot: ${problem}.`);
-            else if (bent && !isVec(run.bend)) errors.push(`${where}: ${id}'s "bend" is { "x", "y" }.`);
+            else if (bent) {
+              if (run.bend !== undefined && !isVec(run.bend)) errors.push(`${where}: ${id}'s "bend" is { "x", "y" }.`);
+              for (const key of ['start', 'finish'])
+                if (run[key] !== undefined && !(isNumber(run[key]) && run[key] >= 0)) errors.push(`${where}: ${id}'s "${key}" is seconds into the step.`);
+            }
           }
       }
       if (step.throwTo !== undefined) {
@@ -145,6 +150,8 @@ export interface DraftCheck {
   issues: Issue[];
   /** One line per issue, errors first. */
   lines: string[];
+  /** Ways the play breaks the coaching rules (rules.ts), one line each. */
+  rules: string[];
   /** True when nothing is an error (warnings are allowed). */
   ok: boolean;
 }
@@ -158,7 +165,8 @@ export function checkDraft(script: PlayScript): DraftCheck {
   const play = scriptPlay(script);
   const issues = validatePlay(play).sort((a, b) => (a.level === b.level ? a.frame - b.frame : a.level === 'error' ? -1 : 1));
   const lines = issues.map((i) => `${i.level === 'error' ? 'Error' : 'Warning'} · ${stepLabel(play, i.frame)}: ${i.message}`);
-  return { play, issues, lines, ok: !issues.some((i) => i.level === 'error') };
+  const rules = checkRules(play).map((b) => `Rule · ${b.step ? stepLabel(play, b.step) : 'Whole play'}: ${b.message}`);
+  return { play, issues, lines, rules, ok: !issues.some((i) => i.level === 'error') };
 }
 
 /** The draft-preview link: the live app, with the whole play inside the link. */

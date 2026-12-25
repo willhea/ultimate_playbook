@@ -1,0 +1,41 @@
+name: Rust engine
+
+# The Rust engine and its comparison with the TypeScript one. Only runs when the Rust side
+# changes: until the app uses it, a change to the TypeScript engine shouldn't have to wait
+# for Rust to catch up. So don't make this a required check yet.
+on:
+  pull_request:
+    paths: ['engine/**', 'app/engine-tests/**', 'app/vitest.engine.config.ts', '.github/workflows/engine.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Rust engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: rustup toolchain install
+        working-directory: engine
+      - run: cargo fmt --check
+        working-directory: engine
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: engine
+      - run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+        working-directory: engine
+      - run: npm ci
+        working-directory: app
+      - run: npm run test:engine
+        working-directory: app
