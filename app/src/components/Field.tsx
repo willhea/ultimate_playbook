@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DiscShape } from './DiscShape';
 import type { Play, Player, Vec } from '../model/types';
 import type { PlayView } from '../model/engine';
@@ -39,11 +39,11 @@ interface Props {
   onEdit?: (play: Play) => void;
   /** Called when the user tries to edit while the animation is between steps. */
   onNeedFrame?: () => void;
-  className?: string;
-  /** Drawn radius of a player, in yards. Only the picture changes, not the play. */
+  /** Drawn radius of a player, in yards. */
   radius?: number;
-  /** Attack up the screen instead of to the right. */
+  /** Attack up the screen instead of to the right. For watching: dragging doesn't work turned. */
   upright?: boolean;
+  className?: string;
 }
 
 const round = (n: number, digits: number) => Number(n.toFixed(digits));
@@ -78,9 +78,9 @@ export function Field({
   onEndPreview,
   onEdit,
   onNeedFrame,
-  className,
   radius: R = PLAYER_RADIUS,
   upright = false,
+  className,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -180,7 +180,6 @@ export function Field({
       ref={svgRef}
       className={`field ${cursorClass} ${className ?? ''}`}
       viewBox={upright ? `${viewBox.y} ${-viewBox.x - viewBox.w} ${viewBox.h} ${viewBox.w}` : `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
-      style={{ '--shape': upright ? viewBox.h / viewBox.w : viewBox.w / viewBox.h } as CSSProperties}
       preserveAspectRatio="xMidYMid meet"
       onPointerMove={onMove}
       onPointerUp={onUp}
@@ -296,7 +295,7 @@ export function Field({
                 <path d={`M${R * 0.78},${-0.75} L${R + 1},0 L${R * 0.78},0.75 Z`} className="wedge" />
               </g>
               <circle r={R} className="body" />
-              <text className="number" dy="0.6" transform={upright ? 'rotate(90)' : undefined} style={R < PLAYER_RADIUS ? { fontSize: 1.65 } : undefined}>
+              <text className="number" dy="0.6" transform={upright ? 'rotate(90)' : undefined} style={{ fontSize: Math.min(1.75, R * 1.5) }}>
                 {p.number}
               </text>
             </g>
@@ -313,7 +312,7 @@ export function Field({
           if (editing) setDiscDrag({ pos: view.disc.pos, target: null });
         }}
       >
-        {view.disc.height > 0 && <ellipse className="disc-shadow" rx="0.55" ry="0.4" cx={view.disc.height * 0.9} cy={view.disc.height * 1.1} />}
+        {view.disc.height > 0 && <ellipse className="disc-shadow" rx="0.55" ry="0.4" {...shadowAt(view.disc.height, upright)} />}
         <DiscShape r={0.58 * (1 + view.disc.height * 0.5)} tilt={view.disc.tilt} />
       </g>
 
@@ -382,37 +381,40 @@ function BreakSide({ force, at }: { force: ForceView; at: Vec }) {
   );
 }
 
+/** The disc's shadow falls down and to the right on the screen, whichever way the field is turned. */
+function shadowAt(height: number, upright: boolean): { cx: number; cy: number } {
+  const [right, down] = [height * 0.9, height * 1.1];
+  return upright ? { cx: -down, cy: right } : { cx: right, cy: down };
+}
+
 /** The direction, force and sideline labels when the play attacks up the screen. */
 function UprightLabels({ view, force }: { view: ViewBox; force: string | null }) {
   const size = view.h * 0.036;
   const top = -view.x - view.w;
   const middle = top + view.w / 2;
+  const sideline = (x: number, label: string) => (
+    <text x={x} y={middle} transform={`rotate(-90 ${x} ${middle})`} className="sideline-label" style={{ fontSize: size }}>
+      {label}
+    </text>
+  );
   return (
     <g aria-hidden="true">
       <text x={FIELD.width - 0.5} y={top + size * 1.6} className="attack-label" style={{ fontSize: size }}>
         ATTACKING ↑
       </text>
       {force && (
-        <text x={FIELD.width - 0.5} y={top + size * 3} className="attack-label" style={{ fontSize: size }}>
+        <text x={FIELD.width - 0.5} y={top + size * 3} className="attack-label" style={{ fontSize: size }} data-testid="force-label">
           {force.toUpperCase()}
         </text>
       )}
-      <text x={-1.4} y={middle} transform={`rotate(-90 -1.4 ${middle})`} className="sideline-label" style={{ fontSize: size }}>
-        AWAY SIDELINE
-      </text>
-      <text x={FIELD.width + 2.3} y={middle} transform={`rotate(-90 ${FIELD.width + 2.3} ${middle})`} className="sideline-label" style={{ fontSize: size }}>
-        HOME SIDELINE
-      </text>
+      {sideline(-1.4, 'AWAY SIDELINE')}
+      {sideline(FIELD.width + 2.1, 'HOME SIDELINE')}
     </g>
   );
 }
 
-function FieldMarkings({ view, upright = false }: { view: ViewBox; upright?: boolean }) {
+function FieldMarkings({ view, upright }: { view: ViewBox; upright: boolean }) {
   const { length: L, width: W } = FIELD;
-  // Keep the direction label in the top-right corner of whatever part of the field is shown.
-  const labelSize = view.w * 0.014;
-  const labelX = Math.min(L, view.x + view.w - labelSize);
-  const labelY = view.y + labelSize * 1.6;
   const hashes: number[] = [];
   for (let x = GOAL_LINES[0] + 10; x < GOAL_LINES[1]; x += 10) hashes.push(x);
   return (
@@ -445,7 +447,20 @@ function FieldMarkings({ view, upright = false }: { view: ViewBox; upright?: boo
       <text x={(L + GOAL_LINES[1]) / 2} y={W / 2} className="endzone-label" transform={`rotate(90 ${(L + GOAL_LINES[1]) / 2} ${W / 2})`}>
         END ZONE
       </text>
-      {!upright && (<>
+      {!upright && <SidewaysLabels view={view} />}
+    </g>
+  );
+}
+
+/** The direction and sideline labels when the play attacks to the right. */
+function SidewaysLabels({ view }: { view: ViewBox }) {
+  const { length: L, width: W } = FIELD;
+  // Keep the direction label in the top-right corner of whatever part of the field is shown.
+  const labelSize = view.w * 0.014;
+  const labelX = Math.min(L, view.x + view.w - labelSize);
+  const labelY = view.y + labelSize * 1.6;
+  return (
+    <>
       <text x={labelX} y={labelY} className="attack-label" style={{ fontSize: labelSize }}>
         ATTACKING →
       </text>
@@ -477,7 +492,6 @@ function FieldMarkings({ view, upright = false }: { view: ViewBox; upright?: boo
           USA Ultimate · 70 × 40 yd + 20 yd end zones
         </text>
       )}
-      </>)}
-    </g>
+    </>
   );
 }

@@ -3,23 +3,17 @@
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */
-import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
 import { stepLabel } from '../model/edit';
-import { fitView, fullWidthView } from '../model/view';
+import { WATCH_PLAYER_RADIUS } from '../model/field';
+import { useUprightPhone } from '../state/useUprightPhone';
+import { fullWidthView } from '../model/view';
 import { Play3D, ViewSwitch } from './BoardOr3D';
 import { Field } from './Field';
 import { Icon } from './Icon';
-
-/** Four ways to draw the field, for the coach to compare. A trial, not for release. */
-const LOOKS = [
-  { name: 'Today' },
-  { name: 'A', full: true },
-  { name: 'B', full: true, radius: 1.1 },
-  { name: 'C', full: true, radius: 1.1, upright: true },
-];
 
 interface Props {
   play: Play;
@@ -41,11 +35,11 @@ interface Props {
 }
 
 export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, onShare, onCopy, onEdit, onPreview }: Props) {
-  const [lookAt, setLook] = useState(() => Number(new URLSearchParams(location.search).get('look') ?? 2));
-  const look = LOOKS[lookAt];
   const view = evaluate(play, playback.time);
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
+  const viewBox = fullWidthView(play);
+  const upright = useUprightPhone();
   const steps = play.frames.length - 1;
 
   return (
@@ -68,16 +62,16 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
         </p>
       )}
 
-      <section className="watch-stage" aria-label="Field">
+      <section className="watch-stage" aria-label="Field" style={{ '--shape': upright ? viewBox.h / viewBox.w : viewBox.w / viewBox.h } as CSSProperties}>
         {in3d ? (
           <Play3D play={play} time={playback.time} />
         ) : (
           <Field
             play={play}
             view={view}
-            viewBox={look.full ? fullWidthView(play) : fitView(play)}
-            radius={look.radius}
-            upright={look.upright && matchMedia('(orientation: portrait) and (max-width: 760px)').matches}
+            viewBox={viewBox}
+            radius={WATCH_PLAYER_RADIUS}
+            upright={upright}
             editIndex={null}
             selectedId={null}
             showRoutes
@@ -86,13 +80,6 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             className="field-watch"
           />
         )}
-        <div className="look-switch" role="group" aria-label="Field look">
-          {LOOKS.map((l, i) => (
-            <button key={l.name} type="button" aria-pressed={i === lookAt} onClick={() => setLook(i)}>
-              {l.name}
-            </button>
-          ))}
-        </div>
         <ViewSwitch in3d={in3d} onChange={onIn3d} />
       </section>
 
@@ -149,7 +136,6 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             <Icon name="phone" size={16} /> Phone preview
           </button>
         )}
-        <p className="watch-rotate-hint">Turn your phone sideways for a bigger field.</p>
       </footer>
     </div>
   );
