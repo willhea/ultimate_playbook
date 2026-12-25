@@ -36,6 +36,7 @@ Other commands:
 | `npm run check` | Everything CI runs: lint, typecheck, unit tests, browser tests. Run it before pushing. |
 | `npm test` | Unit tests (Vitest, about 2 s). |
 | `npm run test:e2e` | Browser tests (Playwright) against the production build (about 15 s). |
+| `npm run test:engine` | Compares the Rust engine being built in [`../engine/`](../engine/README.md) with this one on the same plays. Needs Rust. Not part of `npm run check`. |
 | `npm run test:mutation` | Mutation testing with [Stryker](https://stryker-mutator.io), about 15 min. It makes hundreds of small changes to the logic and reports any that no unit test notices; see `reports/mutation/index.html`. Run it after big changes to the logic. Not part of CI. |
 | `npm run screenshots` | Saves pictures of every example play step, dark mode and a narrow window to `screenshots/` for looking over. It never fails. |
 | `npm run play -- <script.json>` | Checks a draft play written as a script (see [`docs/play-authoring.md`](../docs/play-authoring.md)): lists anything wrong, saves a picture of each step to `drafts/pictures/`, and prints a draft link to the live app. Exits with an error if the play has errors. `drafts/` is ignored by git. |

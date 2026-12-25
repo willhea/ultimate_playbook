@@ -1,0 +1,29 @@
+# The engine, in Rust
+
+Works out where every player and the disc are at any moment of a play. The app's
+TypeScript engine (`app/src/model`) is being ported here piece by piece, so that the rules
+of ultimate can be written down once, tested hard, and later used to search for better
+cuts and throws. **The app doesn't use this yet.** Until it does, the TypeScript engine is
+the reference, and every piece here has to give the same answers.
+
+| | |
+|---|---|
+| `src/model.rs` | A play. `Play` is only ever a whole play, so the rest never checks for missing players. |
+| `src/geometry.rs` | Points, angles, curves. |
+| `src/motion.rs`, `src/defense.rs` | How players run, plant and react. |
+| `src/api.rs` | What can be asked, as JSON in and out. |
+| `src/wasm.rs` | The way in from the browser. The only `unsafe` code. |
+
+## Running it
+
+Needs [Rust](https://rustup.rs); the version and the WebAssembly target install themselves
+from `rust-toolchain.toml`.
+
+- `cargo test` here runs the engine's own tests, including properties checked on random plays.
+- `npm run test:engine` in `app/` runs those, builds the WebAssembly, and compares the two
+  engines on every built-in play and hundreds of generated ones (`app/engine-tests/`).
+  `FC_SEED=random` tries new plays.
+
+Working on the app doesn't need Rust. CI runs these checks when a pull request touches
+`engine/` or `app/engine-tests/`. If the TypeScript engine has changed since, they fail
+until the change is ported.
