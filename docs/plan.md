@@ -70,7 +70,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 ## Where we are (November 2026)
 
 - **Specs:** [`01-app-spec.md`](01-app-spec.md) for the tool (its §10 has a status table), plus [`02-video-series-spec.md`](02-video-series-spec.md) (parked) and [`03-3d-technique-videos-spec.md`](03-3d-technique-videos-spec.md) (not started). Decisions so far are in [`00-open-questions.md`](00-open-questions.md).
-- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack.
+- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack. [`research/disc-flight.md`](research/disc-flight.md) lists what we assume about throws, and which parts are measured, simulated or guessed.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
   - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D.
