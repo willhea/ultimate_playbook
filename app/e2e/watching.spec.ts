@@ -14,6 +14,13 @@ test.describe('on a phone', () => {
     await expect(page.getByText(play.frames[0].notes)).toBeVisible();
     await expect(app.button('Phone preview')).toHaveCount(0); // already on a phone
 
+    // Upright, the play attacks up the screen; turn the phone and it attacks to the right (decision #58).
+    await expect(app.watchField).toContainText('ATTACKING ↑');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(app.watchField).toContainText('ATTACKING →');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(app.watchField).toContainText('ATTACKING ↑');
+
     await app.button('Next step').click();
     await page.clock.runFor(4000);
     await expect(page.getByText(`Step 1 of ${play.frames.length - 1}`)).toBeVisible();
@@ -64,14 +71,14 @@ test('preview a play on a phone, upright and sideways, from a computer (decision
   const phone = page.frameLocator('.phone-screen');
   // The real app runs inside, laid out for a phone held upright.
   await expect(phone.getByRole('heading', { level: 1 })).toHaveText('Draft: dump and swing');
-  await expect(phone.getByText('Turn your phone sideways for a bigger field.')).toBeVisible();
+  await expect(phone.getByTestId('field')).toContainText('ATTACKING ↑');
   await expect(phone.getByRole('button', { name: 'Phone preview' })).toHaveCount(0);
   await expect(screen).toHaveAttribute('width', '390');
 
   await preview.getByRole('button', { name: 'Sideways' }).click();
   await expect(screen).toHaveAttribute('width', '844');
   await expect(phone.getByRole('heading', { level: 1 })).toHaveText('Draft: dump and swing');
-  await expect(phone.getByText('Turn your phone sideways for a bigger field.')).toBeHidden();
+  await expect(phone.getByTestId('field')).toContainText('ATTACKING →');
 
   await page.keyboard.press('Escape');
   await expect(preview).toBeHidden();
