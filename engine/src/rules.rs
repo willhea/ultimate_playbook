@@ -292,7 +292,7 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
 }
 
 /// While nobody throws, a defender whose player stays put stays put too: they don't step out of
-/// the way of someone else's cut (#58). A throw is different, because every defender shifts with
+/// the way of someone else's cut (#60). A throw is different, because every defender shifts with
 /// the disc, and so is whoever guards the thrower, who comes in to mark.
 fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
     let mut breaks = Vec::new();
