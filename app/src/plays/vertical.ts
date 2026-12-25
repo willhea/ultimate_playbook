@@ -92,7 +92,7 @@ export const underThenDeep: PlayScript = {
       name: 'O6 plants and cuts out',
       notes:
         'O6 plants and cuts out at an angle, toward the end zone and the sideline, to the near corner. D6 is going the wrong way and has to turn and chase. It’s an easy throw for O7: they’re already facing that way, there’s nobody in between, and they put it out in front of O6, on the side away from D6. O2 fills in behind, and the stack moves up to re-form ahead of the disc.',
-      duration: 4.4,
+      duration: 4.5,
       runs: {
         O6: { x: 94, y: 35.5 },
         // Placed by hand: D6 turns a beat late and chases from behind, on the inside. D7 stays with O7 after the throw.

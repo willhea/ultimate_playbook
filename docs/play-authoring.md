@@ -114,7 +114,7 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
     Seen by a right-handed thrower: an inside-out flick bows out to their left and flattens
     back right (the break-side flick, #38); outside-in bows right. A backhand is the mirror
     image. `slight` and `big` are outside-in: out away from the mark and back in.
-  - `pace`: `hard` (20 yd/s), `normal` (14), `floaty` (9) or `huck` (13, and long, so it hangs).
+  - `pace`: `hard` (17 yd/s), `normal` (13), `floaty` (9) or `huck` (13, and long, so it hangs).
     With a pace, leave out `release`: the app releases the throw so it reaches the receiver
     as they catch it.
 - **`release`**: when the disc leaves the thrower's hand, either a fraction of the step

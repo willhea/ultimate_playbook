@@ -4,16 +4,16 @@ Checked December 2026. The disc is a 175 g Discraft Ultra-Star. No wind, right-h
 **Measured** means someone timed or tracked real throws. **Simulated** means it comes from our flight
 simulation. **Guess** means neither.
 
-![Distance against time in the air for 252 real throws, with the app's speeds](../images/throw-times.png)
+![Distance against time in the air for 252 real throws, with the app's speeds before decision #56](../images/throw-times.png)
 
 ## Each assumption
 
 | What the app assumes | Where | Evidence | Verdict |
 |---|---|---|---|
-| A normal throw averages 14 yd/s | `Pace::Normal`, `throws.rs` | Measured: the middle throw of 183 between 8 and 20 yd averaged about 13; half were between 12 and 14.5 | About right, a little fast |
+| A normal throw averages 13 yd/s (was 14) | `Pace::Normal`, `throws.rs` | Measured: the middle throw of 183 between 8 and 20 yd averaged about 13; half were between 12 and 14.5 | Holds, since decision #56 |
 | A huck averages 13 yd/s | `Pace::Huck` | Measured: 8 throws of 32 to 46 yd ran from 9 to 16, middle 13.4 | Holds, on few throws |
 | A floaty throw averages 9 yd/s | `Pace::Floaty` | Measured: the slow throws in the same data average 8 to 9 | Holds |
-| A hard throw averages 20 yd/s | `Pace::Hard` | Measured: the fastest of the 252 averaged 18. Full-effort throws leave the hand at about 22 yd/s and slow down from there | Too fast |
+| A hard throw averages 17 yd/s (was 20) | `Pace::Hard` | Measured: the fastest of the 252 averaged 18. Full-effort throws leave the hand at about 22 yd/s and slow down from there | Holds, since decision #56. 20 was too fast |
 | A play may have a throw averaging up to 30 yd/s | `THROW_SPEED`, `validate.rs` | Same as above | Far too loose |
 | The disc slows all the way, losing about a quarter of its speed each second | `DRAG`, `flight.rs` | Simulated: about 17 to 12 yd/s over 17 yd, 24 to 12 over 40 yd | Plausible, not measured |
 | Short throws are widest about halfway, long ones about 60% along | `TURN_SHORT`, `TURN_LONG` | Simulated. The coach agrees that hucks curve until the catch | Plausible, not measured |
@@ -23,7 +23,7 @@ simulation. **Guess** means neither.
 
 When this was checked, two throws in the built-in plays were as fast as or faster than any of the real ones: the break-side cut from the
 front (18.5 yd in 0.84 s, 22 yd/s) and the under in "clear, then the next cut" (17 yd in 0.94 s, 18 yd/s).
-The chart shows them as they were. Pull requests 43 to 45 slow both to under 15 yd/s.
+The chart shows the plays and the app's speeds as they were then. Pull requests 43 to 45 slow both to under 15 yd/s.
 
 ## Time in the air, from real throws
 

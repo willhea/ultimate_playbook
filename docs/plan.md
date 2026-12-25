@@ -304,7 +304,7 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
         and back in, which is what the plays already drew); a backhand mirrors a flick, an
         overhead is drawn like a flick. A script's throw gets the slight bend unless it
         says otherwise or gives `throwBend`.
-      - **Pace** (`PACE_SPEED`, average yd/s): hard 20, normal 14, floaty 9, huck 13. With a
+      - **Pace** (`PACE_SPEED`, average yd/s): hard 17, normal 13, floaty 9, huck 13 (decision #56). With a
         pace, the release follows: the throw reaches the receiver as they catch it
         (`releaseForSpeed`). The script says so when the step is too short for the pace,
         or gives both a release and a pace.
