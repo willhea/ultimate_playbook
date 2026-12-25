@@ -18,5 +18,6 @@ pub mod geometry;
 pub mod model;
 pub mod motion;
 pub mod playback;
+pub mod rules;
 pub mod validate;
 mod wasm;

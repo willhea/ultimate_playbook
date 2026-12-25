@@ -1,9 +1,12 @@
 //! How a disc flies, which isn't how a ball flies: it leaves the hand fast and slows down
 //! all the way, does most of its curving late, and is past halfway when it's highest.
 //!
-//! The coach is still settling this, so expect it to change with `flight.ts`.
+//! Hammers and scoobers fly upside down, with little lift, so they go up and drop like a ball.
+//!
+//! The coach is still settling the numbers, so expect them to change with `flight.ts`.
 
-use crate::geometry::{Vec2, clamp, dist};
+use crate::geometry::{Vec2, clamp, dist, vec2};
+use crate::model::ThrowKind;
 
 /// Where along a throw it's furthest from the straight line, by length (yd): a short throw
 /// doesn't have time to slow much, so it bends nearly evenly; a long one turns late.
@@ -14,6 +17,27 @@ const DRAG: f64 = 0.28;
 /// Seconds in the air for the highest throw drawn (a huck).
 const HANG_FOR_TOP: f64 = 3.0;
 const PIECES: u32 = 24;
+
+/// A throw that goes over the top and flies upside down.
+struct Overhead {
+    /// Degrees the top of the disc has turned from facing the sky, at the release and at the catch.
+    roll: (f64, f64),
+    /// How high it gets (0–1) after `hang` seconds in the air. Twice the time is four times the height.
+    top: f64,
+    hang: f64,
+}
+/// Leaves the hand on edge and turns over on the way.
+const HAMMER: Overhead = Overhead { roll: (95.0, 155.0), hang: 2.1, top: 0.85 };
+/// Upside down from the start.
+const SCOOBER: Overhead = Overhead { roll: (155.0, 165.0), hang: 1.7, top: 0.38 };
+
+fn overhead(kind: Option<ThrowKind>) -> Option<Overhead> {
+    match kind? {
+        ThrowKind::Hammer => Some(HAMMER),
+        ThrowKind::Scoober => Some(SCOOBER),
+        ThrowKind::Flick | ThrowKind::Backhand => None,
+    }
+}
 
 /// A throw's path along the ground.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -47,6 +71,21 @@ impl Flight {
         let at = |k: u32| self.at(f64::from(k) / f64::from(PIECES));
         (1..=PIECES).map(|k| dist(at(k - 1), at(k))).sum()
     }
+
+    /// How a hammer or scoober is turned over, `v` of the way (in time) through the flight: a
+    /// vector toward the side its top faces, as long as the angle in radians. That's the side
+    /// the throw bows out to, which is why it drops back the other way. None for other throws.
+    pub fn tilt(&self, kind: Option<ThrowKind>, v: f64) -> Option<Vec2> {
+        let (start, end) = overhead(kind)?.roll;
+        let (way, length) = (self.to - self.from, dist(self.from, self.to));
+        if length == 0.0 {
+            return None;
+        }
+        let left = vec2(way.y / length, -way.x / length);
+        let bows_right = self.bend.is_some_and(|b| b.x * left.x + b.y * left.y < 0.0);
+        let roll = start + (end - start) * clamp(v, 0.0, 1.0);
+        Some(left * if bows_right { -roll.to_radians() } else { roll.to_radians() })
+    }
 }
 
 /// How far along the throw the disc is, `v` of the way (in time) through `seconds` in the air.
@@ -56,17 +95,17 @@ pub fn progress(v: f64, seconds: f64) -> f64 {
 }
 
 /// The disc's height, 0–1 (1 = the top of a long huck), `v` of the way through `seconds` in the air.
-pub fn height(v: f64, seconds: f64) -> f64 {
+pub fn height(v: f64, seconds: f64, kind: Option<ThrowKind>) -> f64 {
     if v <= 0.0 || v >= 1.0 {
         return 0.0;
     }
-    4.0 * v * (1.0 - v) * clamp(seconds / HANG_FOR_TOP, 0.15, 1.0)
+    let top = overhead(kind).map_or(seconds / HANG_FOR_TOP, |over| over.top * (seconds / over.hang).powi(2));
+    4.0 * v * (1.0 - v) * clamp(top, 0.15, 1.0)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geometry::vec2;
 
     #[test]
     fn a_disc_slows_down_and_a_long_throw_turns_late() {
@@ -75,5 +114,22 @@ mod tests {
         assert!(huck.at(0.6).y > huck.at(0.5).y && huck.at(0.6).y > huck.at(0.7).y);
         assert!((huck.at(0.6).y - 24.0).abs() < 1e-9);
         assert!((huck.at(1.0) - vec2(80.0, 20.0)).length() < 1e-9);
+    }
+
+    #[test]
+    fn a_hammer_turns_over_toward_the_side_it_bows_to_and_a_flick_stays_flat() {
+        // Thrown toward the attacking end zone, bowing to the thrower's left (up the page).
+        let throw = Flight::new(vec2(40.0, 20.0), vec2(65.0, 20.0), Some(vec2(0.0, -6.0)));
+        let hammer = |v| throw.tilt(Some(ThrowKind::Hammer), v).expect("turned over");
+        assert!(hammer(0.0).y < 0.0 && hammer(0.0).length() < 100f64.to_radians());
+        assert!(hammer(1.0).length() > 150f64.to_radians());
+        assert_eq!(throw.tilt(Some(ThrowKind::Flick), 0.5), None);
+        assert_eq!(throw.tilt(None, 0.5), None);
+    }
+
+    #[test]
+    fn a_hammer_in_the_air_twice_as_long_goes_four_times_as_high() {
+        let top = |seconds| height(0.5, seconds, Some(ThrowKind::Hammer));
+        assert!((top(2.0) / top(1.0) - 4.0).abs() < 1e-9);
     }
 }

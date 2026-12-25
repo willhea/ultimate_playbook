@@ -11,11 +11,12 @@ the reference, and every piece here has to give the same answers.
 | `src/model.rs` | A play. `Play` is only ever a whole play, so the rest never checks for missing players. |
 | `src/geometry.rs` | Points, angles, curves. |
 | `src/motion.rs`, `src/defense.rs` | How players run, plant and react. |
-| `src/flight.rs` | How a disc flies. Still being settled with the coach. |
+| `src/flight.rs` | How a disc flies. The numbers are still being settled with the coach. |
 | `src/playback.rs` | The play at any moment: where everyone is, which way they face, throws in flight. |
 | `src/force.rs` | The force: who's marking, and which side they take away. |
 | `src/defenders.rs`, `src/formations.rs` | Where automatic defenders go. The numbers to tune are at the top. |
 | `src/validate.rs`, `src/field.rs` | Whether a play is possible: speeds, collisions, the field. |
+| `src/rules.rs` | What good ultimate looks like: throws clear of defenders, a dump in reach, a job for everyone. |
 | `src/api.rs` | What can be asked, as JSON in and out. |
 | `src/wasm.rs` | The way in from the browser. The only `unsafe` code. |
 
