@@ -22,6 +22,15 @@ pub enum OpenSide {
     Top,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ThrowKind {
+    Flick,
+    Backhand,
+    Hammer,
+    Scoober,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct RawPlayer {
     pub id: String,
@@ -39,6 +48,8 @@ pub struct RawFrame {
     pub curves: BTreeMap<String, Vec2>,
     pub disc_holder: String,
     pub throw_curve: Option<Vec2>,
+    #[serde(default)]
+    pub throw_kind: Option<ThrowKind>,
     pub release: f64,
     #[serde(default)]
     pub manual: BTreeMap<String, bool>,
@@ -110,6 +121,8 @@ pub struct Frame {
     pub curves: Vec<Option<Vec2>>,
     pub holder: PlayerIx,
     pub throw_curve: Option<Vec2>,
+    /// Which throw it is. None when nobody said.
+    pub throw_kind: Option<ThrowKind>,
     /// When the disc is released, as a fraction of the step.
     pub release: f64,
     /// Defenders placed by hand in this step.
@@ -195,6 +208,7 @@ impl TryFrom<&RawPlay> for Play {
                     curves: players.iter().map(|p| f.curves.get(&p.id).copied()).collect(),
                     holder,
                     throw_curve: f.throw_curve,
+                    throw_kind: f.throw_kind,
                     release: f.release,
                     manual: players.iter().map(|p| f.manual.get(&p.id).copied().unwrap_or(false)).collect(),
                     timing: players.iter().map(|p| f.timing.get(&p.id).copied()).collect(),
@@ -236,6 +250,7 @@ pub(crate) mod testing {
                     curves: BTreeMap::new(),
                     disc_holder: players[0].0.to_string(),
                     throw_curve: None,
+                    throw_kind: None,
                     release: 0.4,
                     manual: BTreeMap::new(),
                     timing: BTreeMap::new(),

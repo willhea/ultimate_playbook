@@ -7,7 +7,7 @@ use crate::flight::{self, Flight};
 use crate::geometry::{
     Vec2, angle_diff, angle_lerp, angle_to, clamp, direction_blend, ease_in_out, normalize_angle, polar, smoothstep,
 };
-use crate::model::{Frame, Play, PlayerIx, Team};
+use crate::model::{Frame, Play, PlayerIx, Team, ThrowKind};
 use crate::motion::{Motion, Profile};
 
 /// The disc is carried slightly in front of and to the right of the holder.
@@ -30,6 +30,15 @@ pub struct DiscView {
     pub in_flight: bool,
     /// 0 on the ground or in hand, up to 1 at the top of a long throw. Used to draw height.
     pub height: f64,
+    /// Only a hammer or scoober in the air: which way the disc's top faces, and how far it
+    /// has turned from the sky (radians). See `Flight::tilt`.
+    pub tilt: Option<Vec2>,
+}
+
+impl DiscView {
+    fn in_hand(pos: Vec2) -> DiscView {
+        DiscView { pos, in_flight: false, height: 0.0, tilt: None }
+    }
 }
 
 /// One moment of a play.
@@ -44,9 +53,10 @@ pub struct PlayView {
     pub u: f64,
 }
 
-/// A throw: where and when (seconds into the step) it's released and caught.
+/// A throw: which one, where and when (seconds into the step) it's released and caught.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ThrowFlight {
+    pub kind: Option<ThrowKind>,
     pub from: Vec2,
     pub to: Vec2,
     pub release: f64,
@@ -361,12 +371,7 @@ impl Playback {
         let f = &self.play.frames[k];
         let players =
             f.positions.iter().enumerate().map(|(p, &pos)| PlayerView { pos, facing: self.static_facing(k, p) });
-        PlayView {
-            players: players.collect(),
-            disc: DiscView { pos: self.static_disc(k), in_flight: false, height: 0.0 },
-            index: k,
-            u: 1.0,
-        }
+        PlayView { players: players.collect(), disc: DiscView::in_hand(self.static_disc(k)), index: k, u: 1.0 }
     }
 
     /// The play `time` seconds in.
@@ -412,14 +417,19 @@ impl Playback {
             // Caught on the run: the receiver has it while they slow to a stop.
             let catching = step.facing(receiver, angle_to(positions[receiver], self.release_point(i), 0.0));
             facing[receiver] = Some(catching);
-            DiscView { pos: positions[receiver] + hand_offset(catching), in_flight: false, height: 0.0 }
+            DiscView::in_hand(positions[receiver] + hand_offset(catching))
         } else if throwing && u >= r {
             let flight = Flight::new(self.release_point(i), self.catch_point(i), cur.throw_curve);
             let v = (u - r) / (c - r);
             let air = (c - r) * cur.duration;
-            DiscView { pos: flight.at(flight::progress(v, air)), in_flight: true, height: flight::height(v, air) }
+            DiscView {
+                pos: flight.at(flight::progress(v, air)),
+                in_flight: true,
+                height: flight::height(v, air, cur.throw_kind),
+                tilt: flight.tilt(cur.throw_kind, v),
+            }
         } else {
-            DiscView { pos: positions[thrower] + hand_offset(thrower_facing), in_flight: false, height: 0.0 }
+            DiscView::in_hand(positions[thrower] + hand_offset(thrower_facing))
         };
 
         // 3. Everyone else.
@@ -468,7 +478,7 @@ impl Playback {
         let caught = self.catch_at(i) * f.duration;
         let length = Flight::new(from, to, f.throw_curve).length();
         let speed = if caught > release { length / (caught - release) } else { f64::INFINITY };
-        Some(ThrowFlight { from, to, release, caught, speed })
+        Some(ThrowFlight { kind: f.throw_kind, from, to, release, caught, speed })
     }
 }
 

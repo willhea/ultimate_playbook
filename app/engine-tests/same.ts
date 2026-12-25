@@ -1,5 +1,6 @@
 /** Comparing answers from the two engines, and the plays they're compared on. */
 import fc from 'fast-check';
+import { THROW_KINDS } from '../src/model/flight';
 import type { Play } from '../src/model/types';
 import { playbook } from '../src/plays';
 import { anyPlay } from '../src/test/arbitraries';
@@ -30,6 +31,11 @@ export function difference(ours: unknown, theirs: unknown, at = 'answer', isAngl
   return ours === theirs ? null : `${at}: TypeScript ${JSON.stringify(ours)}, Rust ${JSON.stringify(theirs)}`;
 }
 
+/** Any play, with any kinds of throw in it. */
+const anyThrows: fc.Arbitrary<Play> = fc
+  .tuple(anyPlay, fc.array(fc.option(fc.constantFrom(...THROW_KINDS), { nil: undefined }), { minLength: 4, maxLength: 4 }))
+  .map(([play, kinds]) => ({ ...play, frames: play.frames.map((f, i) => ({ ...f, throwKind: kinds[i] })) }));
+
 /** Check something on every built-in play, then on generated ones. `check` returns what's wrong, or null. */
 export function onEveryPlay(check: (play: Play) => string | null, numRuns = 300): void {
   for (const { slug, play } of playbook()) {
@@ -37,7 +43,7 @@ export function onEveryPlay(check: (play: Play) => string | null, numRuns = 300)
     if (wrong) throw new Error(`${slug}: ${wrong}`);
   }
   fc.assert(
-    fc.property(anyPlay, (play) => {
+    fc.property(anyThrows, (play) => {
       const wrong = check(play);
       if (wrong) throw new Error(wrong);
     }),

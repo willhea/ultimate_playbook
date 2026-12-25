@@ -11,7 +11,8 @@ use crate::force::{ForceView, force_view};
 use crate::geometry::Vec2;
 use crate::model::{Frame, Incomplete, Play, RawPlay};
 use crate::motion::{Leg, Profile, StepMotion};
-use crate::playback::{PlayView, Playback};
+use crate::playback::{DiscView, PlayView, Playback};
+use crate::rules::check_rules;
 use crate::validate::validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -44,6 +45,8 @@ enum Request {
     Standing { handle: u32 },
     /// The throw into each frame, if there is one.
     Throws { handle: u32 },
+    /// Where a play breaks the coaching rules.
+    Rules { handle: u32 },
     /// What's wrong with a play. Takes the play itself, since it may not be whole enough to load.
     Validate {
         play: RawPlay,
@@ -91,6 +94,7 @@ impl Engine {
             Request::Evaluate { handle, time } => evaluate_json(self.loaded(handle)?, time),
             Request::Standing { handle } => standing_json(self.loaded(handle)?),
             Request::Throws { handle } => throws_json(self.loaded(handle)?),
+            Request::Rules { handle } => json!(check_rules(self.loaded(handle)?)),
             Request::PlaceDefenders { play, timing } => placed_json(&Play::try_from(&play)?, timing),
             Request::UpgradeDefenders { play } => by_hand_json(&Play::try_from(&play)?),
             Request::Validate { play, timing } => json!(validate(&play, timing)),
@@ -132,7 +136,11 @@ fn view_json(play: &Play, view: &PlayView) -> Value {
         .zip(&view.players)
         .map(|(player, v)| (player.id.clone(), json!({ "pos": point(v.pos), "facing": v.facing })))
         .collect();
-    let disc = json!({ "pos": point(view.disc.pos), "inFlight": view.disc.in_flight, "height": view.disc.height });
+    let DiscView { pos, in_flight, height, tilt } = view.disc;
+    let mut disc = json!({ "pos": point(pos), "inFlight": in_flight, "height": height });
+    if let Some(tilt) = tilt {
+        disc["tilt"] = point(tilt);
+    }
     json!({ "players": players, "disc": disc, "index": view.index, "u": view.u })
 }
 
@@ -156,7 +164,7 @@ fn standing_json(loaded: &Playback) -> Value {
 fn throws_json(loaded: &Playback) -> Value {
     let throw = |i: usize| {
         loaded.throw_flight(i).map(|t| {
-            json!({
+            let mut throw = json!({
                 "from": point(t.from),
                 "to": point(t.to),
                 "release": t.release,
@@ -164,7 +172,11 @@ fn throws_json(loaded: &Playback) -> Value {
                 "speed": t.speed,
                 "catchAt": loaded.catch_at(i),
                 "releaseAt": loaded.release_at(i),
-            })
+            });
+            if let Some(kind) = t.kind {
+                throw["kind"] = json!(kind);
+            }
+            throw
         })
     };
     json!((0..loaded.play.frames.len()).map(throw).collect::<Vec<_>>())

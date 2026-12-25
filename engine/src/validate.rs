@@ -233,7 +233,7 @@ fn guarding_distances(play: &RawPlay) -> Vec<Issue> {
 
 /// A number to one decimal place, worded as JavaScript's `toFixed(1)` does: exact halves
 /// round up (Rust rounds them to even), and too big to count is "Infinity".
-fn one_place(x: f64) -> String {
+pub(crate) fn one_place(x: f64) -> String {
     if x.is_infinite() {
         return "Infinity".to_string();
     }
@@ -264,6 +264,7 @@ mod tests {
             curves: BTreeMap::new(),
             disc_holder: spots[0].0.to_string(),
             throw_curve: None,
+            throw_kind: None,
             release: 0.4,
             manual: BTreeMap::new(),
             timing: BTreeMap::new(),
