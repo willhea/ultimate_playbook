@@ -5,7 +5,8 @@
  */
 import type { Play, StackSpacing, Vec } from '../model/types';
 import { createPlay } from '../model/defaults';
-import { addStep, movePlayer, setCurve, setFacing, setHolder, updateFrame } from '../model/edit';
+import { addStep, movePlayer, setCurve, setFacing, setHolder, setTiming, updateFrame } from '../model/edit';
+import { LIMITS } from '../model/sanitize';
 import { openSign } from '../model/formations';
 import { leadOnThePlant, PACE_SPEED, releaseForSpeed, shapeThrow, type ThrowWords } from '../model/throws';
 
@@ -28,7 +29,11 @@ export interface Relative {
 /** A spot on the field: yards, or relative to a player. */
 export type Spot = Vec | Relative;
 
-export type Run = Spot | { to: Spot; bend: Vec };
+/**
+ * A run: where it ends, or that plus a bend and when in the step it happens. `start` and
+ * `finish` are seconds into the step; without them the run takes the whole step.
+ */
+export type Run = Spot | { to: Spot; bend?: Vec; start?: number; finish?: number };
 
 export const isRelative = (s: Spot): s is Relative => 'from' in s;
 
@@ -98,6 +103,19 @@ export interface PlayScript {
   steps: StepScript[];
 }
 
+/** Set when each run in step i starts and finishes, from the script's seconds. */
+function timeRuns(play: Play, i: number, runs: Record<string, Run>): Play {
+  const T = play.frames[i].duration;
+  for (const [id, run] of Object.entries(runs)) {
+    if (!('to' in run) || (run.start === undefined && run.finish === undefined)) continue;
+    const start = (run.start ?? 0) / T;
+    const end = Math.min(1, (run.finish ?? T) / T);
+    if (start < 0 || end - start < LIMITS.run) throw new Error(`Step ${i}: ${id} has no time to run: they start at ${run.start ?? 0} s and finish at ${run.finish ?? T} s of a ${T.toFixed(1)} s step.`);
+    play = setTiming(play, i, id, { start, end });
+  }
+  return play;
+}
+
 export function scriptPlay(script: PlayScript): Play {
   let play = createPlay(script.title);
   // The setup: an offensive player who moves brings their defender along, as in the
@@ -137,10 +155,11 @@ export function scriptPlay(script: PlayScript): Play {
     placeAll(spots, play.frames[i - 1].discHolder, play.open, (id) => play.frames[i].positions[id], (id) => before[id], (id, to) => {
       const run = runs[id];
       play = movePlayer(play, i, id, to);
-      if ('bend' in run) play = setCurve(play, i, id, run.bend);
+      if ('to' in run && run.bend) play = setCurve(play, i, id, run.bend);
       // No bend means a straight run, even for a defender who had an automatic curve.
       else if (play.frames[i].curves[id]) play = setCurve(play, i, id, null);
     });
+    play = timeRuns(play, i, runs);
     if (s.release === 'plant' && !s.throwTo) throw new Error(`Step ${i}: "release": "plant" needs a throw.`);
     if (s.throwTo) {
       play = setHolder(play, i, s.throwTo);
@@ -151,6 +170,8 @@ export function scriptPlay(script: PlayScript): Play {
         play = releaseForSpeed(play, i, PACE_SPEED[words.pace], words);
       } else play = shapeThrow(play, i, words);
     }
+    // A lead pass changes the step's length; the runs keep their times in seconds.
+    if (s.release === 'plant') play = timeRuns(play, i, runs);
     for (const [id, angle] of Object.entries(s.facing ?? {})) play = setFacing(play, i, id, angle);
   });
   return play;

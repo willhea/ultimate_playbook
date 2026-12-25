@@ -54,6 +54,18 @@ export interface Frame {
    * follows them automatically (see defenders.ts). Missing = all automatic.
    */
   manual?: Record<string, true>;
+  /**
+   * Players who run for only part of this step, as fractions of it: they wait where they
+   * are until `start`, and stand where they end up from `end` on. Missing = the whole
+   * step. A defender without their own follows their player's.
+   */
+  timing?: Record<string, RunWindow>;
+}
+
+/** When a player runs within a step: fractions of the step, 0–1. */
+export interface RunWindow {
+  start: number;
+  end: number;
 }
 
 export interface Play {

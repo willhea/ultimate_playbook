@@ -14,12 +14,12 @@
  * Automatic spots are written into `frame.positions` and `frame.curves`, so the
  * engine and the file format don't need to know about any of this.
  */
-import type { Frame, OpenSide, Play, Vec } from './types';
+import type { Frame, OpenSide, Play, RunWindow, Vec } from './types';
 import { add, controlPoint, dist, mid, polar, quad, scale, sub } from './geometry';
 import { GUARD_GAP, markSpot } from './formations';
 import { GOAL_LINES, PLAYER_RADIUS } from './field';
 import { defenseOf, setDefenseOf, type DefenseTiming } from './defense';
-import { chases, leg, legDirection, makeLeg, moves, reach, reactionTime, steadySpeed } from './motion';
+import { chases, leg, legDirection, makeLeg, moves, reach, reactionTime, runWindow, steadySpeed } from './motion';
 
 /** A player who moves more than this in a step is running. */
 const RUN = 1;
@@ -51,6 +51,8 @@ export function caughtJustBefore(frames: Frame[], i: number, id: string): boolea
 export interface Chase extends DefenseTiming {
   /** Their player's running speed in the step, yd/s (see `steadySpeed`). */
   runnerSpeed: number;
+  /** When in the step the defender runs. */
+  window: RunWindow;
 }
 
 /**
@@ -60,13 +62,14 @@ export interface Chase extends DefenseTiming {
  * that doesn't get them to `to`, they end short of it: the ground they lost.
  */
 function caughtOut(frames: Frame[], i: number, defender: string, to: Vec, chase: Chase): Vec {
-  const T = frames[i].duration;
+  const { window } = chase;
+  const T = frames[i].duration * (window.end - window.start);
   const delay = reactionTime(chase.reaction, T);
   const d0 = frames[i - 1].positions[defender];
   // Carrying on: the same overrun the animation shows, from how they came into the step.
   let from = d0;
   const before = i > 1 ? frames[i - 2].positions[defender] : null;
-  if (before && frames[i - 1].duration > 0 && dist(before, d0) > RUN) {
+  if (window.start === 0 && before && frames[i - 1].duration > 0 && dist(before, d0) > RUN) {
     const l = makeLeg(before, controlPoint(before, d0, frames[i - 1].curves[defender]), d0, frames[i - 1].duration);
     from = add(d0, polar(legDirection(l, 1), (l.length / l.duration) * delay * 0.5));
   }
@@ -153,10 +156,12 @@ function straightIsClear(o0: Vec, oc: Vec, o1: Vec, d0: Vec, d1: Vec): boolean {
 }
 
 /** How a defender chases `guarded` in step i: the play's timing and their player's speed (which no defender changes). */
-function chaseIn(play: Play, i: number, guarded: string): Chase {
-  if (!play.frames[i].positions[guarded] || !play.frames[i - 1].positions[guarded]) return { ...defenseOf(play), runnerSpeed: 0 };
-  const planted = i > 1 && !!play.frames[i - 2].positions[guarded] && moves(leg(play, i - 1, guarded));
-  return { ...defenseOf(play), runnerSpeed: steadySpeed(leg(play, i, guarded), planted) };
+function chaseIn(play: Play, i: number, defender: string, guarded: string): Chase {
+  const window = runWindow(play.frames, i, defender, guarded, defenseOf(play).reaction);
+  if (!play.frames[i].positions[guarded] || !play.frames[i - 1].positions[guarded]) return { ...defenseOf(play), runnerSpeed: 0, window };
+  const waited = (play.frames[i].timing?.[guarded]?.start ?? 0) > 0;
+  const planted = !waited && i > 1 && !!play.frames[i - 2].positions[guarded] && moves(leg(play, i - 1, guarded));
+  return { ...defenseOf(play), runnerSpeed: steadySpeed(leg(play, i, guarded), planted), window };
 }
 
 /** Recompute every automatic defender in every step after the setup. */
@@ -168,7 +173,7 @@ export function placeDefenders(play: Play): Play {
     for (const d of guarding) {
       const f = frames[i];
       if (isManual(f, d.id)) continue;
-      const move = guardMove(frames, i, d.id, d.guards!, play.open, chaseIn(play, i, d.guards!));
+      const move = guardMove(frames, i, d.id, d.guards!, play.open, chaseIn(play, i, d.id, d.guards!));
       if (!move) continue;
       const curves = { ...f.curves };
       if (move.bend) curves[d.id] = move.bend;
@@ -190,7 +195,7 @@ export function upgradeDefenders(play: Play): Play {
     if (i === 0) return f;
     const manual: Record<string, true> = { ...f.manual };
     for (const d of guarding) {
-      const move = guardMove(play.frames, i, d.id, d.guards!, play.open, chaseIn(play, i, d.guards!));
+      const move = guardMove(play.frames, i, d.id, d.guards!, play.open, chaseIn(play, i, d.id, d.guards!));
       const bend = f.curves[d.id];
       const same =
         move &&
