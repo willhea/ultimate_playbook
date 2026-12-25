@@ -170,7 +170,11 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   dump, or re-form the stack ahead of the disc. "Back cuts under, then deep" is the model.
 - **The rules in `engine/src/rules.rs` hold** (#40). `npm run play` lists any the draft breaks,
   as "Rule · …" lines.
-- **A huck goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
+- **Make the throw easy** (#51): a good offense doesn't rely on great throws. Use a fake or
+  better spacing to get the cutter open, and send them where the thrower already looks, before
+  reaching for a bigger bend or a longer throw. In "Back cuts under, then deep", O6 fakes in,
+  then goes to the near corner.
+- **If a throw does have to be a huck, it goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
   with the receiver's body between their defender and the disc.
 
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side

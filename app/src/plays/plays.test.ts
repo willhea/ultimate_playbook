@@ -47,10 +47,16 @@ describe('example plays', () => {
   }
 });
 
-it('the huck in "under, then deep" leads O6 deep into the end zone, on the far side of D6 (decision #42)', () => {
-  // How deep a huck lands is a coaching choice for each play, so it's checked here, not in rules.ts.
+it('in "under, then deep", O6 fakes in, then beats D6 to the near corner of the end zone (decision #51)', () => {
+  // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
-  expect(throwFlight(play, 3)!.to.x).toBeGreaterThan(GOAL_LINES[1] + 6);
+  const fake = play.frames[3].positions;
+  expect(fake.O6.x).toBeLessThan(play.frames[2].positions.O6.x - 4);
+  expect(fake.D6.x).toBeLessThan(fake.O6.x); // D6 bit on it
+  const { to } = throwFlight(play, 4)!;
+  expect(to.x).toBeGreaterThan(GOAL_LINES[1]);
+  expect(to.x).toBeLessThan(GOAL_LINES[1] + 7);
+  expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
 });
 
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {

@@ -5,7 +5,8 @@ import { underThenDeep } from '../plays/vertical';
 import { breaksOf, checkRules } from './rules';
 
 /** "Under, then deep" with its last step changed. */
-const deep = (step: Partial<StepScript>): PlayScript => ({ ...underThenDeep, steps: [...underThenDeep.steps.slice(0, 2), { ...underThenDeep.steps[2], ...step }] });
+const lastStep = underThenDeep.steps[underThenDeep.steps.length - 1];
+const deep = (step: Partial<StepScript>): PlayScript => ({ ...underThenDeep, steps: [...underThenDeep.steps.slice(0, -1), { ...lastStep, ...step }] });
 
 /** The huck as it was before December 2026: across D6's side, to the front of the end zone. */
 const oldHuck = scriptPlay({
@@ -32,7 +33,7 @@ describe('the rules catch what the coach saw', () => {
 
   it('a defender with the inside position on the receiver', () => {
     // D6 gets to where the disc is going first.
-    const beaten = scriptPlay(deep({ runs: { ...underThenDeep.steps[2].runs, D6: { to: { x: 104, y: 19.5 }, finish: 4 } } }));
+    const beaten = scriptPlay(deep({ runs: { ...lastStep.runs, D6: { x: 94.5, y: 35 } } }));
     expect(breaksOf(beaten, 'receiver-beats-defender-to-disc').map((b) => b.players)).toEqual([['O6', 'D6']]);
   });
 });

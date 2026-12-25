@@ -65,6 +65,7 @@ The coach watched the vertical-stack plays and set direction. Details and the fe
 | 44 | Which rules belong to which offense? | **One cutter at a time in the open-side lane is a vertical stack rule; the horizontal stack has its own.** Cuts come from the back of the vertical stack, **except in the end zone, where they come from the front** (as in #7). | A rule that depends on the offense says which one it's for. |
 | 45 | How must a cutter separate from the stack? | **Get clear of it, so there's no pick. Exactly how matters less.** | #31's 10 yd set-up stays a good default, not a rule. |
 | 46 | Is the defenders' behavior settled? | **No. How they follow, and reacting late, were compromises to make plays easy to animate in 2D, not necessarily what we want.** | #26 is provisional, and there's no need to pick a letter on its comparison page for now. Defender logic gets its own pass. |
+| 51 | How do we get the disc deep? | **"A good offense doesn't rely on great throws."** The cuts and spacing make the throw easy. In "back cuts under, then deep", O6 is in the lane as O7 catches it, **fakes in** to pull D6 down, then cuts on a **diagonal to the near corner of the end zone**. | The huck that swung wide around D6 (#42) is gone from that play. O7 now throws an ordinary flick into open space. For every play: look for a fake or better spacing before a harder throw. The other players' jobs in that play are approved as the model for the rest. |
 
 ## Proposed defaults (say if you disagree)
 
