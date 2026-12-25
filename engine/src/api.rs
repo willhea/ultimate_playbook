@@ -13,6 +13,7 @@ use crate::model::{Frame, Incomplete, Play, RawPlay};
 use crate::motion::{Leg, Profile, StepMotion};
 use crate::playback::{DiscView, PlayView, Playback};
 use crate::rules::check_rules;
+use crate::throws::{Pace, Words, lead_on_the_plant, release_for_speed, shape_throw};
 use crate::validate::validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -59,8 +60,28 @@ enum Request {
         #[serde(default)]
         timing: DefenseTiming,
     },
+    /// Set up the throw in a step to match the words. Answers with every frame, as changed.
+    Throw {
+        play: RawPlay,
+        step: usize,
+        when: Release,
+        #[serde(default)]
+        words: Words,
+    },
     /// Who to mark as placed by hand in an old play.
     UpgradeDefenders { play: RawPlay },
+}
+
+/// When a throw is released.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Release {
+    /// When the step says; only its shape changes.
+    AsWritten,
+    /// So it flies at this pace and reaches the receiver as they catch it.
+    ForPace(Pace),
+    /// As the receiver plants, leading them. Changes how long the step is and how far they run.
+    OnThePlant(Pace),
 }
 
 impl From<Incomplete> for String {
@@ -96,6 +117,7 @@ impl Engine {
             Request::Throws { handle } => throws_json(self.loaded(handle)?),
             Request::Rules { handle } => json!(check_rules(self.loaded(handle)?)),
             Request::PlaceDefenders { play, timing } => placed_json(&Play::try_from(&play)?, timing),
+            Request::Throw { play, step, when, words } => thrown_json(&throw(&play, step, when, words)?),
             Request::UpgradeDefenders { play } => by_hand_json(&Play::try_from(&play)?),
             Request::Validate { play, timing } => json!(validate(&play, timing)),
         })
@@ -104,6 +126,40 @@ impl Engine {
     fn loaded(&self, handle: u32) -> Result<&Playback, String> {
         self.plays.get(&handle).ok_or_else(|| format!("No play is loaded as {handle}."))
     }
+}
+
+fn throw(play: &RawPlay, step: usize, when: Release, words: Words) -> Result<Play, String> {
+    let play = Play::try_from(play)?;
+    if step == 0 || step >= play.frames.len() {
+        return Err(format!("There's no step {step}."));
+    }
+    match when {
+        Release::AsWritten => Ok(shape_throw(&play, step, words)),
+        Release::ForPace(pace) => release_for_speed(&play, step, pace.speed(), words),
+        Release::OnThePlant(pace) => lead_on_the_plant(&play, step, pace.speed(), words),
+    }
+}
+
+/// For every frame, the fields that setting up a throw can change, as the app stores them.
+fn thrown_json(play: &Play) -> Value {
+    let of = |f: &Frame| {
+        let by_id = |of: &dyn Fn(usize) -> Option<Vec2>| -> Value {
+            let ids = play.players.iter().enumerate();
+            ids.filter_map(|(p, player)| Some((player.id.clone(), point(of(p)?)))).collect()
+        };
+        let mut frame = json!({
+            "duration": f.duration,
+            "release": f.release,
+            "throwCurve": f.throw_curve.map(point),
+            "positions": by_id(&|p| Some(f.positions[p])),
+            "curves": by_id(&|p| f.curves[p]),
+        });
+        if let Some(kind) = f.throw_kind {
+            frame["throwKind"] = json!(kind);
+        }
+        frame
+    };
+    play.frames.iter().map(of).collect()
 }
 
 /// `{ player id: { joins, steps } }`, in the shapes the TypeScript engine uses.
@@ -271,5 +327,14 @@ mod tests {
         assert_eq!(engine.answer(request.as_bytes()), r#"{"ok":[{}]}"#);
         let request = LOAD.replace(r#""op":"load""#, r#""op":"upgradeDefenders""#);
         assert_eq!(engine.answer(request.as_bytes()), r#"{"ok":[[]]}"#);
+    }
+
+    #[test]
+    fn a_throw_in_a_step_that_isnt_there_is_refused() {
+        let mut engine = Engine::default();
+        for step in ["0", "1", "99"] {
+            let ask = format!(r#""op":"throw","step":{step},"when":{{"forPace":"huck"}}"#);
+            assert!(engine.answer(LOAD.replace(r#""op":"load""#, &ask).as_bytes()).contains("There's no step"));
+        }
     }
 }
