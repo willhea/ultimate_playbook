@@ -1265,7 +1265,34 @@ input[type='range'] {
 }
 
 .watch-stage .field-watch {
-  width: 100%;
+  width: min(100%, 56vh * var(--shape));
+  aspect-ratio: var(--shape);
+  margin: 0 auto;
+}
+
+.look-switch {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.look-switch button {
+  min-width: 58px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 15px/1 var(--font-body);
+}
+
+.look-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.watch-stage .view-switch {
+  bottom: 60px;
 }
 
 .watch-step {
@@ -1396,7 +1423,7 @@ input[type='range'] {
   }
 
   .watch-stage .field-watch {
-    width: min(100cqw, 100cqh * 116 / 47);
+    width: min(100cqw, (100cqh - 48px) * var(--shape));
   }
 
   .watch.is-3d .watch-stage {

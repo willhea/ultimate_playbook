@@ -4,6 +4,18 @@ import { FULL_VIEW, VIEW_ASPECT, type ViewBox } from './field';
 const PAD = 7;
 const MIN_WIDTH = 48;
 
+/**
+ * A close-up along the field only: both sidelines always show, so the field looks as wide as it is.
+ * It has its own shape, unlike the other views.
+ */
+export function fullWidthView(play: Play): ViewBox {
+  const xs = play.frames.flatMap((f) => Object.values(f.positions).map((p) => p.x));
+  const [min, max] = [Math.min(...xs), Math.max(...xs)];
+  const w = Math.min(FULL_VIEW.w, Math.max(max - min + PAD * 2, MIN_WIDTH));
+  const x = Math.min(Math.max((min + max) / 2 - w / 2, FULL_VIEW.x), FULL_VIEW.x + FULL_VIEW.w - w);
+  return { ...FULL_VIEW, x, w };
+}
+
 /** A close-up that contains every position the play uses (or just these players'), at the field's aspect ratio. */
 export function fitView(play: Play, only?: string[]): ViewBox {
   let minX = Infinity;

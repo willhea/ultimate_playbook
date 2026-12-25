@@ -3,14 +3,23 @@
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */
+import { useState } from 'react';
 import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
 import { stepLabel } from '../model/edit';
-import { fitView } from '../model/view';
+import { fitView, fullWidthView } from '../model/view';
 import { Play3D, ViewSwitch } from './BoardOr3D';
 import { Field } from './Field';
 import { Icon } from './Icon';
+
+/** Four ways to draw the field, for the coach to compare. A trial, not for release. */
+const LOOKS = [
+  { name: 'Today' },
+  { name: 'A', full: true },
+  { name: 'B', full: true, radius: 1.1 },
+  { name: 'C', full: true, radius: 1.1, upright: true },
+];
 
 interface Props {
   play: Play;
@@ -32,6 +41,8 @@ interface Props {
 }
 
 export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, onShare, onCopy, onEdit, onPreview }: Props) {
+  const [lookAt, setLook] = useState(() => Number(new URLSearchParams(location.search).get('look') ?? 2));
+  const look = LOOKS[lookAt];
   const view = evaluate(play, playback.time);
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
@@ -64,7 +75,9 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
           <Field
             play={play}
             view={view}
-            viewBox={fitView(play)}
+            viewBox={look.full ? fullWidthView(play) : fitView(play)}
+            radius={look.radius}
+            upright={look.upright}
             editIndex={null}
             selectedId={null}
             showRoutes
@@ -73,6 +86,13 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             className="field-watch"
           />
         )}
+        <div className="look-switch" role="group" aria-label="Field look">
+          {LOOKS.map((l, i) => (
+            <button key={l.name} type="button" aria-pressed={i === lookAt} onClick={() => setLook(i)}>
+              {l.name}
+            </button>
+          ))}
+        </div>
         <ViewSwitch in3d={in3d} onChange={onIn3d} />
       </section>
 
