@@ -13,7 +13,7 @@ const oldHuck = scriptPlay({
   ...underThenDeep,
   steps: [
     underThenDeep.steps[0],
-    { ...underThenDeep.steps[1], runs: { O7: { x: 55, y: 28 } } },
+    { ...underThenDeep.steps[2], runs: { O7: { x: 55, y: 28 } } },
     { name: 'O6 goes deep', notes: '', duration: 3.8, runs: { O6: { x: 93, y: 22 } }, throwTo: 'O6', throw: { pace: 'huck' }, throwBend: { x: -2, y: 5 } },
   ],
 });

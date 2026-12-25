@@ -33,13 +33,15 @@ interface Props {
   play: Play;
   /** Set for playbook plays, whose links are short. */
   slug?: string;
+  /** Start the preview in the 3D view. */
+  in3d: boolean;
   onClose: () => void;
 }
 
 // Room around the phone for the toolbar and some margin, in CSS pixels.
 const CHROME = { width: 48, height: 120 };
 
-export function PhonePreview({ play, slug, onClose }: Props) {
+export function PhonePreview({ play, slug, in3d, onClose }: Props) {
   const [orientation, setOrientation] = useState<Orientation>('portrait');
   const [link, setLink] = useState('');
   const [room, setRoom] = useState(() => ({ width: window.innerWidth - CHROME.width, height: window.innerHeight - CHROME.height }));
@@ -47,11 +49,11 @@ export function PhonePreview({ play, slug, onClose }: Props) {
 
   useEffect(() => {
     let live = true;
-    linkFor(play, slug).then((l) => live && setLink(l));
+    linkFor(play, slug, in3d).then((l) => live && setLink(l));
     return () => {
       live = false;
     };
-  }, [play, slug]);
+  }, [play, slug, in3d]);
 
   useEffect(() => {
     const onResize = () => setRoom({ width: window.innerWidth - CHROME.width, height: window.innerHeight - CHROME.height });

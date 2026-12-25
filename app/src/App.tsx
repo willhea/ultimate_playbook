@@ -11,6 +11,7 @@ import { FULL_VIEW, type ViewBox } from './model/field';
 import { fitView } from './model/view';
 import { currentPlay, initLibrary, libraryReducer } from './state/library';
 import { usePlayback } from './state/usePlayback';
+import { Play3D, ViewSwitch } from './components/BoardOr3D';
 import { Field } from './components/Field';
 import { Inspector } from './components/Inspector';
 import { Timeline } from './components/Timeline';
@@ -54,6 +55,10 @@ export function App() {
   const [showRoutes, setShowRoutes] = useState(true);
   const [showForce, setShowForce] = useState(true);
   const [closeUp, setCloseUp] = useState(true);
+  const [in3d, setIn3d] = useState(() => {
+    const route = parseHash(window.location.hash);
+    return route.kind !== 'none' && route.in3d;
+  });
   const [presenting, setPresenting] = useState(false);
   const [dialog, setDialog] = useState<DialogName>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -75,6 +80,7 @@ export function App() {
       const route = parseHash(window.location.hash);
       if (route.kind === 'none') return;
       setWatching(true);
+      setIn3d(route.in3d);
       setDialog(null);
       setPresenting(false);
       if (route.kind === 'playbook') {
@@ -124,6 +130,11 @@ export function App() {
     playback.goToFrame(0);
     setDialog(null);
   };
+  /** Players are moved on the board, so editing starts there. */
+  const showEditor = () => {
+    setIn3d(false);
+    setWatching(false);
+  };
   const copyGuest = () => {
     if (!guest) return;
     const now = Date.now();
@@ -134,13 +145,13 @@ export function App() {
     playback.goToFrame(0);
     // On a phone, keep watching your new copy; on a computer, start editing it.
     if (isPhone()) setNotice('Saved to your plays. Open “Plays” to find it again.');
-    else setWatching(false);
+    else showEditor();
   };
   const startEditing = () => {
     clearLink();
     setGuest(null);
     setNotice('');
-    setWatching(false);
+    showEditor();
     playback.goToFrame(0);
   };
 
@@ -230,6 +241,8 @@ export function App() {
           play={shown}
           playback={playback}
           guest={guest !== null}
+          in3d={in3d}
+          onIn3d={setIn3d}
           notice={notice}
           onPlays={() => setDialog('watchPlays')}
           onShare={() => setDialog('share')}
@@ -237,7 +250,7 @@ export function App() {
           onEdit={startEditing}
           onPreview={isPhone() || insideFrame() ? undefined : () => setPreviewing(true)}
         />
-        {previewing && <PhonePreview play={shown} slug={guest?.slug} onClose={() => setPreviewing(false)} />}
+        {previewing && <PhonePreview play={shown} slug={guest?.slug} in3d={in3d} onClose={() => setPreviewing(false)} />}
         {dialog === 'watchPlays' && (
           <WatchPlaysDialog
             entries={playbook()}
@@ -252,7 +265,7 @@ export function App() {
             onClose={() => setDialog(null)}
           />
         )}
-        {dialog === 'share' && <ShareDialog play={shown} slug={guest?.slug} onClose={() => setDialog(null)} />}
+        {dialog === 'share' && <ShareDialog play={shown} slug={guest?.slug} in3d={in3d} onClose={() => setDialog(null)} />}
       </>
     );
   }
@@ -323,21 +336,26 @@ export function App() {
 
       <main className="workspace">
         <section className="stage" aria-label="Field">
-          <Field
-            play={play}
-            view={view}
-            editIndex={editIndex}
-            selectedId={selectedId}
-            showRoutes={showRoutes}
-            showForce={showForce}
-            viewBox={viewBox}
-            time={playback.time}
-            onSelect={setSelectedId}
-            onPreview={preview}
-            onEndPreview={endPreview}
-            onEdit={edit}
-            onNeedFrame={() => playback.goToFrame(view.index)}
-          />
+          {in3d ? (
+            <Play3D play={play} time={playback.time} />
+          ) : (
+            <Field
+              play={play}
+              view={view}
+              editIndex={editIndex}
+              selectedId={selectedId}
+              showRoutes={showRoutes}
+              showForce={showForce}
+              viewBox={viewBox}
+              time={playback.time}
+              onSelect={setSelectedId}
+              onPreview={preview}
+              onEndPreview={endPreview}
+              onEdit={edit}
+              onNeedFrame={() => playback.goToFrame(view.index)}
+            />
+          )}
+          <ViewSwitch in3d={in3d} onChange={setIn3d} />
           {steps === 0 && editIndex === 0 && (
             <p className="stage-callout">
               Set up your starting positions, then press <strong>Add step</strong> to make players run.
@@ -346,6 +364,7 @@ export function App() {
         </section>
         <Inspector
           play={play}
+          in3d={in3d}
           editIndex={editIndex}
           playingIndex={view.index}
           selectedId={selectedId}
@@ -366,6 +385,7 @@ export function App() {
         showForce={showForce}
         onShowForce={setShowForce}
         onFlipForce={() => edit(flipForce(play))}
+        in3d={in3d}
         closeUp={closeUp}
         onCloseUp={setCloseUp}
         onAddStep={addStepHere}
@@ -412,7 +432,7 @@ export function App() {
         />
       )}
       {dialog === 'shortcuts' && <ShortcutsDialog onClose={() => setDialog(null)} />}
-      {dialog === 'share' && <ShareDialog play={play} onClose={() => setDialog(null)} />}
+      {dialog === 'share' && <ShareDialog play={play} in3d={in3d} onClose={() => setDialog(null)} />}
     </div>
   );
 }

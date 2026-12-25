@@ -50,27 +50,21 @@ describe('example plays', () => {
   }
 });
 
-it('in "under, then deep", both cutters fake one way, move their defender, and cut the other (decisions #51, #52)', () => {
-  // Which way to fake is a coaching choice for each play, so it's checked here, not in the rules.
+it('in "under, then deep", both fakes move the defender, and O6 catches it in the near corner (decisions #51, #52)', () => {
+  // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
-  const [setup, out, , fakeIn] = play.frames.map((f) => f.positions);
-  // O7 goes out, toward the end zone and the sideline (y = 40), and D7 goes deeper still.
-  expect(out.O7.x - setup.O7.x).toBeGreaterThan(6);
-  expect(out.O7.y - setup.O7.y).toBeGreaterThan(6);
-  expect(out.D7.x).toBeGreaterThan(out.O7.x);
-  // O6 goes in, and D6 comes in further.
-  expect(fakeIn.O6.x).toBeLessThan(play.frames[2].positions.O6.x - 5);
-  expect(fakeIn.D6.x).toBeLessThan(fakeIn.O6.x);
+  const at = (step: number) => play.frames[step].positions;
+  expect(at(2).D7.x).toBeGreaterThan(at(2).O7.x); // O7 fakes out, and D7 goes further
+  expect(at(4).D6.x).toBeLessThan(at(4).O6.x); // O6 fakes in, and D6 comes in further
   // So both are wide open when the disc goes up.
-  for (const [step, cutter, defender] of [[2, 'O7', 'D7'], [4, 'O6', 'D6']] as const) {
+  for (const [step, cutter, defender] of [[3, 'O7', 'D7'], [5, 'O6', 'D6']] as const) {
     const view = evaluate(play, frameTimes(play)[step - 1] + throwFlight(play, step)!.release);
     expect(dist(view.players[cutter].pos, view.players[defender].pos), cutter).toBeGreaterThan(5);
   }
-  // O6 catches it in the near corner of the end zone.
-  const { to } = throwFlight(play, 4)!;
+  const { to } = throwFlight(play, 5)!;
   expect(to.x).toBeGreaterThan(GOAL_LINES[1]);
   expect(to.x).toBeLessThan(GOAL_LINES[1] + 7);
-  expect(to.y).toBeGreaterThan(33);
+  expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
 });
 
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {

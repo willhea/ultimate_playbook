@@ -52,12 +52,13 @@ continue in a fresh session with no other context. Update it when a step lands.
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   8. **The formula for a cut** (built, December 2026; decisions #51, #52), the coach's
-      correction to that play: fake one way to move the defender, then cut the other. O7 fakes
-      out and cuts in; O6 fakes in and cuts out to the near corner, for an easy throw. The coach
-      approved the other players' jobs. Defenders who bite are placed by hand for now.
+   8. **The formula for a cut** (built, December 2026; decisions #51–#53), the coach's
+      correction to that play: separate from the stack, fake from where the disc could come in or
+      go deep, then cut the other way at an angle. O7 fakes out and cuts in; O6 fakes in and cuts
+      out to the near corner, for an easy throw. Four new rules check it for vertical stack cuts.
+      The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
 
-   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51, #52):
+   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51–#53):
       cuts follow the formula, everyone has a job, and each play ends with the handlers and the stack moved up to the new
       disc. All four vertical plays keep every rule. The dump rule now leaves out a player who
       has already moved the disc on with a short pass, as in the dump and swing.
@@ -68,9 +69,13 @@ continue in a fresh session with no other context. Update it when a step lands.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
-   2. "Thrower's eyes" and "With the cutter" cameras. These need the mark to stand where the
-      thrower would really see them; today the mark is too far to the side;
-   3. 3D from the editor, and links that open straight in 3D.
+   2. ~~"Thrower's eyes" (wide enough to see the mark and the cutter together) and "With the
+      cutter" cameras~~ (built). Both cut to the next player at a catch;
+   3. ~~3D in the editor (it keeps your angle while you edit; players are still moved on the
+      board), and links that open straight in 3D (`&view=3d`, "Open in 3D" when sharing)~~ (built);
+   4. ~~the disc turns as it flies~~ (built): flicks and backhands lean into their curve, more as
+      they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
+      has a green print and the underside is yellow, so you can tell which way up it is.
 4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
@@ -85,7 +90,7 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
 - **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 58 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
+- **Tests:** the engine's own tests in Rust, unit tests (a few seconds, including two fuzzers) and browser tests (about half a minute). No counts here: they change in every pull request, and made each one conflict with the next. CI runs them all on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
@@ -331,7 +336,7 @@ key and a budget, and the app must stay complete without AI (decision #33).
 - **Commands** (run in `app/`): `npm run check` before every push. It runs lint, types, the engine's checks, unit tests and browser tests. They need Rust; `engine/rust-toolchain.toml` installs the right version. `npm run screenshots` saves pictures to `screenshots/` for checking plays by eye; look at them after changing a play. `npm run test:mutation` runs Stryker (about 10 min, report in `reports/mutation/`).
 - **Playwright is pinned to 1.56.1** because that version matched the Chromium pre-installed in cloud sessions (`/opt/pw-browsers/chromium-1194`). **Since late October 2026 cloud sessions have Chromium 1243 instead,** which Playwright 1.56.1 doesn't look for. `playwright.config.ts` uses `/opt/pw-browsers/chromium` directly when it exists (not in CI), so local browser tests and screenshots still work. CI runs browser tests in the `mcr.microsoft.com/playwright:v1.56.1-noble` container, because GitHub's `ubuntu-latest` (26.04) can't install Playwright 1.56's browser. If you upgrade Playwright, update both.
 - **3D view** (`src/three/`, three.js). It loads only when someone picks 3D, so the board stays quick to open.
-  - Only `track.ts` calls the animation engine. The disc's path, timing and height come from the engine; the 3D view adds only its tilt, worked out from how sharply the path curves.
+  - Only `track.ts` calls the animation engine. The disc's path, timing and height, and how a hammer or scoober turns over, come from the engine. The 3D view adds the lean of a flick or backhand (how much comes from the sharpest part of the curve, how it builds from a flight simulation) and the overhead release height.
   - Running strides are counted by distance covered, so feet don't slide and scrubbing matches playing.
   - Test machines have no graphics card, so Playwright starts Chromium with `--enable-unsafe-swiftshader`. `npm run screenshots` saves `*-3d-step-N.png`.
 - **TypeScript is 6.0**, not 7, because `typescript-eslint` doesn't support 7 yet.

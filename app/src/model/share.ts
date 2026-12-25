@@ -4,6 +4,7 @@
  *   https://…/ultimate_playbook/#play=<code>
  * Playbook plays (the ones built into the app) get a short link instead:
  *   https://…/ultimate_playbook/#playbook=<slug>
+ * Either can end in `&view=3d` to open in the 3D view.
  */
 import type { Play } from './types';
 import { readPlay } from './sanitize';
@@ -72,15 +73,16 @@ export function slugOf(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-export type Route = { kind: 'none' } | { kind: 'shared'; code: string } | { kind: 'playbook'; slug: string };
+export type Route = { kind: 'none' } | { kind: 'shared'; code: string; in3d: boolean } | { kind: 'playbook'; slug: string; in3d: boolean };
 
 /** What a page address asks for: a shared play, a playbook play, or nothing in particular. */
 export function parseHash(hash: string): Route {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const in3d = params.get('view') === '3d';
   const code = params.get('play');
-  if (code) return { kind: 'shared', code };
+  if (code) return { kind: 'shared', code, in3d };
   const slug = params.get('playbook');
-  if (slug) return { kind: 'playbook', slug };
+  if (slug) return { kind: 'playbook', slug, in3d };
   return { kind: 'none' };
 }
 
@@ -94,7 +96,8 @@ export function playLink(page: string, code: string): string {
   return `${page.split('#')[0]}#play=${code}`;
 }
 
-/** The link that opens a play: short for a playbook play, otherwise with the whole play inside. */
-export async function linkFor(play: Play, slug?: string): Promise<string> {
-  return slug ? `${pageAddress()}#playbook=${slug}` : playLink(pageAddress(), await encodePlay(play));
+/** The link that opens a play: short for a playbook play, otherwise with the whole play inside. `in3d` opens it in the 3D view. */
+export async function linkFor(play: Play, slug?: string, in3d = false): Promise<string> {
+  const link = slug ? `${pageAddress()}#playbook=${slug}` : playLink(pageAddress(), await encodePlay(play));
+  return in3d ? `${link}&view=3d` : link;
 }

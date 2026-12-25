@@ -28,6 +28,8 @@ interface Props {
   play: Play;
   /** Frame being edited, or null while animating between steps. */
   editIndex: number | null;
+  /** The play is showing in 3D, where players can't be dragged. */
+  in3d: boolean;
   playingIndex: number;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -56,7 +58,7 @@ export function Inspector(props: Props) {
 
   return (
     <aside className="inspector" aria-label="Step and player details">
-      {selectedId ? <PlayerPanel {...props} editIndex={editIndex} selectedId={selectedId} /> : <Tips play={play} editIndex={editIndex} />}
+      {selectedId ? <PlayerPanel {...props} editIndex={editIndex} selectedId={selectedId} /> : <Tips in3d={props.in3d} play={play} editIndex={editIndex} />}
       {editIndex === 0 && !selectedId && play.stack && <StackPanel {...props} />}
       <StepPanel {...props} editIndex={editIndex} />
       <TeamsPanel {...props} />
@@ -386,12 +388,19 @@ function StackPanel({ play, onPreview, onEndPreview }: Props) {
   );
 }
 
-function Tips({ play, editIndex }: { play: Play; editIndex: number }) {
+function Tips({ play, editIndex, in3d }: { play: Play; editIndex: number; in3d: boolean }) {
   const isSetup = editIndex === 0;
   return (
     <section className="panel tips">
       <p className="eyebrow">How to</p>
-      {isSetup ? (
+      {in3d ? (
+        <ul>
+          <li>Drag the picture to see the play from any angle.</li>
+          <li>
+            Pick <strong>Board</strong> to move players and the disc. Everything else here works in both.
+          </li>
+        </ul>
+      ) : isSetup ? (
         <ul>
           <li>Drag players to set where everyone starts.</li>
           <li>Drag the disc onto a teammate to give it to them.</li>
