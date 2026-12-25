@@ -9,17 +9,20 @@ export const CLOSE = 1e-6;
 
 /**
  * Where two answers differ, or null when they're the same: the same shape, and every
- * number within CLOSE. A field that's undefined counts as missing.
+ * number within CLOSE. A field that's undefined counts as missing. Where `isAngle` says the
+ * number is a direction in degrees, it's compared round the circle: 359.9999999 is 0.0000001.
  */
-export function difference(ours: unknown, theirs: unknown, at = 'answer'): string | null {
+export function difference(ours: unknown, theirs: unknown, at = 'answer', isAngle?: (at: string) => boolean): string | null {
   if (typeof ours === 'number' && typeof theirs === 'number') {
-    return ours === theirs || Math.abs(ours - theirs) <= CLOSE ? null : `${at}: TypeScript ${ours}, Rust ${theirs}`;
+    let apart = Math.abs(ours - theirs);
+    if (isAngle?.(at)) apart = Math.min(apart % 360, 360 - (apart % 360));
+    return ours === theirs || apart <= CLOSE ? null : `${at}: TypeScript ${ours}, Rust ${theirs}`;
   }
   if (ours && theirs && typeof ours === 'object' && typeof theirs === 'object') {
     const a = ours as Record<string, unknown>;
     const b = theirs as Record<string, unknown>;
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
-      const found = difference(a[key], b[key], `${at}.${key}`);
+      const found = difference(a[key], b[key], `${at}.${key}`, isAngle);
       if (found) return found;
     }
     return null;

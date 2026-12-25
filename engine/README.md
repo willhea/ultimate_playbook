@@ -11,6 +11,8 @@ the reference, and every piece here has to give the same answers.
 | `src/model.rs` | A play. `Play` is only ever a whole play, so the rest never checks for missing players. |
 | `src/geometry.rs` | Points, angles, curves. |
 | `src/motion.rs`, `src/defense.rs` | How players run, plant and react. |
+| `src/playback.rs` | The play at any moment: where everyone is, which way they face, throws in flight. |
+| `src/force.rs` | The force: who's marking, and which side they take away. |
 | `src/api.rs` | What can be asked, as JSON in and out. |
 | `src/wasm.rs` | The way in from the browser. The only `unsafe` code. |
 
