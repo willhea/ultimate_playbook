@@ -29,12 +29,12 @@ const SHAPE_BEND: Record<ThrowShape, number> = { straight: 0, slight: 0.04, big:
  * −1 right. An inside-out flick leaves to the thrower's left (past the mark's low hand,
  * toward the break side when forced to flick) and flattens back right (decision #38).
  * Outside-in is the opposite, and a backhand mirrors a flick. "Slight" and "big" are
- * outside-in: out away from the mark and back in, the everyday throw. An overhead is
- * drawn like a flick.
+ * outside-in: out away from the mark and back in, the everyday throw. An overhead (hammer
+ * or scoober) goes out to the left and drops back right, so it bows like a backhand.
  */
 function side(kind: ThrowKind, shape: ThrowShape): number {
   const io = shape === 'io';
-  const flickLike = kind !== 'backhand';
+  const flickLike = kind === 'flick';
   return (io ? 1 : -1) * (flickLike ? 1 : -1);
 }
 

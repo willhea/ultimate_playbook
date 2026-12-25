@@ -74,10 +74,10 @@ describe('throw shapes (decisions #25, #38)', () => {
     expect(bows(from, to, throwBend(from, to, 'flick', 'oi'))).toBe(-1);
   });
 
-  it('mirrors a flick for a backhand, and draws an overhead like a flick', () => {
+  it('mirrors a flick for a backhand, and bows an overhead the same way: out left, dropping back right', () => {
     expect(bows(from, to, throwBend(from, to, 'backhand', 'io'))).toBe(-1);
     expect(bows(from, to, throwBend(from, to, 'backhand', 'slight'))).toBe(1);
-    expect(throwBend(from, to, 'overhead', 'big')).toEqual(throwBend(from, to, 'flick', 'big'));
+    expect(throwBend(from, to, 'overhead', 'big')).toEqual(throwBend(from, to, 'backhand', 'big'));
   });
 
   it('bends slightly by default, a lot when big, and not at all when straight', () => {

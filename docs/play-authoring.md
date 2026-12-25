@@ -108,7 +108,7 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
 - **`throwTo`**: who catches the disc in this step.
 - **`throw`** (optional) says the throw in coaching words (decision #36):
   `{ "kind": "flick", "shape": "slight", "pace": "normal" }`, each optional.
-  - `kind`: `flick` (default), `backhand` or `overhead` (hammer and scoober are drawn the same).
+  - `kind`: `flick` (default), `backhand` or `overhead` (hammer and scoober are drawn the same: out to the thrower's left, dropping back right).
   - `shape`: `slight` (default), `big`, `straight`, `io` (inside-out) or `oi` (outside-in).
     Seen by a right-handed thrower: an inside-out flick bows out to their left and flattens
     back right (the break-side flick, #38); outside-in bows right. A backhand is the mirror
@@ -129,7 +129,9 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
 ## What the app does by itself
 
 So a script describes the offense, and any deliberate defense, and nothing else:
-- **Defenders** trail a step behind a player who runs, and otherwise keep their spacing.
+- **Defenders** chase a step behind a player who cuts. When the disc moves, or their player
+  only shifts, they go back into position: open side, from where the disc now is (a handler
+  behind the disc is guarded like the dump). Otherwise they keep their spacing.
   While the disc is in the air to their player they stay with them; they **mark in the step
   after the catch** (decision #27), so a play whose last step is a catch ends without a new
   mark. Nobody marks after a score. Moving a defender in `runs` places them by hand for that

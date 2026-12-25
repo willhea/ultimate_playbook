@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dist } from './geometry';
-import { flightHeight, flightProgress, throwBendFromHandle, throwHandle, throwPath, throwPoint, TURN_AT } from './flight';
+import { flightHeight, flightProgress, throwBendFromHandle, throwHandle, throwPath, throwPoint, turnAt } from './flight';
 
 const from = { x: 40, y: 20 };
 const to = { x: 80, y: 20 };
@@ -22,6 +22,11 @@ describe('how a disc flies', () => {
     expect(late).toBeGreaterThan(early);
   });
 
+  it('bends a short throw more evenly than a long one', () => {
+    expect(turnAt(from, { x: 55, y: 20 })).toBeCloseTo(0.53, 6);
+    expect(turnAt(from, to)).toBeCloseTo(0.6, 6);
+  });
+
   it('leaves fast and slows down, more so the longer it is in the air', () => {
     const first = flightProgress(0.1, 2.5);
     const last = 1 - flightProgress(0.9, 2.5);
@@ -39,7 +44,7 @@ describe('how a disc flies', () => {
   });
 
   it('puts the bend handle on the throw, and reads it back', () => {
-    expect(throwHandle(from, to, bend)).toEqual(throwPoint(from, to, bend, TURN_AT));
+    expect(throwHandle(from, to, bend)).toEqual(throwPoint(from, to, bend, turnAt(from, to)));
     const again = throwBendFromHandle(from, to, throwHandle(from, to, bend));
     expect(dist(again, bend)).toBeLessThan(1e-9);
   });

@@ -76,7 +76,7 @@ The coach watched the vertical-stack plays and set direction. Details and the fe
 
 ## Still open (none of these block the MVP)
 
-- **Defender logic,** including the reaction delay (decision #46): to be reworked. Today's version was a compromise for animating plays.
+- **Defender logic** (decision #46): defenders now take up a position whenever the disc moves. Still first guesses: how fast they get back, and how late they react to a cut.
 - **Reaction delay and chasing pace** (decision #26, provisional): built with first guesses (0.35 s late, chasing at full speed). The coach picks on the comparison page, `#compare=defense` on the live site. Ground lost isn't set directly: it follows from how late a defender reacts and how fast they chase (setting it directly made defenders outrun their player to keep to it).
 - **Release "on the plant" as the default** (decision #36): built as `"release": "plant"` in play scripts (a lead pass: the receiver's run and the step's length follow from the pace). The coach compares it with today's late release on the comparison page, `#compare=release` on the live site, and picks a letter. If it's one released on the plant, it becomes the scripts' default.
 - **How near the break sideline the stack's angle flips** (decision #28). The app uses 12 yd as a first guess.
