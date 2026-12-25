@@ -8,6 +8,7 @@ import type { Play, ThrowKind, Vec } from './types';
 import { askAbout, askOnce } from '../engine/plays';
 import { clamp } from './geometry';
 import type { ForceView } from './force';
+import type { StallView } from './stall';
 
 export interface PlayerView {
   pos: Vec;
@@ -74,6 +75,8 @@ interface Moment {
   force: ForceView | null;
   /** Who has the disc, or null while it's in the air. */
   holder: string | null;
+  /** The stall count, or null while the disc is in the air and after a goal. */
+  stall: StallView | null;
 }
 /** The answer as it's sent: `players` is x, y and facing for each player in turn. */
 interface Answer extends Moment, Omit<DiscView, 'pos'> {
@@ -86,13 +89,13 @@ const moments = new WeakMap<PlayView, Moment>();
 
 /** The play `time` seconds in. */
 export function evaluate(play: Play, time: number): PlayView {
-  const { players: at, disc, inFlight, height, tilt, index, u, force, holder } = askAbout<Answer>(play, 'evaluate', { time });
+  const { players: at, disc, inFlight, height, tilt, index, u, force, holder, stall } = askAbout<Answer>(play, 'evaluate', { time });
   const players: PlayView['players'] = {};
   play.players.forEach((p, k) => {
     players[p.id] = { pos: { x: at[3 * k], y: at[3 * k + 1] }, facing: at[3 * k + 2] };
   });
   const view: PlayView = { players, disc: { pos: disc, inFlight, height, ...(tilt && { tilt }) }, index, u };
-  moments.set(view, { force, holder });
+  moments.set(view, { force, holder, stall });
   return view;
 }
 

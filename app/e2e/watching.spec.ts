@@ -13,6 +13,7 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(play.title);
     await expect(page.getByText(play.frames[0].notes)).toBeVisible();
     await expect(app.button('Phone preview')).toHaveCount(0); // already on a phone
+    await expect(page.getByTestId('stall')).toHaveText('Stall 1 Downfield'); // O1, a handler, has the disc
 
     await app.button('Next step').click();
     await page.clock.runFor(4000);
@@ -85,6 +86,7 @@ test('watch a play in 3D: look around, step through it, and go back to the board
   const canvas = page.getByRole('img', { name: `${play.title} in 3D` });
   await expect(canvas).toBeVisible();
   await expect(app.watchField).toHaveCount(0);
+  await expect(page.getByTestId('stall')).toBeVisible();
 
   // The picture is drawn, and changes when the camera or the play moves (what it shows is for `npm run screenshots`).
   const picture = async () => (await canvas.screenshot()).toString('base64');

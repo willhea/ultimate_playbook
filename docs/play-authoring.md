@@ -18,7 +18,7 @@ Focus for now: **the vertical stack** (decision #23).
    - explains anything malformed in the script, in plain words;
    - runs the same checks as every built-in play (`validatePlay`): players on the field,
      nobody on top of anyone or running through anyone, believable running and throwing
-     speeds;
+     speeds, and nobody still holding the disc at stall 10 (9 seconds after the catch, #56);
    - saves a picture of each step to `app/drafts/pictures/`;
    - prints a **draft link** to the live app, with the whole play inside the link.
 4. **Look at every picture** and fix the errors and warnings before the coach sees anything.

@@ -64,7 +64,10 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. ~~the disc turns as it flies~~ (built): flicks and backhands lean into their curve, more as
       they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
       has a green print and the underside is yellow, so you can tell which way up it is.
-4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
+4. **Stall count** (built, December 2026; decisions #56, #57): 1 to 10 in the corner, on the board and in 3D,
+   with what a cutter or handler looks for at each count. Reaching ten is an error, shown in
+   the editor too. Open with the coach: how it looks, and better progressions.
+5. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
 ## Where we are (November 2026)
@@ -317,7 +320,7 @@ key and a budget, and the app must stay complete without AI (decision #33).
 
 ### 5. Then
 - **Video pilot (Spec 2):** record one stack play with a voiceover, to learn what the tool still needs for video.
-- **Later:** iPad and touch editing, a stall count, the 3D pilot, and branching plays (decision #14).
+- **Later:** iPad and touch editing, the 3D pilot, and branching plays (decision #14).
 
 ## Working notes (gotchas we've hit)
 

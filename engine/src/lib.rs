@@ -18,6 +18,7 @@ pub mod model;
 pub mod motion;
 pub mod playback;
 pub mod rules;
+pub mod stall;
 pub mod throws;
 pub mod validate;
 mod wasm;

@@ -15,6 +15,7 @@ use crate::model::{Frame, Incomplete, OpenSide, Play, RawPlay, ThrowKind};
 use crate::motion::{Leg, Profile, StepMotion};
 use crate::playback::{DiscView, Playback};
 use crate::rules::check_rules;
+use crate::stall::{StallView, stall_view, stalls};
 use crate::throws::{self, CURVE, Curviness, Pace, Shape, Words, lead_on_the_plant, release_for_speed, shape_throw};
 use crate::validate::validate;
 use serde::{Deserialize, Serialize};
@@ -42,7 +43,7 @@ enum Request {
     Motion { handle: u32 },
     /// The time each frame is reached, seconds.
     Times { handle: u32 },
-    /// Where everyone and the disc are `time` seconds in, and the force.
+    /// Where everyone and the disc are `time` seconds in, the force, and the stall count.
     Evaluate { handle: u32, time: f64 },
     /// Which way each player faces with the play stopped on each frame.
     Standing { handle: u32 },
@@ -50,6 +51,8 @@ enum Request {
     Throws { handle: u32 },
     /// Where a play breaks the coaching rules.
     Rules { handle: u32 },
+    /// Everyone who holds the disc until the stall count reaches ten.
+    Stalls { handle: u32 },
     /// What's wrong with a play. Takes the play itself, since it may not be whole enough to load.
     Validate {
         play: RawPlay,
@@ -136,6 +139,7 @@ impl Engine {
             Request::Standing { handle } => standing_json(self.loaded(handle)?),
             Request::Throws { handle } => throws_json(self.loaded(handle)?),
             Request::Rules { handle } => json!(check_rules(self.loaded(handle)?)),
+            Request::Stalls { handle } => json!(stalls(self.loaded(handle)?)),
             Request::PlaceDefenders { play, timing } => placed_json(&Play::try_from(&play)?, timing),
             Request::Throw { play, step, when, words } => thrown_json(&throw(&play, step, when, words)?),
             Request::UpgradeDefenders { play } => by_hand_json(&Play::try_from(&play)?),
@@ -225,6 +229,8 @@ struct Moment<'a> {
     force: Option<Value>,
     /// Who has the disc. Null in the air.
     holder: Option<&'a str>,
+    /// The stall count and what to look for. Null in the air and after a goal.
+    stall: Option<StallView>,
 }
 
 fn moment(loaded: &Playback, time: f64) -> Moment<'_> {
@@ -241,6 +247,7 @@ fn moment(loaded: &Playback, time: f64) -> Moment<'_> {
         u: view.u,
         force: force_view(play, &view).map(|f| force_json(play, f)),
         holder: holder_at(play, &view).map(|p| play.players[p].id.as_str()),
+        stall: stall_view(loaded, time),
     }
 }
 

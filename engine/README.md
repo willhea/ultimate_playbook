@@ -16,6 +16,7 @@ once, tested hard, and later used to search for better cuts and throws (decision
 | `src/defenders.rs`, `src/formations.rs` | Where automatic defenders go. The numbers to tune are at the top. |
 | `src/validate.rs`, `src/field.rs` | Whether a play is possible: speeds, collisions, the field. |
 | `src/rules.rs` | What good ultimate looks like: throws clear of defenders, a dump in reach, a job for everyone. |
+| `src/stall.rs` | The stall count, and what the thrower looks for at each number. |
 | `src/throws.rs` | The throw words: a kind, shape and pace, turned into a bend and a release. |
 | `src/api.rs` | What can be asked, as JSON in and out. |
 | `src/wasm.rs` | The way in from the browser. The only `unsafe` code. |

@@ -11,6 +11,7 @@ import { fitView } from '../model/view';
 import { Play3D, ViewSwitch } from './BoardOr3D';
 import { Field } from './Field';
 import { Icon } from './Icon';
+import { StallCount } from './StallCount';
 
 interface Props {
   play: Play;
@@ -73,6 +74,7 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             className="field-watch"
           />
         )}
+        <StallCount play={play} view={view} />
         <ViewSwitch in3d={in3d} onChange={onIn3d} />
       </section>
 
