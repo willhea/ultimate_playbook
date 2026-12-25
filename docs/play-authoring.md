@@ -170,18 +170,31 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   dump, or re-form the stack ahead of the disc. "Back cuts under, then deep" is the model.
 - **The rules in `engine/src/rules.rs` hold** (#40). `npm run play` lists any the draft breaks,
   as "Rule · …" lines.
-- **A huck goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
+- **Make the throw easy** (#51): a good offense doesn't rely on great throws. Use a fake or
+  better spacing to get the cutter open, and send them where the thrower already looks, before
+  reaching for a bigger bend or a longer throw. In "Back cuts under, then deep", O6 fakes in,
+  then goes to the near corner.
+- **If a throw does have to be a huck, it goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
   with the receiver's body between their defender and the disc.
 
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side
   cuts come from the front (decision #7; a test enforces it for the built-in plays).
-- **A cutter separates before cutting:** from the back of the stack, a set-up of about 10 yd,
-  **mostly across**, out into the open-side space and away from the stack, then the cut (#31).
-  Too far downfield and it doesn't clear the stack or open up angles. Never run through the
-  stack: that's a pick. The defender stays deep and on the open side of the cutter: place
-  them by hand (see the example).
-- **Cuts are straight legs with hard changes of direction**, not smooth arcs. Write a
-  set-up and a cut as **two steps**, with no bend: the app plants where they meet (#24).
+- **A vertical stack cut has three parts, one step each** (#52, #53; `npm run play` checks them):
+  1. **Separate:** about 10 yd across, away from the stack, and up or down the field, so that
+     after the fake they plant 14–22 yd downfield of the thrower (#54), at least 8 yd from the
+     stack, where the thrower could throw it in or deep. Shorter is better: a long throw gives
+     the defender time to catch up. Too far away and
+     they can only cut in; too close, only out. Too close to the stack is a pick.
+  2. **Fake** about 5 yd one way. Out is toward the end zone and the sideline; in is back toward
+     the disc. Place the defender by hand, going a bit further than the cutter does.
+  3. **Plant and cut the other way, at an angle,** rarely straight in or out, so the throw goes to
+     the side away from the defender. Start the defender's chase about 0.35 s late, on the inside.
+
+  "Back cuts under, then deep" is the example. After a swing to the break side the stack stays
+  put, and the next cut comes from the back, on the break side (#55). They're open because of
+  the side, so the distance isn't checked.
+- **Cuts are straight legs with hard changes of direction**, not smooth arcs, with no bend: the
+  app plants where the steps meet (#24).
 - **Throws lead the receiver to space,** on the side away from their defender, at a good
   angle. Most throws bend slightly (#25).
 - **Timing throws** (a break-side cut from the front, the dump and swing) go up as the cut

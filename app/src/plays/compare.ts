@@ -49,9 +49,28 @@ export interface Comparison {
   variants: Variant[];
 }
 
-/** The default cut: a back-of-stack set-up, the plant, and the cut under to the catch. */
+/** The default cut: a set-up out of the back of the stack, the plant, and the cut in to the catch. D7 chases by themselves, which is what's being compared. */
 export function defaultCut(): Play {
-  return scriptPlay({ ...underThenDeep, title: 'Back of the stack: set up, plant, cut under', steps: underThenDeep.steps.slice(0, 2) });
+  return scriptPlay({
+    title: 'Back of the stack: set up, plant, cut under',
+    setup: underThenDeep.setup,
+    steps: [
+      {
+        name: 'O7 sets up',
+        notes: 'O7 takes about 10 yards out into the open side, away from the stack.',
+        duration: 1.6,
+        runs: { O7: { from: 'O7', open: 9, ahead: 4 }, D7: { from: 'O7', open: 3.5, ahead: 3.5 } },
+      },
+      {
+        name: 'O7 plants and cuts in',
+        notes: 'O7 plants hard and cuts back toward the disc in the open-side lane. O1 hits them with the flick.',
+        duration: 3.4,
+        runs: { O7: { x: 55, y: 28 } },
+        throwTo: 'O7',
+        release: 0.45,
+      },
+    ],
+  });
 }
 
 /** The page an address asks for, with an optional playbook play; null for any other address. */

@@ -25,7 +25,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
       decisions #40–#42), the model for the other plays:
       - **Rules** (`engine/src/rules.rs`), checked in tests and by `npm run play`: a throw stays
-        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The three horizontal plays are still listed in
         `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
       - **Disc flight** (`engine/src/flight.rs`): slows down, curves late.
       - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
@@ -52,8 +52,23 @@ continue in a fresh session with no other context. Update it when a step lands.
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   **Next:** the coach's corrections to that play, then the other three vertical plays the
-   same way. Keep to the basics (#43). The defense letter is no longer needed; the release letter still is.
+   8. **The formula for a cut** (built, December 2026; decisions #51–#53), the coach's
+      correction to that play: separate from the stack, fake from where the disc could come in or
+      go deep, then cut the other way at an angle. O7 fakes out and cuts in; O6 fakes in and cuts
+      out to the near corner, for an easy throw. Four new rules check it for vertical stack cuts.
+      The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
+
+   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51–#53):
+      cuts follow the formula and everyone has a job. All four vertical plays keep every rule. The dump rule now leaves out a player who
+      has already moved the disc on with a short pass, as in the dump and swing.
+
+   10. **Shorter cuts, and a stack that stays put** (built, December 2026; decisions #54, #55):
+      cutters plant about 20 yd from the thrower, from the cut study's geometry. After a swing
+      to the break side, O7 cuts from the back and the stack holds.
+
+   **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
+   curve, the hammer and scoober, and the release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);

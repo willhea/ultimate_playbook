@@ -3,7 +3,7 @@ import { underThenDeep } from '../plays/vertical';
 import { scriptPlay } from '../plays/script';
 import { buildExamplePlays } from '../plays';
 import { evaluate, frameTimes, throwFlight } from './engine';
-import { flipForce, movePlayer, updateFrame } from './edit';
+import { flipForce, movePlayer } from './edit';
 import { placeDefenders } from './defenders';
 import { forceLabel, forceView } from './force';
 import { validatePlay } from './validate';
@@ -20,18 +20,15 @@ describe('the force', () => {
   });
 
   it('disappears while the disc is in the air, and comes back on the receiver in the next step, as their defender marks', () => {
-    // Step 2 is O7's catch; step 3 is O7's throw.
-    const step = play.frames[2];
+    // Step 3 is O7's catch; in step 4 they hold it while O6 fakes.
+    const step = play.frames[3];
     expect(step.discHolder).toBe('O7');
-    const inFlight = times[1] + throwFlight(play, 2)!.release + 0.2;
+    const inFlight = times[2] + throwFlight(play, 3)!.release + 0.2;
     expect(forceView(play, evaluate(play, inFlight))).toBeNull();
     // On the catch, D7 is still chasing O7: no force yet (decision #27).
-    expect(forceView(play, evaluate(play, times[2]))).toBeNull();
-    // In the next step D7 hustles in to set the mark. If O7 holds the disc long enough
-    // (the play's huck goes up sooner), the force shows until they throw.
-    const held = updateFrame(play, 3, { release: 0.6 });
-    const beforeThrow = times[2] + throwFlight(held, 3)!.release * 0.9;
-    expect(forceView(held, evaluate(held, beforeThrow))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
+    expect(forceView(play, evaluate(play, times[3]))).toBeNull();
+    // In the next step D7 hustles in to set the mark.
+    expect(forceView(play, evaluate(play, times[4]))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
   });
 
   it('stays on the thrower until the release, and fades in as a new mark arrives', () => {

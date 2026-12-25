@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildExamplePlays } from './index';
 import { validatePlay } from '../model/validate';
 import { GOAL_LINES } from '../model/field';
-import { evaluate, throwFlight, totalDuration } from '../model/engine';
+import { evaluate, frameTimes, throwFlight, totalDuration } from '../model/engine';
 import { dist } from '../model/geometry';
 import { createPlay } from '../model/defaults';
 import { scriptPlay } from './script';
@@ -14,11 +14,14 @@ describe('example plays', () => {
     it(`${play.title}: the first cut comes from the back of the stack, unless it is to the break side`, () => {
       const stack = ['O3', 'O4', 'O5', 'O6', 'O7'];
       const setup = play.frames[0].positions;
-      const step = play.frames.findIndex((f, k) => k > 0 && stack.some((id) => dist(f.positions[id], play.frames[k - 1].positions[id]) > 3));
+      const moves = (k: number) => stack.filter((id) => dist(play.frames[k].positions[id], play.frames[k - 1].positions[id]) > 3);
+      // All five moving at once is the stack sliding over, not a cut.
+      const step = play.frames.findIndex((_, k) => k > 0 && moves(k).length > 0 && moves(k).length < stack.length);
       if (step === -1) return; // a handler-only play, like the dump and swing
-      const cutter = stack.find((id) => dist(play.frames[step].positions[id], play.frames[step - 1].positions[id]) > 3)!;
+      const cutter = moves(step)[0];
       const back = stack.reduce((a, b) => (setup[b].x > setup[a].x ? b : a));
-      const breakSide = play.frames[step].positions[cutter].y < setup[cutter].y; // the open side is the bottom (y → 40)
+      // The first move may be a fake the other way (decision #52), so look at the step after it too.
+      const breakSide = play.frames.slice(step, step + 2).some((f) => f.positions[cutter].y < setup[cutter].y); // the open side is the bottom (y → 40)
       expect(cutter === back || breakSide, `${cutter} cut first`).toBe(true);
     });
   }
@@ -47,10 +50,21 @@ describe('example plays', () => {
   }
 });
 
-it('the huck in "under, then deep" leads O6 deep into the end zone, on the far side of D6 (decision #42)', () => {
-  // How deep a huck lands is a coaching choice for each play, so it's checked here, not in rules.ts.
+it('in "under, then deep", both fakes move the defender, and O6 catches it in the near corner (decisions #51, #52)', () => {
+  // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
-  expect(throwFlight(play, 3)!.to.x).toBeGreaterThan(GOAL_LINES[1] + 6);
+  const at = (step: number) => play.frames[step].positions;
+  expect(at(2).D7.x).toBeGreaterThan(at(2).O7.x); // O7 fakes out, and D7 goes further
+  expect(at(4).D6.x).toBeLessThan(at(4).O6.x); // O6 fakes in, and D6 comes in further
+  // So both are wide open when the disc goes up.
+  for (const [step, cutter, defender] of [[3, 'O7', 'D7'], [5, 'O6', 'D6']] as const) {
+    const view = evaluate(play, frameTimes(play)[step - 1] + throwFlight(play, step)!.release);
+    expect(dist(view.players[cutter].pos, view.players[defender].pos), cutter).toBeGreaterThan(5);
+  }
+  const { to } = throwFlight(play, 5)!;
+  expect(to.x).toBeGreaterThan(GOAL_LINES[1]);
+  expect(to.x).toBeLessThan(GOAL_LINES[1] + 7);
+  expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
 });
 
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {
