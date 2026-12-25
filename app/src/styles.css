@@ -1550,6 +1550,37 @@ input[type='range'] {
   font-size: 14px;
 }
 
+.throw-side {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+
+.throw-side-ground {
+  stroke: var(--accent);
+  stroke-width: 0.3;
+}
+
+.throw-side-player {
+  stroke: var(--offense);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.throw-side-path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.18;
+  stroke-dasharray: 0.7 0.5;
+}
+
+.throw-side-disc {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 0.18;
+}
+
 .compare-key {
   font: 700 22px/1 var(--font-display);
   color: var(--accent);

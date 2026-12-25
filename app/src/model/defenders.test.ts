@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { createPlay } from './defaults';
-import { addPlayer, addStep, movePlayer, removePlayer, setGuards, setHolder, setManual } from './edit';
-import { GUARD_GAP, guardSpot, markSpot } from './formations';
+import { addPlayer, addStep, movePlayer, removePlayer, setGuards, setHolder, setManual, updateFrame } from './edit';
+import { dumpGuardSpot, GUARD_GAP, guardSpot, markSpot } from './formations';
 import { dist } from './geometry';
 import { evaluate, frameTimes } from './engine';
 import { PLAYER_RADIUS } from './field';
@@ -65,6 +65,31 @@ describe('automatic defenders', () => {
     expect(play.frames[2].positions.D7).toEqual(markSpot(O7));
   });
 
+  it('take up their position again when the disc moves, going when it is thrown', () => {
+    // O1 throws to O7, who catches it 15 yd downfield on the open side; nobody else moves.
+    let play = setHolder(movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 }), 1, 'O7');
+    play = updateFrame(play, 1, { duration: 4, release: 0.4 });
+    const { D3, D6, O3, O6, O7 } = play.frames[1].positions;
+    expect(D3).toEqual(guardSpot(O3, O7));
+    expect(D6).toEqual(guardSpot(O6, O7));
+    expect(D3).not.toEqual(play.frames[0].positions.D3);
+    expect(evaluate(play, 1.5).players.D3.pos).toEqual(play.frames[0].positions.D3);
+  });
+
+  it('get back downfield after a long gain, as far as they can run in the time', () => {
+    // O1 throws deep to O7 and jogs up behind; D1 guards the upline, or is on the way there.
+    const gain = (duration: number) => {
+      let play = setHolder(movePlayer(oneStep(), 1, 'O7', { x: 70, y: 30 }), 1, 'O7');
+      play = movePlayer(play, 1, 'O1', { x: 59, y: 26 });
+      return updateFrame(play, 1, { duration, release: 0.1 });
+    };
+    const there = gain(8).frames[1].positions;
+    expect(there.D1).toEqual(dumpGuardSpot(there.O1, there.O7));
+    const short = gain(4.2).frames[1].positions;
+    expect(short.D1.x).toBeGreaterThan(gain(4.2).frames[0].positions.D1.x + 8);
+    expect(short.D1.x).toBeLessThanOrEqual(there.D1.x);
+  });
+
   it('nobody marks after a score: a catch in the end zone ends the play', () => {
     let play = movePlayer(oneStep(), 1, 'O7', { x: 95, y: 20 });
     play = addStep(setHolder(play, 1, 'O7'), 1);
@@ -97,7 +122,7 @@ describe('automatic defenders', () => {
   it('never run through the player they guard', () => {
     const offenseOnly = fc
       .array(stepScript, { minLength: 1, maxLength: 3 })
-      .map((steps) => buildPlay(steps.map((s) => ({ ...s, moves: s.moves.filter((m) => m.player.startsWith('O')) }))));
+      .map((steps) => buildPlay(steps.map((s) => ({ ...s, moves: s.moves.filter((m) => m.player.startsWith('O')), timing: s.timing?.player.startsWith('O') ? s.timing : null }))));
     fc.assert(
       fc.property(offenseOnly, (play) => {
         const times = frameTimes(play);
@@ -191,6 +216,8 @@ describe('defenders react a beat late (decision #26)', () => {
     // O1 throws to O2, then cuts upfield past D1.
     let play = addStep(addStep(createPlay(), 0), 1);
     play = setHolder(play, 1, 'O2');
+    play = setManual(play, 1, 'D1', true); // D1 hasn't moved off yet
+    play = movePlayer(play, 1, 'D1', play.frames[0].positions.D1);
     const o1 = play.frames[1].positions.O1;
     play = movePlayer(play, 2, 'O1', { x: o1.x + 12, y: o1.y - 8 });
     expect(stepMotion(play, 2, 'D1').delay).toBe(0);

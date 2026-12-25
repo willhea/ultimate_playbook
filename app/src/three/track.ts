@@ -15,7 +15,7 @@ const MAX_SAMPLES = 9000;
 /** The disc is held and caught at about waist height. Yards. */
 export const HAND_HEIGHT = 1.12;
 /** How high a three-second huck peaks above the hand, in yards. The engine gives 0 to 1. */
-const PEAK = 5;
+export const PEAK = 5;
 
 
 export interface Body {

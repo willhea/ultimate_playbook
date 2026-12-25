@@ -63,7 +63,7 @@ export const underThenDeep: PlayScript = {
       duration: 4.8,
       runs: {
         O6: { x: 104, y: 17 },
-        O1: { to: { from: 'disc', break: 10, back: 2 }, finish: 2.2 },
+        O1: { to: { from: 'disc', break: 9, back: 5 }, finish: 2.2 },
         O2: { to: { from: 'disc', break: 18, back: 6 }, finish: 2.8 },
         O3: { to: { from: 'O3', ahead: 11 }, start: 0.9, finish: 3.4 },
         O4: { to: { from: 'O4', ahead: 11 }, start: 0.6, finish: 3.1 },
