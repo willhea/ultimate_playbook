@@ -10,7 +10,7 @@ use crate::model::{Play, PlayerIx, ThrowKind};
 use crate::motion::leg;
 use crate::playback::{Playback, ThrowFlight};
 use crate::validate::one_place;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -27,15 +27,46 @@ pub enum Shape {
     Oi,
 }
 
-impl Shape {
-    /// How far the throw swings off a straight line at its widest, as a share of its length.
-    /// The coach is still choosing how much; this is `CURVES.more` in `throws.ts`.
-    pub fn swing(self) -> f64 {
+/// How far each shape of throw swings off a straight line at its widest, as a share of its length.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Swings {
+    pub straight: f64,
+    pub slight: f64,
+    pub big: f64,
+    pub io: f64,
+    pub oi: f64,
+}
+
+/// The amounts of curve the coach is choosing from (the app's address with #compare=curve).
+/// They asked for more than the first try.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Curviness {
+    First,
+    More,
+    Most,
+}
+
+/// The one the app uses.
+pub const CURVE: Curviness = Curviness::More;
+
+impl Curviness {
+    pub fn swings(self) -> Swings {
         match self {
-            Shape::Straight => 0.0,
-            Shape::Slight => 0.07,
-            Shape::Big => 0.18,
-            Shape::Io | Shape::Oi => 0.12,
+            Curviness::First => Swings { straight: 0.0, slight: 0.04, big: 0.12, io: 0.08, oi: 0.08 },
+            Curviness::More => Swings { straight: 0.0, slight: 0.07, big: 0.18, io: 0.12, oi: 0.12 },
+            Curviness::Most => Swings { straight: 0.0, slight: 0.1, big: 0.24, io: 0.16, oi: 0.16 },
+        }
+    }
+
+    fn swing(self, shape: Shape) -> f64 {
+        let swings = self.swings();
+        match shape {
+            Shape::Straight => swings.straight,
+            Shape::Slight => swings.slight,
+            Shape::Big => swings.big,
+            Shape::Io => swings.io,
+            Shape::Oi => swings.oi,
         }
     }
 }
@@ -83,15 +114,16 @@ const STEP_LENGTHS: (f64, f64) = (0.6, 6.0);
 /// An inside-out flick leaves to the thrower's left (past the mark's low hand) and flattens
 /// back right (decision #38). Everything else goes the other way, and a backhand mirrors a
 /// flick. A hammer or scoober goes out to the left and drops back right, like a backhand.
-pub fn bend(from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape) -> Option<Vec2> {
+pub fn bend(from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape, curve: Curviness) -> Option<Vec2> {
     let length = dist(from, to);
-    if shape.swing() == 0.0 || length == 0.0 {
+    let swing = curve.swing(shape);
+    if swing == 0.0 || length == 0.0 {
         return None;
     }
     let left = vec2((to.y - from.y) / length, -(to.x - from.x) / length);
     let bows_left = (shape == Shape::Io) == (kind == ThrowKind::Flick);
     // A bend is stored as the control point, twice as far out as the curve gets.
-    let out = 2.0 * shape.swing() * length;
+    let out = 2.0 * swing * length;
     Some(left * if bows_left { out } else { -out })
 }
 
@@ -110,7 +142,7 @@ pub fn shape_throw(play: &Play, i: usize, words: Words) -> Play {
         out.frames[i].throw_curve = words.bend;
     } else if let Some(ThrowFlight { from, to, .. }) = flight(&out, i) {
         let kind = words.kind.unwrap_or(ThrowKind::Flick);
-        out.frames[i].throw_curve = bend(from, to, kind, words.shape.unwrap_or_default());
+        out.frames[i].throw_curve = bend(from, to, kind, words.shape.unwrap_or_default(), CURVE);
     }
     out
 }
@@ -209,7 +241,7 @@ mod tests {
     #[test]
     fn an_inside_out_flick_bows_left_and_everything_else_mirrors_it() {
         // Thrown up the field, so the thrower's left is toward y = 0.
-        let side = |kind, shape| bend(vec2(40.0, 20.0), vec2(60.0, 20.0), kind, shape).map(|b| b.y < 0.0);
+        let side = |kind, shape| bend(vec2(40.0, 20.0), vec2(60.0, 20.0), kind, shape, CURVE).map(|b| b.y < 0.0);
         assert_eq!(side(ThrowKind::Flick, Shape::Io), Some(true));
         assert_eq!(side(ThrowKind::Flick, Shape::Slight), Some(false));
         assert_eq!(side(ThrowKind::Backhand, Shape::Io), Some(false));

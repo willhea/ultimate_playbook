@@ -4,9 +4,9 @@ import { underThenDeep, dumpSwing } from '../plays/vertical';
 import { catchAt, evaluate, frameTimes, throwFlight } from './engine';
 import { flipForce, setHolder } from './edit';
 import { dist } from './geometry';
-import { speedAt, stepMotion } from './motion';
 import { CURVE, CURVES, PACE_SPEED, throwBend } from './throws';
 import { validatePlay } from './validate';
+import { stepMotion } from '../test/motion';
 
 /** The first two steps of "under, then deep": the set-up, then O7's cut under for O1's throw. */
 const cut = (step: Partial<PlayScript['steps'][number]> = {}): PlayScript => ({
@@ -30,8 +30,9 @@ describe('catching on the run', () => {
 
   it('catches a lead pass at full speed, then takes a few steps to stop where the step ends', () => {
     expect(c).toBeLessThan(1);
-    const m = stepMotion(play, 2, 'O7');
-    expect(speedAt(m.profile, c * T)).toBeGreaterThan(0.95 * m.profile.vc);
+    const h = 1e-3;
+    const speed = dist(at(c - h).players.O7.pos, at(c + h).players.O7.pos) / (2 * h * T);
+    expect(speed).toBeGreaterThan(0.95 * stepMotion(play, 2, 'O7').profile.vc);
     const caughtAt = at(c).players.O7.pos;
     const stop = play.frames[2].positions.O7;
     expect(dist(caughtAt, stop)).toBeGreaterThan(1.5);

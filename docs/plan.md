@@ -24,15 +24,15 @@ continue in a fresh session with no other context. Update it when a step lands.
 
    4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
       decisions #40–#42), the model for the other plays:
-      - **Rules** (`src/model/rules.ts`), checked in tests and by `npm run play`: a throw stays
+      - **Rules** (`engine/src/rules.rs`), checked in tests and by `npm run play`: a throw stays
         clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
         `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
-      - **Disc flight** (`src/model/flight.ts`): slows down, curves late.
+      - **Disc flight** (`engine/src/flight.rs`): slows down, curves late.
       - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
         a player waits, runs, then stands. Their defender follows, a reaction later. The
         editor keeps it but has no control for it yet.
    5. **Defenders take position** (built, December 2026; decision #46), in
-      `src/model/defenders.ts`. When the disc moves, or their player shifts without cutting
+      `engine/src/defenders.rs`. When the disc moves, or their player shifts without cutting
       (under 5 yd/s), a defender goes back to the spot the setup would give them, worked out from
       their player, the disc and the open side, as far as they can run (7.5 yd/s). They go
       when the disc is thrown. A handler behind the disc is guarded as the dump is. A
@@ -72,9 +72,9 @@ continue in a fresh session with no other context. Update it when a step lands.
   - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D.
   - Keeping and sharing it: undo/redo, autosave, import/export, share links that carry the whole play, and a public playbook of the seven built-in plays (four vertical stack, three horizontal stack).
   - Live at https://willhea.github.io/ultimate_playbook/, published on every merge into `main`.
-- **Rust engine:** [`engine/`](../engine/README.md), a port of `app/src/model` (decision #50). The app doesn't use it yet. Ported: how players move (with start and finish times), playback, the force, the checks, the automatic defenders, disc flight, the coaching rules and the throw words. Next: switch the app over. The coach is still picking how much throws curve; when that changes in `throws.ts`, change `Shape::swing` in `throws.rs` too. Until the switch, change the TypeScript engine as usual; `npm run test:engine` shows what Rust still has to catch up on.
+- **Rust engine:** [`engine/`](../engine/README.md) moves the players and the disc, places the defenders, and checks plays and the coaching rules (decision #50). The app runs it as WebAssembly; files in `app/src/model` like `engine.ts` and `rules.ts` only ask it questions. To change how plays move or a rule, change the Rust. The numbers are at the top of each file: how much throws curve is `CURVE` in `throws.rs`, and hammers and scoobers are in `flight.rs`.
 - **Private preview link:** https://claude.ai/artifact/HqEAW4ffwiQ3BZGMWdpdaJ (only the owner can open it; for sharing, use the live app). Publishing steps are under "Working notes" below.
-- **Tests:** 218 unit tests (about 4 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs both on every pull request and on `main`.
+- **Tests:** 57 tests of the engine in Rust, 211 unit tests (about 7 s, including two fuzzers) and 27 browser tests (about 20 s). CI runs them all on every pull request and on `main`.
   - Mutation testing: Stryker catches 74% of planted bugs across the logic (78% on the newest code); see the audit in section 1.
   - Testing rules are in the app README.
 - **Branches:** `main` holds the released code and is protected: a pull request can't merge until "Lint, types and unit tests" and "Browser tests" pass (tested by pushing a deliberate bug). Work happens on a `claude/…` branch and reaches `main` through pull requests.
@@ -91,7 +91,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 
 ### Done: defenders follow their player automatically (spec E-8)
 
-How it works (`src/model/defenders.ts`; the rules are in its header comment):
+How it works (`engine/src/defenders.rs`; the rules are in its header comment):
 - A defender who guards someone is **automatic** in every step unless placed by hand. In each step they:
   - **mark** their player if that player catches the disc in that step (`markSpot`);
   - **trail** a step behind (2.7 yd, angled 45° toward the side they started on) if their player runs;
@@ -106,7 +106,7 @@ How it works (`src/model/defenders.ts`; the rules are in its header comment):
 
 ### Done: show the force (spec A-2/A-3), and flip it
 
-The coach's design (decision #10), built in `src/model/force.ts` and `Field.tsx`:
+The coach's design (decision #10), built in `engine/src/force.rs` and `Field.tsx`:
 - **Only the mark has arms:** straight out to each side, 180° apart, at right angles to the way the mark faces, each one player radius past the body.
 - **The break side is shaded:** a half circle (10 yd) around the thrower on the mark's side, split from the open side by a dashed line through the thrower, parallel to the mark's arms. So moving the mark by hand (straight up, flat mark) turns the shading with it.
 - **The mark** is the defender guarding the player with the disc. The force fades in as they arrive (from 4.5 yd to 3.2 yd away) and disappears while the disc is in the air.
@@ -217,7 +217,7 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
      dragged by hand.
 3. **Motion and throws**, in three parts:
    1. ~~**No stopping between steps, and plants.**~~ Built (November 2026), in
-      `src/model/motion.ts`, used by `pathPos` and the facing in `engine.ts`:
+      `engine/src/motion.rs`, used by `path_pos` and the facing in `playback.rs`:
       - Each player's path in a step is a leg. Its speed ramps up, holds steady, and ramps
         to the speed it leaves the step with (`profile`, a trapezoid). From standing it
         takes `START_RAMP` (0.6 s) to get going, and as long to stop.
@@ -242,8 +242,8 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
       - Seen in the numbers: the clear in "clear, then the next cut" peaks at 9.4 yd/s (D7
         10): the step is short for the distance. For the rebuild (step 5 below).
    2. ~~**Defenders react a beat late**~~ and lose ground on a plant (#26). Built (December
-      2026), in `src/model/motion.ts` (how a defender moves) and `src/model/defenders.ts`
-      (where they end up), with the values in `src/model/defense.ts`:
+      2026), in `engine/src/motion.rs` (how a defender moves) and `engine/src/defenders.rs`
+      (where they end up), with the values in `engine/src/defense.rs`:
       - Two values, `reaction` (s) and `pace` (the defender's chasing speed as a share of
         their player's). First guesses: 0.35 s and full speed. **Ground lost isn't a value:**
         the decision named it, but setting it directly forced defenders to outrun their
@@ -271,8 +271,8 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
       - Known, for later: the editor draws a defender's route straight and doesn't show the
         carry-on before the plant; nothing checks top speed (only average speed), and the
         clear in "clear, then the next cut" is still fast.
-   3. ~~**Throws**~~ (#25, #36). Built (December 2026), in `src/model/engine.ts` (the
-      flight) and `src/model/throws.ts` (the words), used by play scripts:
+   3. ~~**Throws**~~ (#25, #36). Built (December 2026), in `engine/src/playback.rs` (the
+      flight) and `engine/src/throws.rs` (the words), used by play scripts:
       - **Catching on the run** (`catchAt`): a receiver running onto a throw catches it as
         they start to slow (at full speed), then stops where the step ends, about 2–3 yd
         on. A receiver standing still, with a facing set by hand, or still running at the
@@ -317,7 +317,7 @@ key and a budget, and the app must stay complete without AI (decision #33).
 
 ## Working notes (gotchas we've hit)
 
-- **Commands** (run in `app/`): `npm run check` before every push. It runs lint, types, unit tests and browser tests. `npm run screenshots` saves pictures to `screenshots/` for checking plays by eye; look at them after changing a play. `npm run test:mutation` runs Stryker (about 10 min, report in `reports/mutation/`).
+- **Commands** (run in `app/`): `npm run check` before every push. It runs lint, types, the engine's checks, unit tests and browser tests. They need Rust; `engine/rust-toolchain.toml` installs the right version. `npm run screenshots` saves pictures to `screenshots/` for checking plays by eye; look at them after changing a play. `npm run test:mutation` runs Stryker (about 10 min, report in `reports/mutation/`).
 - **Playwright is pinned to 1.56.1** because that version matched the Chromium pre-installed in cloud sessions (`/opt/pw-browsers/chromium-1194`). **Since late October 2026 cloud sessions have Chromium 1243 instead,** which Playwright 1.56.1 doesn't look for. `playwright.config.ts` uses `/opt/pw-browsers/chromium` directly when it exists (not in CI), so local browser tests and screenshots still work. CI runs browser tests in the `mcr.microsoft.com/playwright:v1.56.1-noble` container, because GitHub's `ubuntu-latest` (26.04) can't install Playwright 1.56's browser. If you upgrade Playwright, update both.
 - **3D view** (`src/three/`, three.js). It loads only when someone picks 3D, so the board stays quick to open.
   - Only `track.ts` calls the animation engine. The disc's path, timing and height come from the engine; the 3D view adds only its tilt, worked out from how sharply the path curves.

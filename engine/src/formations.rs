@@ -1,5 +1,5 @@
 //! Where players stand: so far, only what defenders need. The starting stacks are still
-//! only in the TypeScript engine.
+//! in the app (`app/src/model/formations.ts`).
 
 use crate::field::PLAYER_RADIUS;
 use crate::geometry::{Vec2, smoothstep, vec2};

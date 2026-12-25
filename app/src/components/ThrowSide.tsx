@@ -1,11 +1,10 @@
 import { throwFlight, type PlayView } from '../model/engine';
-import { flightHeight, flightProgress, throwPoint } from '../model/flight';
+import { throwMoments } from '../model/flight';
 import { dist } from '../model/geometry';
 import type { Play } from '../model/types';
 import { DiscShape } from './DiscShape';
 import { HAND_HEIGHT, PEAK } from '../three/track';
 
-const POINTS = 40;
 /** Yards: how tall a player is, the space before the thrower, and the height of the picture. */
 const TALL = 2;
 const ROOM = 3;
@@ -15,14 +14,10 @@ const SKY = 8;
 export function ThrowSide({ play, view, length }: { play: Play; view: PlayView; length: number }) {
   const g = throwFlight(play, 1);
   if (!g) return null;
-  const seconds = g.caught - g.release;
-  const bend = play.frames[1].throwCurve;
   const up = (height: number) => -(HAND_HEIGHT + height * PEAK);
-  const path = Array.from({ length: POINTS + 1 }, (_, k) => {
-    const v = k / POINTS;
-    const p = throwPoint(g.from, g.to, bend, flightProgress(v, seconds));
-    return `${(p.x - g.from.x).toFixed(2)},${up(flightHeight(v, seconds, g.kind)).toFixed(2)}`;
-  });
+  const path = throwMoments(g.from, g.to, play.frames[1].throwCurve, g.caught - g.release, g.kind).map(
+    ({ pos, height }) => `${(pos.x - g.from.x).toFixed(2)},${up(height).toFixed(2)}`,
+  );
   // Seen from the sideline on the thrower's right. A flat disc is on edge from here, a quarter turn from how it looks from above.
   const tilt = view.disc.tilt;
   const roll = tilt ? Math.hypot(tilt.x, tilt.y) * (tilt.y <= 0 ? 1 : -1) : 0;

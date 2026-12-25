@@ -1,6 +1,6 @@
 /**
  * How defenders react to their player (decision #26): a beat late, and losing ground
- * on a plant. The values live here, in one place, not as settings in the app. The
+ * on a plant. The values live in one place (engine/src/defense.rs), not as settings in the app. The
  * coach picks them on the comparison page (the app's address with #compare=defense).
  *
  * The ground a defender loses isn't set directly: it follows from how late they react
@@ -8,6 +8,7 @@
  * defender who reacts late but must end only a yard behind has to outrun the cutter.
  */
 import type { Play } from './types';
+import { NUMBERS } from '../engine/numbers';
 
 export interface DefenseTiming {
   /** Seconds between a player starting or planting and their defender reacting. */
@@ -16,8 +17,8 @@ export interface DefenseTiming {
   pace: number;
 }
 
-/** First guesses, until the coach picks on the comparison page. */
-export const DEFENSE: DefenseTiming = { reaction: 0.35, pace: 1 };
+/** What the app uses. */
+export const DEFENSE: DefenseTiming = NUMBERS.defense;
 
 /** The values shown side by side on the comparison page. */
 export const COMPARE = { reaction: [0.2, 0.35, 0.5], pace: [1, 0.9] };

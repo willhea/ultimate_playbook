@@ -6,7 +6,7 @@ import { FIELD, PLAYER_RADIUS } from './field';
 import { dist } from './geometry';
 import { createPlay } from './defaults';
 import { validatePlay } from './validate';
-import { handOffset } from './engine';
+import { evaluate } from './engine';
 
 const asPlay = (positions: Record<string, { x: number; y: number }>) => {
   const play = createPlay();
@@ -90,5 +90,5 @@ it('new plays can start from either stack', () => {
 it('defaults to force home: a right-handed flick toward the home sideline at the bottom', () => {
   const pos = verticalStack();
   expect(pos.D1.y).toBeLessThan(pos.O1.y); // the mark takes away the backhand side (the top)
-  expect(handOffset(0).y).toBeGreaterThan(0); // facing downfield, the disc is in the right hand (the bottom side)
+  expect(evaluate(asPlay(pos), 0).disc.pos.y).toBeGreaterThan(pos.O1.y); // facing downfield, the disc is in the right hand (the bottom side)
 });

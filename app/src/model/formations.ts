@@ -2,6 +2,9 @@
  * Starting formations. Each returns a position for all 14 players: offense 1–7
  * and the defender with the same number guarding them, person to person.
  *
+ * Where defenders stand is worked out in Rust (engine/src/formations.rs), so a stack and a
+ * play agree about it.
+ *
  * Conventions (see docs/research/stacks.md):
  * - The offense attacks toward increasing x. O1 is the handler with the disc.
  * - The mark (D1) forces the throw to the open side, so the mark stands on the
@@ -16,8 +19,9 @@
  *   bottom: the mark forces flicks, and the open side is the home sideline.
  */
 import type { OpenSide, StackSpacing, Vec } from './types';
-import { FIELD, PLAYER_RADIUS } from './field';
-import { smoothstep } from './geometry';
+import { ask } from '../engine/rust';
+import { NUMBERS } from '../engine/numbers';
+import { FIELD } from './field';
 
 export type { OpenSide, StackSpacing };
 
@@ -44,16 +48,16 @@ export const openSign = (open: OpenSide = 'bottom'): number => (open === 'bottom
 
 /** Where a mark stands: just downfield of the thrower, on the break side. */
 export function markSpot(thrower: Vec, open: OpenSide = 'bottom'): Vec {
-  return { x: thrower.x + 1.2, y: thrower.y - 2.4 * openSign(open) };
+  return ask({ op: 'markSpot', thrower, open });
 }
 
 /**
  * How far a downfield defender starts from their player, centre to centre: about
  * 2 yd of grass between the two circles (decision #29).
  */
-export const GUARD_GAP = 2 * PLAYER_RADIUS + 2;
+export const GUARD_GAP = NUMBERS.guardGap;
 /** The horizontal stack keeps its first, tighter spacing until it's revisited (decision #23). */
-export const HORIZONTAL_GUARD_GAP = 2.7;
+export const HORIZONTAL_GUARD_GAP = NUMBERS.horizontalGuardGap;
 
 /** The spacing a stack's defenders start at. */
 export const guardGap = (kind: StackSpacing['kind']): number => (kind === 'horizontal' ? HORIZONTAL_GUARD_GAP : GUARD_GAP);
@@ -63,8 +67,7 @@ export const guardGap = (kind: StackSpacing['kind']): number => (kind === 'horiz
  * with them near the disc, turning to 45° deep by about 24 yd downfield.
  */
 export function guardSpot(cutter: Vec, disc: Vec, open: OpenSide = 'bottom', gap: number = GUARD_GAP): Vec {
-  const deep = (Math.PI / 4) * smoothstep(8, 24, cutter.x - disc.x);
-  return { x: cutter.x + gap * Math.sin(deep), y: cutter.y + gap * Math.cos(deep) * openSign(open) };
+  return ask({ op: 'guardSpot', cutter, disc, open, gap });
 }
 
 /**
@@ -73,10 +76,7 @@ export function guardSpot(cutter: Vec, disc: Vec, open: OpenSide = 'bottom', gap
  * and the around swing.
  */
 export function dumpGuardSpot(dump: Vec, disc: Vec, gap: number = GUARD_GAP): Vec {
-  const apart = Math.hypot(disc.x - dump.x, disc.y - dump.y) || 1;
-  const shade = { x: (disc.x - dump.x) / apart + 1, y: (disc.y - dump.y) / apart }; // toward the disc, plus downfield
-  const len = Math.hypot(shade.x, shade.y) || 1;
-  return { x: dump.x + (shade.x / len) * gap, y: dump.y + (shade.y / len) * gap };
+  return ask({ op: 'dumpGuardSpot', dump, disc, gap });
 }
 
 /** Where the dump stands, from the thrower: yards to the break side, and behind (decision #28). */

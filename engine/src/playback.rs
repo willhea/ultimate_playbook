@@ -302,7 +302,7 @@ impl Playback {
             let target = match player.guards {
                 Some(g) => f.positions[g],
                 // A defender with the disc and nobody to guard has nothing to look at. The app
-                // never makes such a play (and the TypeScript engine can't draw one).
+                // never makes such a play.
                 None if f.holder == p => return 180.0,
                 None => self.static_disc(k),
             };
