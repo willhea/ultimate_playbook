@@ -1,6 +1,6 @@
 # Teaching videos
 
-**Parked** (decision 6). Notes for when we pick up the
+**Parked**. Notes for when we pick up the
 [teaching videos epic](https://github.com/willhea/ultimate_playbook/issues/82).
 
 ## Strategy videos

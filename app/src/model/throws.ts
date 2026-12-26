@@ -1,5 +1,5 @@
 /**
- * The throw words (decisions 25, 36): which throw, its shape and its pace, turned into what a step stores. Worked out in
+ * The throw words: which throw, its shape and its pace, turned into what a step stores. Worked out in
  * engine/src/throws.rs.
  */
 import type { Frame, Play, ThrowKind, Vec } from './types';
@@ -48,7 +48,7 @@ export function releaseForSpeed(play: Play, i: number, speed: number, words: Thr
   return setUpThrow(play, i, { forSpeed: speed }, words);
 }
 
-/** A lead pass at `speed` yd/s, released on the plant (decision 36). Changes the receiver's end spot and the step's length. */
+/** A lead pass at `speed` yd/s, released on the plant. Changes the receiver's end spot and the step's length. */
 export function leadOnThePlant(play: Play, i: number, speed: number, words: ThrowShaping = {}): Play {
   return setUpThrow(play, i, { onThePlant: speed }, words);
 }

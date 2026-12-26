@@ -56,7 +56,7 @@ describe('automatic defenders', () => {
     expect(gap(1)).toEqual(gap(0));
   });
 
-  it('stay with their player while the disc is in the air, then step up to mark in the next step (decision 27)', () => {
+  it('stay with their player while the disc is in the air, then step up to mark in the next step', () => {
     let play = onTime(setHolder(movePlayer(oneStep(), 1, 'O7', { x: 50, y: 30 }), 1, 'O7'));
     const { D7, O7 } = play.frames[1].positions;
     expect(dist(D7, O7)).toBeCloseTo(TRAIL, 5); // still chasing on the catch, not crossing over to mark
@@ -158,7 +158,7 @@ describe('automatic defenders', () => {
   });
 });
 
-describe('defenders react a beat late (decision 26)', () => {
+describe('defenders react a beat late', () => {
   const o7 = createPlay().frames[0].positions.O7;
   /** O7 sets up 8 yd into the open side, then cuts back under toward the disc; each step 2 s. */
   const setUpAndCut = () => {

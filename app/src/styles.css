@@ -1188,7 +1188,7 @@ input[type='range'] {
   }
 }
 
-/* ---------- Watch view: phones first (decision 18) ---------- */
+/* ---------- Watch view: phones first ---------- */
 /* Portrait: the field across the top, the step's notes in the middle, and the
    controls at the bottom where thumbs reach. Landscape phones: field on the left. */
 .watch {
@@ -1243,8 +1243,8 @@ input[type='range'] {
   min-width: 0;
 }
 
-/* The board is as wide as fits, but never so tall that the notes and controls are squeezed out
-   (decision 58). --shape is the width over the height of the part of the field on show. */
+/* The board is as wide as fits, but never so tall that the notes and controls are squeezed out.
+   --shape is the width over the height of the part of the field on show. */
 .watch:not(.is-3d) .watch-stage {
   justify-self: center;
   width: min(100%, 52vh * var(--shape));
@@ -1398,7 +1398,7 @@ input[type='range'] {
   padding-bottom: 12px;
 }
 
-/* A phone held upright: the play attacks up the screen (decision 58). Save height for the notes. */
+/* A phone held upright: the play attacks up the screen. Save height for the notes. */
 @media (orientation: portrait) and (max-width: 760px) {
   .watch {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1493,7 +1493,7 @@ input[type='range'] {
   }
 }
 
-/* Attacking up the screen anywhere but on an upright phone (decision 69): the field takes the
+/* Attacking up the screen anywhere but on an upright phone: the field takes the
    full height, with the notes and controls beside it. */
 @media (min-width: 761px), (orientation: landscape) {
   .watch.is-up {
@@ -1545,7 +1545,7 @@ input[type='range'] {
   font: 700 24px/1.2 var(--font-display);
 }
 
-/* Phone preview (decision 22): the app in a phone-sized frame, on a computer. */
+/* Phone preview: the app in a phone-sized frame, on a computer. */
 .phone-preview {
   position: fixed;
   inset: 0;
@@ -1595,7 +1595,7 @@ input[type='range'] {
   background: var(--ground);
 }
 
-/* ---------- Stall count (decision 61) ---------- */
+/* ---------- Stall count ---------- */
 
 /* In the corner opposite the board/3D switch. */
 .stall-count {

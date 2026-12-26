@@ -1,4 +1,4 @@
-//! How defenders react to their player (decision 26): a beat late, and losing ground on a
+//! How defenders react to their player: a beat late, and losing ground on a
 //! plant. The ground lost isn't set directly; it follows from these two values. Set on its own it
 //! contradicts them: a defender who reacts late but ends only a yard behind has to outrun the cutter.
 

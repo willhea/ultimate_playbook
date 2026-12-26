@@ -26,24 +26,24 @@ source. Researched in November 2026, mostly from search summaries rather than wh
 The force is the defense's plan for the thrower. The mark makes it happen, and every other defender plays off it.
 
 - **Mark / marker (app).** The defender guarding the thrower. (Some teams call the mark in a zone the **rabbit** or **chase**.) In the app, an automatic defender becomes the mark when their player catches the disc.
-- **Force (app).** Where the mark forces the throw to go. The mark stands on one side of the thrower to take that side away, which leaves the other side open (decision 9).
+- **Force (app).** Where the mark forces the throw to go. The mark stands on one side of the thrower to take that side away, which leaves the other side open.
 - **Force side / open side (app).** The side the thrower is allowed to throw to, where throws are easy. For a right-handed thrower forced to flick, it's their forehand side. Downfield defenders take away cuts on this side. **This is the coach's meaning of "force side"; some sources use the phrase for the opposite side, so in the app and docs we write "open side".**
-- **Break side (app).** The side the mark takes away, where you don't want the disc thrown: the backhand side for a righty forced to flick. Some teams say **closed side**. The app shades it (decision 10).
+- **Break side (app).** The side the mark takes away, where you don't want the disc thrown: the backhand side for a righty forced to flick. Some teams say **closed side**. The app shades it.
 - **Break / break throw.** A completed throw to the break side, past the mark. The main ways to do it:
   - **Around break.** Around the outside of the mark, on the break side, usually by stepping out wide with the pivot. For our default (right-handed thrower forced to flick) that's a backhand bent around the outside of the mark.
-  - **Inside break.** Through the gap between the mark and the open side, then curving back to the break side, usually with an **inside-out** curve. The app's "break-side cut from the front" play uses one (decision 38).
+  - **Inside break.** Through the gap between the mark and the open side, then curving back to the break side, usually with an **inside-out** curve. The app's "break-side cut from the front" play uses one.
   - **Over the top.** A hammer or scoober over the mark.
 - **Force forehand / force flick.** The mark makes the thrower throw forehands. For a right-handed thrower that means the mark stands on the thrower's left (backhand) side. **Force backhand** is the mirror image. Forehand and flick are the same throw. Teams talk as if every thrower is right-handed, and a flick force is the most common.
 - **Force home / force away (app).** The mark pushes the thrower toward the home (or away) sideline, whichever hand the thrower uses. Teams call this because it's consistent: forehand and backhand flip for a left-hander, home and away don't. On the line, a team that wants a flick force works out which sideline that is for a righty, and calls it home or away.
-  - **Our default (decision 8):** force home, with a right-handed thrower facing downfield. Home is the bottom of the screen, so the thrower is forced to flick, and the mark stands on the top (backhand) side.
-- **Left-handed throwers.** Everything about forehand and backhand flips. The force stays home or away, so a force home that makes a righty flick makes a lefty throw backhands (decision 9).
+  - **Our default:** force home, with a right-handed thrower facing downfield. Home is the bottom of the screen, so the thrower is forced to flick, and the mark stands on the top (backhand) side.
+- **Left-handed throwers.** Everything about forehand and backhand flips. The force stays home or away, so a force home that makes a righty flick makes a lefty throw backhands.
 - **Force middle.** The mark pushes the thrower toward the middle of the field, away from the nearer sideline, usually when the disc is near a sideline.
 - **Force sideline.** The mark pushes the thrower toward the nearer sideline, to trap them.
 - **Straight up.** No force: the mark stands directly in front of the thrower and takes away the throw straight downfield.
 - **Flat mark.** The mark stands square, side-on to the downfield direction, to take away throws into the middle and push the disc wide. The **half-flat mark** is a step toward the open side from there.
 - **Marking stance.** Feet a bit wider than the shoulders, knees bent, weight on the balls of the feet, hips low, chest open to the thrower, **arms out wide with open hands**. The mark moves their feet to stay in front of the throw, rather than just reaching.
-  - The app draws this: only the mark shows arms, straight out to each side (180° apart), each one player radius long, with the break side shaded behind them (decision 10).
-- **Stall count / stalling (app).** The mark counts out loud ("Stalling one, two, …"). If the thrower still has the disc when the mark says "ten", that's a **stall** (a turnover). Outdoor USA Ultimate games count to 10; some small-sided formats count less. In the app it runs 1 to 10, one number a second from the catch (decision 61).
+  - The app draws this: only the mark shows arms, straight out to each side (180° apart), each one player radius long, with the break side shaded behind them.
+- **Stall count / stalling (app).** The mark counts out loud ("Stalling one, two, …"). If the thrower still has the disc when the mark says "ten", that's a **stall** (a turnover). Outdoor USA Ultimate games count to 10; some small-sided formats count less. In the app it runs 1 to 10, one number a second from the catch.
 - **Disc space.** The mark must stay at least one disc diameter from the thrower's body. Closer is a marking violation.
 - **Marking violations.** Breaking any of these marking rules lets the thrower call it, and play carries on while the mark fixes it:
   - **Fast count:** counting faster than one per second, or skipping numbers.
@@ -61,11 +61,11 @@ The descriptions are for a right-handed thrower.
 
 - **Backhand.** Thrown across the body, released with the back of the hand toward the target. It comes out on the thrower's left.
 - **Forehand / flick (app).** Thrown from the thrower's right side, palm up, like a sidearm throw. "Flick" and "forehand" mean the same thing.
-- **Overhead (app).** Any throw released over the head: the hammer and the scoober. The app draws them all the same way (decision 36).
+- **Overhead (app).** Any throw released over the head: the hammer and the scoober. The app draws them all the same way.
 - **Hammer.** An overhead throw with a forehand grip. It flips and flies upside down, over the mark.
 - **Scoober.** A short overhead throw with a backhand grip, released across the body. Used to break the mark or get over a zone.
 - **Blade.** Thrown tilted steeply, so it drops sharply.
-- **Inside-out (IO).** A throw that starts curving toward the thrower's body side, then curves back out. It's tilted so it bends around the mark from the inside. The coach's example (decision 38): to a flat break-side cut from the front of a vertical stack, an IO flick goes past the mark's low hand toward the break side, then bends back into the cutter's path. It usually takes a step-out with the pivot, which the app doesn't draw.
+- **Inside-out (IO).** A throw that starts curving toward the thrower's body side, then curves back out. It's tilted so it bends around the mark from the inside. The coach's example: to a flat break-side cut from the front of a vertical stack, an IO flick goes past the mark's low hand toward the break side, then bends back into the cutter's path. It usually takes a step-out with the pivot, which the app doesn't draw.
 - **Outside-in (OI).** Starts away from the body and curves back in, like a tilted "around" throw.
 - **Huck.** A long throw downfield, usually to a deep cut.
 - **Dump.** A short throw backward or sideways to a handler, usually to reset a high stall count.
@@ -81,7 +81,7 @@ The descriptions are for a right-handed thrower.
 - **Cutter.** A player whose main job is to get open downfield. In a horizontal stack, the middle cutters are the **poppers** and the outside ones the **wings**. Some teams also say **mids** and **deeps**.
 - **Dump (player).** The handler behind or beside the thrower, ready for a reset.
 - **Stack (app).** How the offense lines up so the lanes stay clear.
-  - **Vertical stack ("vert") (app).** The cutters in a line down the middle of the field, with the handlers behind. Cuts come from the **back of the stack**; the exceptions are end-zone sets and break-side cuts, which come from the **front** (decision 7). See [research/stacks.md](research/stacks.md).
+  - **Vertical stack ("vert") (app).** The cutters in a line down the middle of the field, with the handlers behind. Cuts come from the **back of the stack**; the exceptions are end-zone sets and break-side cuts, which come from the **front**. See [research/stacks.md](research/stacks.md).
   - **Horizontal stack ("ho stack", "3-4") (app).** Three handlers across the field, and four cutters in a line across the field, about 15 yd downfield.
   - **Side stack.** A vertical stack moved to one sideline, which leaves a big open space for one cutter. Often used in the end zone.
   - **Split stack.** Two small stacks, one near each sideline.
@@ -92,10 +92,10 @@ The descriptions are for a right-handed thrower.
 
 ## Offense: cuts and movement
 
-- **Cut (app: a run).** A sudden run to get open for a throw. Cuts are straight legs with hard changes of direction (plant points), like a triangle; a curve is an adjustment to the disc in the air, not the plan (decision 24).
+- **Cut (app: a run).** A sudden run to get open for a throw. Cuts are straight legs with hard changes of direction (plant points), like a triangle; a curve is an adjustment to the disc in the air, not the plan.
 - **Plant / plant point.** Where a cutter plants a foot and changes direction hard, to shake their defender.
-- **Set-up (leg).** The first part of a cut that moves the defender before the plant. From the back of the vertical stack: one straight run of about three hard steps, out toward the end zone and the open sideline, away from the stack (decisions 64, 65).
-- **Under cut / in cut / cut in (app).** A cut back toward the thrower. All three mean the same thing; the play vocabulary says **in** (decision 36). Coming under on the open side is the most common completed pass in the game.
+- **Set-up (leg).** The first part of a cut that moves the defender before the plant. From the back of the vertical stack: one straight run of about three hard steps, out toward the end zone and the open sideline, away from the stack.
+- **Under cut / in cut / cut in (app).** A cut back toward the thrower. All three mean the same thing; the play vocabulary says **in**. Coming under on the open side is the most common completed pass in the game.
 - **Deep cut / going deep.** A cut away from the thrower, toward the end zone, for a huck.
 - **Out cut.** A cut toward a sideline.
 - **Break-side cut.** A cut into the break-side lane. The thrower has to break the mark to hit it. The play vocabulary says **break**.
@@ -116,8 +116,8 @@ The descriptions are for a right-handed thrower.
 - **Person defense ("man") (app).** Each defender guards one offensive player. The app's default: defender *n* guards offense *n*.
 - **Guarding (app).** Who a defender is assigned to.
 - **Under side / deep side.** Standing between your cutter and the disc (**under**, to stop the under cut) or behind them, toward the end zone (**deep**, to stop the huck).
-- **Shading.** Where a defender stands relative to their cutter: a little under, a little deep, a little to the open side. The coach's rule (decision 12): downfield defenders line up on the **open side**. Far downfield they play **deep**, forcing their player to cut under; closer to the disc they play **even** (level with their player). The app's formations do this.
-- **Fronting (app: "covered" cut).** Getting fully between the cutter and the disc to deny the in cut, giving up the deep space. The play vocabulary's stance is **front**; it also covers playing "under", which would be confused with the in cut (decision 36).
+- **Shading.** Where a defender stands relative to their cutter: a little under, a little deep, a little to the open side. The coach's rule: downfield defenders line up on the **open side**. Far downfield they play **deep**, forcing their player to cut under; closer to the disc they play **even** (level with their player). The app's formations do this.
+- **Fronting (app: "covered" cut).** Getting fully between the cutter and the disc to deny the in cut, giving up the deep space. The play vocabulary's stance is **front**; it also covers playing "under", which would be confused with the in cut.
 - **Trailing (app).** Chasing a cutter from behind after they've got a step on you. The app's automatic defenders trail a runner a step behind.
 - **Reading the hips.** Watching a cutter's hips to tell which way they'll really go; the hips can't fake the way the head and shoulders can. Defenders also keep their own hips open so they can turn and run without crossing their feet. This is a topic for the 3D videos.
 - **Bail step.** A defender's first step sideways, running with the cutter without committing their hips one way.
@@ -145,7 +145,7 @@ The descriptions are for a right-handed thrower.
 - **Callahan.** A defender intercepts a throw in the end zone they're attacking. It's a point straight away.
 - **Spirit of the game.** Players make their own calls, with fair play expected. Some USA Ultimate games use **observers** to help.
 - **Foul.** Contact that matters. Fouls are called by the players.
-- **Pick.** A defender blocked by another player while guarding their own, so play stops while they catch up. The app flags plays that would cause one (decision 68).
+- **Pick.** A defender blocked by another player while guarding their own, so play stops while they catch up. The app flags plays that would cause one.
 
 ## Big plays
 

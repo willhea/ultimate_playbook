@@ -1,5 +1,5 @@
 /**
- * How late defenders react and how fast they chase (decision 26). The values are in engine/src/defense.rs.
+ * How late defenders react and how fast they chase. The values are in engine/src/defense.rs.
  */
 import type { Play } from './types';
 import { NUMBERS } from '../engine/numbers';

@@ -115,7 +115,7 @@ describe('throw paces', () => {
   });
 });
 
-describe('a lead pass released on the plant (decision 36)', () => {
+describe('a lead pass released on the plant', () => {
   const written = scriptPlay(cut());
   const lead = scriptPlay(cut({ release: 'plant', throw: { pace: 'normal' } }));
   const g = throwFlight(lead, 2)!;

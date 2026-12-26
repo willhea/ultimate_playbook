@@ -9,5 +9,5 @@
 - [ ] Every built-in play passes `validatePlay()`
 - [ ] Screenshots looked at, if a play or the field drawing changed
 
-## Decisions
-<!-- New files in docs/decisions/, and rules changed in docs/rules.md, or "none". Write "decision 64", not "#64". -->
+## Rules
+<!-- What the coach decided or changed in this pull request, and the lines edited in docs/rules.md, or "none". -->

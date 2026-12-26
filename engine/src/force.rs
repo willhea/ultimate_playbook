@@ -1,4 +1,4 @@
-//! Showing the force (decision 10). The coach's design: the mark holds both arms straight
+//! Showing the force. The coach's design: the mark holds both arms straight
 //! out, and the break side, the half of the field the mark takes away, is shaded. The line
 //! splitting the field runs through the thrower, parallel to the mark's arms. It's a simple
 //! 180° split; real break throws can bend round it.
@@ -38,7 +38,7 @@ pub fn holder_at(play: &Play, view: &PlayView) -> Option<PlayerIx> {
 
 pub fn force_view(play: &Play, view: &PlayView) -> Option<ForceView> {
     let thrower = holder_at(play, view)?;
-    // A player who caught the disc in this step isn't marked yet: the mark sets up in the next step (decision 27).
+    // A player who caught the disc in this step isn't marked yet: the mark sets up in the next step.
     let start_holder = play.frames[view.index.saturating_sub(1)].holder;
     if view.index > 0 && thrower != start_holder {
         return None;

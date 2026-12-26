@@ -1,5 +1,5 @@
 /**
- * Phone preview (decision 22): the play as a teammate sees it on a phone, without
+ * Phone preview: the play as a teammate sees it on a phone, without
  * leaving the computer. The app itself runs in a phone-sized frame, opened with the
  * play's link, so it lays itself out exactly as it would on a phone.
  */

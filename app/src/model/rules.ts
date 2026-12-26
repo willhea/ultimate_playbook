@@ -1,4 +1,4 @@
-/** Whether a coach would teach a play (decision 40). Each rule is a function in engine/src/rules.rs, with its numbers. */
+/** Whether a coach would teach a play. Each rule is a function in engine/src/rules.rs, with its numbers. */
 import type { Play } from './types';
 import { askOnce } from '../engine/plays';
 
@@ -7,14 +7,14 @@ export type RuleName =
   | 'receiver-beats-defender-to-disc'
   | 'dump-in-reach'
   | 'everyone-has-a-job'
-  // Cuts out of a vertical stack (decision 53).
+  // Cuts out of a vertical stack.
   | 'cut-after-a-fake'
   | 'cut-threatens-in-and-deep'
   | 'cut-clear-of-the-stack'
   | 'cut-at-an-angle'
   | 'defenders-hold-their-ground'
   | 'no-picks'
-  // Short fakes, the read, and clearing (decisions 65–67).
+  // Short fakes, the read, and clearing.
   | 'short-fake'
   | 'cut-away-from-the-defender'
   | 'cleared-cutter-rejoins-the-stack';

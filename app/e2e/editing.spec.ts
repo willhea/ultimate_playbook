@@ -30,7 +30,7 @@ test('build a step: drag a run, bend it, and throw to the runner', async ({ app,
   expect(Math.hypot(disc.x - end.x, disc.y - end.y)).toBeLessThan(1.5);
 });
 
-test('holding the disc to stall 10 is flagged until the play is quick enough (decision 61)', async ({ app, page }) => {
+test('holding the disc to stall 10 is flagged until the play is quick enough', async ({ app, page }) => {
   const play = addStep(createPlay('Blank'), 0);
   await app.open({ plays: [updateFrame(play, 1, { duration: 9.5 })] });
   const problem = page.getByRole('status').filter({ hasText: 'O1 still has the disc at stall 10' });
@@ -149,7 +149,7 @@ test('the player with the disc cannot be removed', async ({ app, page }) => {
   await expect(app.button('Remove player')).toBeDisabled();
 });
 
-test('check a play in 3D while building it, and share it so it opens in 3D (decision 39)', async ({ app, page }) => {
+test('check a play in 3D while building it, and share it so it opens in 3D', async ({ app, page }) => {
   const play = createDemoPlay();
   await app.open({ plays: [play] });
   await app.button('3D').click();

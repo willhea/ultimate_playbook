@@ -155,7 +155,7 @@ describe('links', () => {
   });
 });
 
-describe('relative positions (decision 30)', () => {
+describe('relative positions', () => {
   it('place the dump from the thrower, bring their defender along, and flip with the force', () => {
     const script = {
       title: 'Relative',

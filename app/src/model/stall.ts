@@ -1,4 +1,4 @@
-/** The stall count (decision 61), worked out in engine/src/stall.rs. */
+/** The stall count, worked out in engine/src/stall.rs. */
 import type { Play } from './types';
 import { askOnce } from '../engine/plays';
 import { momentOf, type PlayView } from './engine';

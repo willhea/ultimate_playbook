@@ -2,18 +2,18 @@
 
 Why the app is built the way it is, and the traps we've hit. For someone about to change the code. How each part works
 is explained at the top of its file; the layout is in the [app's](../app/README.md) and [engine's](../engine/README.md)
-READMEs; the choices behind it are in [`decisions/`](decisions/README.md).
+READMEs; the few choices that would be costly to change are in [`decisions/`](decisions/README.md).
 
 ## Starting positions
 
 - The vertical stack is `verticalStack` in `app/src/model/formations.ts`, with its numbers beside it. Where defenders
   stand is `engine/src/formations.rs`.
-- The horizontal stack keeps its old, tighter spacing (`HORIZONTAL_GUARD_GAP`) until it's revisited (decision 23).
+- The horizontal stack keeps its old, tighter spacing (`HORIZONTAL_GUARD_GAP`) until it's revisited.
 - Moving an offensive player in the setup brings their defender along, in the editor and in a script.
 
 ## How players move
 
-`engine/src/motion.rs`. Players carry their speed from step to step, and plant where they turn (decision 24).
+`engine/src/motion.rs`. Players carry their speed from step to step, and plant where they turn.
 
 - **Sharper turns are slower:** the speed through a turn is scaled by ((1 + cos turn) / 2)², so 20° keeps about 94%, 90°
   about 25% and 135° about 2%.
@@ -26,8 +26,7 @@ READMEs; the choices behind it are in [`decisions/`](decisions/README.md).
 
 ## Defenders
 
-`engine/src/defenders.rs` decides where they end up, `motion.rs` how they get there, `defense.rs` how late and how fast
-(decisions 26, 27, 46).
+`engine/src/defenders.rs` decides where they end up, `motion.rs` how they get there, `defense.rs` how late and how fast.
 
 - **Every edit re-places them.** The edit operations call `placeDefenders(play)` and store the result in
   `frame.positions` and `frame.curves`. Adding a step, changing its length or changing the release also moves defenders;
@@ -43,13 +42,13 @@ READMEs; the choices behind it are in [`decisions/`](decisions/README.md).
 
 ## The force
 
-`engine/src/force.rs` and `Field.tsx` (decisions 10, 63). The shading turns with the mark, so placing the mark by hand
+`engine/src/force.rs` and `Field.tsx`. The shading turns with the mark, so placing the mark by hand
 turns it too. It fades in as the mark arrives and goes while the disc is in the air. **Flip force** mirrors the whole
 play top to bottom. The force arrow isn't in 3D yet.
 
 ## Throws
 
-The flight is in `engine/src/playback.rs` and `flight.rs`, the words in `throws.rs` (decisions 25, 36, 42). What's
+The flight is in `engine/src/playback.rs` and `flight.rs`, the words in `throws.rs`. What's
 measured and what's guessed is in [`research/disc-flight.md`](research/disc-flight.md).
 
 - **Catching on the run:** a receiver running onto a throw catches it at full speed, as they start to slow, and stops

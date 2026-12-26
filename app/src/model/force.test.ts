@@ -24,7 +24,7 @@ describe('the force', () => {
     const caught = play.frames.findIndex((f) => f.discHolder === 'O7');
     const inFlight = times[caught - 1] + throwFlight(play, caught)!.release + 0.2;
     expect(forceView(play, evaluate(play, inFlight))).toBeNull();
-    // On the catch, D7 is still chasing O7: no force yet (decision 27).
+    // On the catch, D7 is still chasing O7: no force yet.
     expect(forceView(play, evaluate(play, times[caught]))).toBeNull();
     // In the next step D7 hustles in to set the mark.
     expect(forceView(play, evaluate(play, times[caught + 1]))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
@@ -48,7 +48,7 @@ describe('the force', () => {
     expect(markAt(5)).toBeNull();
   });
 
-  it('points to the open sideline on the screen, whichever way the play attacks (decision 63)', () => {
+  it('points to the open sideline on the screen, whichever way the play attacks', () => {
     expect(openDirection()).toEqual({ x: 0, y: 1 }); // home, at the bottom
     expect(openDirection('top')).toEqual({ x: 0, y: -1 });
     expect(openDirection('bottom', true)).toEqual({ x: 1, y: 0 }); // turned: home, on the right

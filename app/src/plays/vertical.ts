@@ -11,7 +11,7 @@ import type { PlayScript } from './script';
 const stack = DEFAULT_STACK.vertical;
 const at = { x: 40, y: 20 };
 const setup = stackPositions(stack, at);
-/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out (decision 64), and D7 could go either way (decision 66). */
+/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out, and D7 could go either way. */
 const level = (positions: typeof setup) => {
   for (const n of [4, 5, 6, 7]) positions[`D${n}`] = { x: positions[`O${n}`].x + 1.5, y: positions[`O${n}`].y + 4.6 };
   return positions;
@@ -19,7 +19,7 @@ const level = (positions: typeof setup) => {
 // The stack is O3 (55,15), O4 (60,14.6), O5 (65,14.2), O6 (70,13.8), O7 (75,13.4), with O1 at (40,20) and the dump, O2,
 // at (38,10). The open side is the bottom (y → 40).
 
-/** Three hard steps out of the back of the stack, the same for every cutter (decision 65). */
+/** Three hard steps out of the back of the stack, the same for every cutter. */
 const FAKE_OUT = { open: 4.2, ahead: 4.5 };
 
 export const underThenDeep: PlayScript = {
@@ -96,7 +96,7 @@ export const underThenDeep: PlayScript = {
   ],
 };
 
-/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep (decision 66). */
+/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep. */
 export const deepWhenFronted: PlayScript = {
   title: 'Vertical stack: defender stays in front, so go deep',
   setup: {

@@ -18,12 +18,12 @@ attacks a lane, one on one, while the rest stay out of the way.
 
 | What | What sources say | What the app uses |
 |------|------------------|-------------------|
-| Disc to the front of the stack | 5–10 yd (one guide), 10 yd (Ultimate Rob, to keep the stack from drifting deep), 15–20 yd (others) | **15 yd** (decision 38) |
+| Disc to the front of the stack | 5–10 yd (one guide), 10 yd (Ultimate Rob, to keep the stack from drifting deep), 15–20 yd (others) | **15 yd** |
 | Gap between players in the stack | about 3 yd, about 5 yd (a drill guide), 5–7 yd | **5 yd** |
-| The dump | Behind the thrower, on the break side | **2 yd behind, 10 yd to the break side** (decision 28) |
+| The dump | Behind the thrower, on the break side | **2 yd behind, 10 yd to the break side** |
 
 **How it runs**
-1. **The first cut comes from the back.** The cutter at the back of the stack has the most room to build speed down the open-side lane. This is the coach's rule (decision 7); Ultimate Rob argues the same, to avoid picks and gain yards. Some sources start from the front instead.
+1. **The first cut comes from the back.** The cutter at the back of the stack has the most room to build speed down the open-side lane. This is the coach's rule; Ultimate Rob argues the same, to avoid picks and gain yards. Some sources start from the front instead.
    - **Exceptions:** in **end-zone sets**, and for **break-side cuts**, the cut comes from the front of the stack, which is closest to that space.
 2. **Continuation.** After a catch, the next cutter from the back attacks, often deep, into the space the first cut left.
 3. **Clearing.** A cutter who doesn't get the disc clears out of the lane, back to the stack or away to the break side, so the lane is empty for the next cutter.
@@ -32,7 +32,7 @@ attacks a lane, one on one, while the rest stay out of the way.
 **Defense.** Person to person. The mark sets the force. The defender on the
 dump lines up between the two handlers. Downfield defenders position themselves
 against their cutter according to the force; the app puts them on the
-open side (decision 12).
+open side.
 
 **Teaching points worth animating**
 - Spacing matters more than crowding the disc. A cramped stack clogs the lanes.

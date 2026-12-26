@@ -1,4 +1,4 @@
-// Watching and sharing plays (decisions 17–18): teammates mostly watch on phones,
+// Watching and sharing plays: teammates mostly watch on phones,
 // from links. Link packing is unit-tested (src/model/share.test.ts); these check the journeys.
 import { test, expect } from './fixtures';
 import { encodePlay } from '../src/model/share';
@@ -15,7 +15,7 @@ test.describe('on a phone', () => {
     await expect(app.button('Phone preview')).toHaveCount(0); // already on a phone
     await expect(page.getByTestId('stall')).toHaveText('1'); // O1 has the disc
 
-    // Upright, the play attacks up the screen; turn the phone and it attacks to the right (decision 58).
+    // Upright, the play attacks up the screen; turn the phone and it attacks to the right.
     await expect(app.watchField).toContainText('ATTACKING ↑');
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(app.watchField).toContainText('ATTACKING →');
@@ -62,7 +62,7 @@ test('share a play from the editor; the link opens it for anyone', async ({ app,
   await expect(page.getByLabel('Ultimate Playbook')).toHaveValue('Our end-of-game play'); // on a computer, straight into the editor
 });
 
-test('preview a play on a phone, upright and sideways, from a computer (decision 22)', async ({ app, page }) => {
+test('preview a play on a phone, upright and sideways, from a computer', async ({ app, page }) => {
   const play = { ...createDemoPlay(), title: 'Draft: dump and swing' };
   await app.openLink(`play=${await encodePlay(play)}`);
   await app.button('Phone preview').click();
@@ -86,7 +86,7 @@ test('preview a play on a phone, upright and sideways, from a computer (decision
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Draft: dump and swing');
 });
 
-test('rotate the field on a computer; the pick is remembered until it is rotated back (decision 69)', async ({ app, page }) => {
+test('rotate the field on a computer; the pick is remembered until it is rotated back', async ({ app, page }) => {
   await app.openLink('playbook=vertical-stack-dump-and-swing');
   await expect(app.watchField).toContainText('ATTACKING →');
   await app.button('Rotate the field').click();
@@ -105,7 +105,7 @@ test('rotate the field on a computer; the pick is remembered until it is rotated
   await expect(app.watchField).toContainText('ATTACKING →');
 });
 
-test('watch a play in 3D: look around, step through it, and go back to the board (decision 39)', async ({ app, page }) => {
+test('watch a play in 3D: look around, step through it, and go back to the board', async ({ app, page }) => {
   const play = createDemoPlay();
   await app.openLink(`play=${await encodePlay(play)}`);
   await app.button('3D').click();

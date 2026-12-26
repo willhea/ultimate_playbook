@@ -1,8 +1,8 @@
 //! Automatic defenders. A defender who guards someone follows them from step to
 //! step, so building a play only takes moving the offense:
 //!
-//! - While the disc is in the air to their player, the defender stays on their side of them
-//!   (decision 27). In the step **after** the catch they step up to **mark**, unless the
+//! - While the disc is in the air to their player, the defender stays on their side of them.
+//!   In the step **after** the catch they step up to **mark**, unless the
 //!   catch was a score: then the play is over.
 //! - When their player cuts, the defender **chases**: a step behind, along the run.
 //! - When the disc moves, or their player shifts without cutting, the defender takes up
@@ -44,8 +44,7 @@ pub struct Move {
     pub bend: Option<Vec2>,
 }
 
-/// What an automatic defender needs to know to chase a player who starts or plants
-/// (decision 26).
+/// What an automatic defender needs to know to chase a player who starts or plants.
 #[derive(Clone, Copy, Debug)]
 struct Chase {
     timing: DefenseTiming,
@@ -246,7 +245,7 @@ fn guard_move(play: &Play, i: usize, d: PlayerIx, guarded: PlayerIx, chase: Chas
     };
     let to = near_field(to);
 
-    // Straight when that's safe: defenders cut in straight lines too (decision 24).
+    // Straight when that's safe: defenders cut in straight lines too.
     let bend = if straight_is_clear(run, d0, to) { None } else { bend_round(run, d0, to) };
     Move { to, bend }
 }

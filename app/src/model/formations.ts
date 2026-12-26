@@ -3,7 +3,7 @@
  * (engine/src/formations.rs), so a stack and a play agree about it.
  *
  * "bottom" means the open side is toward y = 40, the home sideline at the bottom of the screen. It's the
- * default: force home, with a right-handed thrower forced to flick (decision 8).
+ * default: force home, with a right-handed thrower forced to flick.
  */
 import type { OpenSide, StackSpacing, Vec } from './types';
 import { ask } from '../engine/rust';
@@ -38,31 +38,31 @@ export function markSpot(thrower: Vec, open: OpenSide = 'bottom'): Vec {
   return ask({ op: 'markSpot', thrower, open });
 }
 
-/** Centre to centre: about 2 yd of grass between the two circles (decision 29). */
+/** Centre to centre: about 2 yd of grass between the two circles. */
 export const GUARD_GAP = NUMBERS.guardGap;
-/** The horizontal stack keeps its first, tighter spacing until it's revisited (decision 23). */
+/** The horizontal stack keeps its first, tighter spacing until it's revisited. */
 export const HORIZONTAL_GUARD_GAP = NUMBERS.horizontalGuardGap;
 
 /** The spacing a stack's defenders start at. */
 export const guardGap = (kind: StackSpacing['kind']): number => (kind === 'horizontal' ? HORIZONTAL_GUARD_GAP : GUARD_GAP);
 
-/** Where a downfield defender lines up (decision 12). */
+/** Where a downfield defender lines up. */
 export function guardSpot(cutter: Vec, disc: Vec, open: OpenSide = 'bottom', gap: number = GUARD_GAP): Vec {
   return ask({ op: 'guardSpot', cutter, disc, open, gap });
 }
 
-/** Where a defender guards the dump (decision 28). */
+/** Where a defender guards the dump. */
 export function dumpGuardSpot(dump: Vec, disc: Vec, gap: number = GUARD_GAP): Vec {
   return ask({ op: 'dumpGuardSpot', dump, disc, gap });
 }
 
-/** Where the dump stands, from the thrower: yards to the break side, and behind (decision 28). */
+/** Where the dump stands, from the thrower: yards to the break side, and behind. */
 export const DUMP = { break: 10, back: 2 };
-/** The front of a vertical stack stands this far to the break side of the thrower (decision 28). */
+/** The front of a vertical stack stands this far to the break side of the thrower. */
 export const STACK_OFFSET = 5;
-/** Each cutter behind the front stands this much further over, so the stack angles away from the open side (decision 28). */
+/** Each cutter behind the front stands this much further over, so the stack angles away from the open side. */
 export const STACK_SLANT = 0.4;
-/** With the disc this close to the break sideline, the stack stands on the open side instead (decision 28). A guess. */
+/** With the disc this close to the break sideline, the stack stands on the open side instead. A guess. */
 export const BREAK_SIDELINE_ZONE = 12;
 /** How close to a sideline a formation puts anyone. */
 const SIDELINE_ROOM = 2;
@@ -71,7 +71,7 @@ const onField = (y: number) => Math.min(FIELD.width - SIDELINE_ROOM, Math.max(SI
 
 /** The spacing new plays start with. The coach confirmed these match the whiteboard. */
 export const DEFAULT_STACK: { vertical: StackSpacing; horizontal: StackSpacing } = {
-  // Vertical: 15 yd deep, so the inside-out break to a flat cut from the front is on (decision 38).
+  // Vertical: 15 yd deep, so the inside-out break to a flat cut from the front is on.
   vertical: { kind: 'vertical', depth: 15, spacing: 5 },
   horizontal: { kind: 'horizontal', depth: 15 },
 };
@@ -92,7 +92,7 @@ export function stackPositions(stack: StackSpacing, disc?: Vec, open?: OpenSide)
 /**
  * Vertical stack: O1 with the disc, O2 as the dump behind on the break side, and
  * O3–O7 in a line downfield (O3 at the front), to the break side of the thrower, which
- * opens the open side for cuts and throws (decision 28).
+ * opens the open side for cuts and throws.
  */
 export function verticalStack(opts: VerticalOptions = {}): Record<string, Vec> {
   const disc = opts.disc ?? { x: 35, y: FIELD.width / 2 };

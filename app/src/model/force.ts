@@ -1,4 +1,4 @@
-/** Showing the force (decision 10), worked out in engine/src/force.rs. */
+/** Showing the force, worked out in engine/src/force.rs. */
 import type { OpenSide, Play, Vec } from './types';
 import { momentOf, type PlayView } from './engine';
 
