@@ -1777,9 +1777,26 @@ input[type='range'] {
     padding-bottom: 12px;
   }
 
+  .draw-foot .button-row {
+    flex-wrap: nowrap;
+  }
+
   /* The notes make way for the tools, so the field gives up a little height too. */
   .is-drawing .watch-stage .field-watch {
     width: min(100%, 48dvh * var(--shape));
+  }
+}
+
+/* The narrowest phones: no room for the playback buttons and Copy side by side. */
+@media (orientation: portrait) and (max-width: 379px) {
+  .watch.is-drawing {
+    grid-template-areas: 'bar bar' 'notice notice' 'stage stage' 'step step' 'controls controls' 'foot foot';
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  }
+
+  .is-drawing .watch-controls {
+    justify-content: center;
+    padding-bottom: 0;
   }
 }
 
