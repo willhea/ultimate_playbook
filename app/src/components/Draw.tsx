@@ -7,8 +7,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as R
 import type { Play, Vec } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { describeMark, drawingMessage, momentIn, whenDrawn, type Mark, type Peak, type Tool } from '../model/drawing';
-import { evaluate, throwFlight, totalDuration } from '../model/engine';
-import { throwMoments } from '../model/flight';
+import { evaluate, frameTimes, throwFlight, totalDuration } from '../model/engine';
 import { clamp, dist } from '../model/geometry';
 import { drawingLink, LIVE_APP, pageAddress } from '../model/share';
 import { insideFrame } from '../state/insideFrame';
@@ -229,7 +228,12 @@ function SideView({ play, mark, number, onPeak }: { play: Play; mark: Mark; numb
 
   const top = peak.along * reach;
   const hand = y(HAND_HEIGHT);
-  const flight = now && throwMoments(now.from, now.to, play.frames[step].throwCurve, now.caught - now.release, now.kind);
+  const flight =
+    now &&
+    Array.from({ length: 31 }, (_, k) => {
+      const { disc } = evaluate(play, frameTimes(play)[step - 1] + now.release + ((now.caught - now.release) * k) / 30);
+      return { x: dist(now.from, disc.pos), y: y(HAND_HEIGHT + disc.height * PEAK) };
+    });
   return (
     <div className="side-view">
       <svg
@@ -254,7 +258,7 @@ function SideView({ play, mark, number, onPeak }: { play: Play; mark: Mark; numb
             <line y1={-FIGURE + 0.6} y2={0} />
           </g>
         ))}
-        {now && flight && <path d={pathOf(flight.map((m) => ({ x: dist(now.from, m.pos), y: y(HAND_HEIGHT + m.height * PEAK) })))} className="side-now" />}
+        {flight && <path d={pathOf(flight)} className="side-now" />}
         <path d={`M0,${hand} Q${top / 2},${y(peak.height)} ${top},${y(peak.height)} Q${(top + reach) / 2},${y(peak.height)} ${reach},${hand}`} className={mark.peak ? 'side-path' : 'side-path is-unset'} />
         <circle cx={top} cy={y(peak.height)} r={0.7} className="side-handle" />
       </svg>
