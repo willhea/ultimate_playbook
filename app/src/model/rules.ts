@@ -6,7 +6,16 @@
 import type { Play } from './types';
 import { askOnce } from '../engine/plays';
 
-export type RuleName = 'throw-clear-of-defenders' | 'receiver-beats-defender-to-disc' | 'dump-in-reach' | 'everyone-has-a-job';
+export type RuleName =
+  | 'throw-clear-of-defenders'
+  | 'receiver-beats-defender-to-disc'
+  | 'dump-in-reach'
+  | 'everyone-has-a-job'
+  // Cuts out of a vertical stack (decision #53).
+  | 'cut-after-a-fake'
+  | 'cut-threatens-in-and-deep'
+  | 'cut-clear-of-the-stack'
+  | 'cut-at-an-angle';
 
 export interface RuleBreak {
   rule: RuleName;

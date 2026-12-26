@@ -52,8 +52,14 @@ continue in a fresh session with no other context. Update it when a step lands.
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   **Next:** the coach's corrections to that play, then the other three vertical plays the
-   same way. Keep to the basics (#43). The defense letter is no longer needed; the release letter still is.
+   8. **The formula for a cut** (built, December 2026; decisions #51–#53), the coach's
+      correction to that play: separate from the stack, fake from where the disc could come in or
+      go deep, then cut the other way at an angle. O7 fakes out and cuts in; O6 fakes in and cuts
+      out to the near corner, for an easy throw. Four new rules check it for vertical stack cuts.
+      The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
+
+   **Next:** the other three vertical plays the same way, with the same formula and easy throws. Keep to the basics
+   (#43). Still open with the coach: the amount of curve, the hammer and scoober, and the release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);

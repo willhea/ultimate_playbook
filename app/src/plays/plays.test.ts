@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildExamplePlays } from './index';
 import { validatePlay } from '../model/validate';
 import { GOAL_LINES } from '../model/field';
-import { evaluate, throwFlight, totalDuration } from '../model/engine';
+import { evaluate, frameTimes, throwFlight, totalDuration } from '../model/engine';
 import { dist } from '../model/geometry';
 import { createPlay } from '../model/defaults';
 import { scriptPlay } from './script';
@@ -47,10 +47,21 @@ describe('example plays', () => {
   }
 });
 
-it('the huck in "under, then deep" leads O6 deep into the end zone, on the far side of D6 (decision #42)', () => {
-  // How deep a huck lands is a coaching choice for each play, so it's checked here, not in rules.ts.
+it('in "under, then deep", both fakes move the defender, and O6 catches it in the near corner (decisions #51, #52)', () => {
+  // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
-  expect(throwFlight(play, 3)!.to.x).toBeGreaterThan(GOAL_LINES[1] + 6);
+  const at = (step: number) => play.frames[step].positions;
+  expect(at(2).D7.x).toBeGreaterThan(at(2).O7.x); // O7 fakes out, and D7 goes further
+  expect(at(4).D6.x).toBeLessThan(at(4).O6.x); // O6 fakes in, and D6 comes in further
+  // So both are wide open when the disc goes up.
+  for (const [step, cutter, defender] of [[3, 'O7', 'D7'], [5, 'O6', 'D6']] as const) {
+    const view = evaluate(play, frameTimes(play)[step - 1] + throwFlight(play, step)!.release);
+    expect(dist(view.players[cutter].pos, view.players[defender].pos), cutter).toBeGreaterThan(5);
+  }
+  const { to } = throwFlight(play, 5)!;
+  expect(to.x).toBeGreaterThan(GOAL_LINES[1]);
+  expect(to.x).toBeLessThan(GOAL_LINES[1] + 7);
+  expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
 });
 
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {
