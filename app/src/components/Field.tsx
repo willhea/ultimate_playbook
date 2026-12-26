@@ -223,8 +223,17 @@ export function Field({
           {forceLabel(play.open).toUpperCase()}
         </text>
       )}
-      {showForce && <ForceArrow dir={openDirection(play.open, upright)} view={viewBox} upright={upright} />}
       {force && <BreakSide force={force} at={view.players[force.thrower].pos} />}
+      {force && (
+        <ForceArrow
+          thrower={view.players[force.thrower].pos}
+          dir={openDirection(play.open, upright)}
+          view={viewBox}
+          radius={R}
+          upright={upright}
+          strength={force.strength}
+        />
+      )}
 
       {showPaths && prevFrame && (
         <g className={editing ? 'routes' : 'routes routes-faint'}>

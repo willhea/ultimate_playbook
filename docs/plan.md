@@ -115,7 +115,7 @@ The coach's design (decision #10), built in `engine/src/force.rs` and `Field.tsx
 - **The break side is shaded:** a half circle (10 yd) around the thrower on the mark's side, split from the open side by a dashed line through the thrower, parallel to the mark's arms. So moving the mark by hand (straight up, flat mark) turns the shading with it.
 - **The mark** is the defender guarding the player with the disc. The force fades in as they arrive (from 4.5 yd to 3.2 yd away) and disappears while the disc is in the air.
 - **The label** reads "Force home (flick)" or "Force away (backhand)", under "Attacking →".
-- **The arrow** (`ForceArrow.tsx`, decision #63): an F with an arrow toward the open side, always on in the corner of the board. Not in 3D yet.
+- **The arrow** (`ForceArrow.tsx`, decision #63): an F with an arrow toward the open side, just behind the thrower. It comes and goes with the mark, like the shading. Not in 3D yet.
 - **Show force** (on by default) sits next to "Show runs while playing", and Present mode follows it.
 - **`Play.open`** ('bottom' = force home, the default) is used by automatic marks. **Flip force** mirrors the whole play top to bottom (positions, bends, facing) and is undoable.
 - Next ideas, if the coach wants to experiment: a narrower angle than 180°, or hatching instead of shading.
