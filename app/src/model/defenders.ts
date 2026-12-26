@@ -47,7 +47,7 @@ export function upgradeDefenders(play: Play): Play {
   return { ...play, version: 2, frames };
 }
 
-/** The play with other defense timing, defenders re-placed to match (the comparison page). */
+/** The play with other defense timing, defenders re-placed to match (tests only). */
 export function withDefense(play: Play, timing: DefenseTiming): Play {
   return setDefenseOf(placeDefenders(setDefenseOf({ ...play }, timing)), timing);
 }

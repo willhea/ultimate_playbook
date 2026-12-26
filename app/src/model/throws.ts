@@ -17,16 +17,6 @@ export const THROW_PACES: ThrowPace[] = ['hard', 'normal', 'floaty', 'huck'];
 /** Average speed of the disc over its flight for each pace, yd/s. */
 export const PACE_SPEED: Record<ThrowPace, number> = NUMBERS.paceSpeed;
 
-/** How far the throw swings off a straight line at its widest, as a share of its length: the amounts the coach chose from. */
-export const CURVES = NUMBERS.curves;
-/** The one the app uses. */
-export const CURVE = NUMBERS.curve;
-
-/** The bend (as stored on a step: the offset of the curve's control point) for a throw from `from` to `to`. */
-export function throwBend(from: Vec, to: Vec, kind: ThrowKind = 'flick', shape: ThrowShape = 'slight', curve: keyof typeof CURVES = CURVE): Vec | null {
-  return ask({ op: 'bend', from, to, kind, shape, curve });
-}
-
 export interface ThrowWords {
   kind?: ThrowKind;
   shape?: ThrowShape;

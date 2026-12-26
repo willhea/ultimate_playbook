@@ -17,15 +17,14 @@ export function fullWidthView(play: Play): ViewBox {
   return { ...FULL_VIEW, x, w };
 }
 
-/** A close-up that contains every position the play uses (or just these players'), at the field's aspect ratio. */
-export function fitView(play: Play, only?: string[]): ViewBox {
+/** A close-up that contains every position the play uses, at the field's aspect ratio. */
+export function fitView(play: Play): ViewBox {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
   for (const f of play.frames) {
-    for (const [id, p] of Object.entries(f.positions)) {
-      if (only && !only.includes(id)) continue;
+    for (const p of Object.values(f.positions)) {
       minX = Math.min(minX, p.x);
       maxX = Math.max(maxX, p.x);
       minY = Math.min(minY, p.y);

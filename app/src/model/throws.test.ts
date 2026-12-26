@@ -4,7 +4,7 @@ import { underThenDeep, dumpSwing } from '../plays/vertical';
 import { catchAt, evaluate, frameTimes, throwFlight } from './engine';
 import { flipForce, setHolder } from './edit';
 import { dist } from './geometry';
-import { CURVE, CURVES, PACE_SPEED, throwBend } from './throws';
+import { PACE_SPEED } from './throws';
 import { validatePlay } from './validate';
 import { stepMotion } from '../test/motion';
 
@@ -84,36 +84,15 @@ describe('which throw it is', () => {
   });
 });
 
-describe('throw shapes (decisions 25, 38)', () => {
-  const from = { x: 40, y: 20 };
-  const to = { x: 55, y: 9 };
-
-  it('bows an inside-out flick to the thrower’s left and an outside-in flick to the right', () => {
-    expect(bows(from, to, throwBend(from, to, 'flick', 'io'))).toBe(1);
-    expect(bows(from, to, throwBend(from, to, 'flick', 'oi'))).toBe(-1);
-  });
-
-  it('mirrors a flick for a backhand, and bows an overhead the same way: out left, dropping back right', () => {
-    expect(bows(from, to, throwBend(from, to, 'backhand', 'io'))).toBe(-1);
-    expect(bows(from, to, throwBend(from, to, 'backhand', 'slight'))).toBe(1);
-    expect(throwBend(from, to, 'hammer', 'big')).toEqual(throwBend(from, to, 'backhand', 'big'));
-  });
-
-  it('bends slightly by default, a lot when big, and not at all when straight', () => {
-    const size = (b: { x: number; y: number } | null) => (b ? Math.hypot(b.x, b.y) / 2 / dist(from, to) : 0);
-    expect(size(throwBend(from, to))).toBeCloseTo(CURVES[CURVE].slight, 6);
-    expect(size(throwBend(from, to, 'flick', 'big'))).toBeCloseTo(CURVES[CURVE].big, 6);
-    expect(throwBend(from, to, 'flick', 'straight')).toBeNull();
-  });
-
-  it('gives a script’s throw the slight bend unless it says otherwise', () => {
-    const play = scriptPlay(cut({ throwBend: undefined }));
-    const g = throwFlight(play, 2)!;
-    expect(play.frames[2].throwCurve).toEqual(throwBend(g.from, g.to));
-    const io = scriptPlay(cut({ throwBend: undefined, throw: { shape: 'io' } }));
-    const gi = throwFlight(io, 2)!;
-    expect(bows(gi.from, gi.to, io.frames[2].throwCurve)).toBe(1);
-  });
+it('gives a script’s throw the slight outside-in bend unless it says otherwise', () => {
+  const side = (throwWords?: PlayScript['steps'][number]['throw']) => {
+    const play = scriptPlay(cut({ throwBend: undefined, throw: throwWords }));
+    const { from, to } = throwFlight(play, 2)!;
+    return bows(from, to, play.frames[2].throwCurve);
+  };
+  expect(side()).toBe(-1);
+  expect(side({ shape: 'io' })).toBe(1);
+  expect(side({ shape: 'straight' })).toBe(0);
 });
 
 describe('throw paces', () => {

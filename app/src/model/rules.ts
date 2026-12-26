@@ -31,8 +31,3 @@ export interface RuleBreak {
 export function checkRules(play: Play): RuleBreak[] {
   return askOnce<RuleBreak[]>(play, 'rules');
 }
-
-/** Only the breaks of one rule. */
-export function breaksOf(play: Play, rule: RuleName): RuleBreak[] {
-  return checkRules(play).filter((b) => b.rule === rule);
-}

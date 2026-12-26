@@ -45,13 +45,6 @@ export function totalDuration(play: Play): number {
   return t[t.length - 1];
 }
 
-/** Index of the frame exactly at `time`, or null when between frames. */
-export function frameAtTime(play: Play, time: number): number | null {
-  const times = frameTimes(play);
-  const i = times.findIndex((t) => Math.abs(t - time) < 1e-6);
-  return i === -1 ? null : i;
-}
-
 /** Which step `time` falls in, and how far through it. */
 export function locate(play: Play, time: number): { index: number; u: number } {
   const times = frameTimes(play);

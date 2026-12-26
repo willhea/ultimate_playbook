@@ -12,7 +12,7 @@ pub struct DefenseTiming {
     pub pace: f64,
 }
 
-/// First guesses, until the coach picks on the comparison page.
+/// First guesses, until the coach picks.
 impl Default for DefenseTiming {
     fn default() -> Self {
         DefenseTiming { reaction: 0.35, pace: 1.0 }

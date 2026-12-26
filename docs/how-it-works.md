@@ -54,14 +54,8 @@ measured and what's guessed is in [`research/disc-flight.md`](research/disc-flig
 
 - **Catching on the run:** a receiver running onto a throw catches it at full speed, as they start to slow, and stops
   2–3 yd later. The throw is aimed at the catch, not at where the step ends.
-- **Released on the plant** (`"release": "plant"`) isn't the default until the coach picks it.
-- **`CURVE` doesn't touch bends set by hand** in a play.
-
-## Comparison pages
-
-Hidden pages where the coach picks between versions side by side: `#compare=defense` and `#compare=release` are still to
-be chosen; `#compare=throws`, `#compare=curve` and `#compare=overheads` are settled (decision 42).
-Add `&play=<playbook slug>` to the first two to compare another play.
+- **Released on the plant** (`"release": "plant"`) isn't the default until the coach picks it ([issue 63](https://github.com/willhea/ultimate_playbook/issues/63)).
+- **How much each shape bends** (`Shape::swing` in `throws.rs`) doesn't touch bends set by hand in a play.
 
 ## Watching and sharing
 

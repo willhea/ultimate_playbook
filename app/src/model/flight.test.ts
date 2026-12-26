@@ -1,7 +1,7 @@
 // How a disc flies is tested in Rust (engine/src/flight.rs). These check what the app draws from it.
 import { expect, it } from 'vitest';
 import { dist } from './geometry';
-import { throwBendFromHandle, throwHandle, throwMoments, throwPath } from './flight';
+import { throwBendFromHandle, throwHandle, throwPath } from './flight';
 
 const from = { x: 40, y: 20 };
 const to = { x: 80, y: 20 };
@@ -20,11 +20,4 @@ it('puts the bend handle on the throw, and reads it back', () => {
   expect(throwHandle(from, to, bend).y).toBeCloseTo(24, 6);
   const again = throwBendFromHandle(from, to, throwHandle(from, to, bend));
   expect(dist(again, bend)).toBeLessThan(1e-9);
-});
-
-it('shows a throw from the side: up from the hand and down to the catch, a hammer higher than a flick', () => {
-  const heights = (kind: 'flick' | 'hammer') => throwMoments(from, to, bend, 2.1, kind).map((m) => m.height);
-  const flick = heights('flick');
-  expect([flick[0], flick[flick.length - 1]]).toEqual([0, 0]);
-  expect(Math.max(...heights('hammer'))).toBeGreaterThan(Math.max(...flick) + 0.1);
 });

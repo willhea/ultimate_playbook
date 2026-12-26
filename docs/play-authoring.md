@@ -154,8 +154,8 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   were standing), then plants and chases. They lose ground because of that, not by a set
   amount, so a sharper or quicker cut beats them by more. A defender already ahead of the run
   (a mark the thrower cuts past) doesn't wait. A defender stepping up to mark hustles there
-  and sets the mark before the throw. The values are first guesses until the coach picks on
-  the comparison page (`#compare=defense` on the live site).
+  and sets the mark before the throw. The values are first guesses until the coach
+  picks ([issue 62](https://github.com/willhea/ultimate_playbook/issues/62)).
 - **Catching on the run:** a receiver running onto a throw catches it at full speed, as
   they start to slow, then takes a few steps (about 2–3 yd) to stop where their step ends.
   So the throw is aimed a little short of the receiver's end spot. A receiver standing

@@ -12,11 +12,9 @@ interface Flight {
   path: Vec[];
   /** Where it's furthest off the straight line. */
   widest: Vec;
-  /** Where the disc is, and how high (0–1), at even moments of its time in the air. */
-  side: { pos: Vec; height: number }[];
 }
 
-const flight = (from: Vec, to: Vec, bend: Bend, seconds = 0, kind?: ThrowKind) => ask<Flight>({ op: 'flight', from, to, bend, seconds, kind });
+const flight = (from: Vec, to: Vec, bend: Bend) => ask<Flight>({ op: 'flight', from, to, bend });
 
 /** The throw's path as points, for drawing it. */
 export function throwPath(from: Vec, to: Vec, bend: Bend): Vec[] {
@@ -31,9 +29,4 @@ export function throwHandle(from: Vec, to: Vec, bend: Bend): Vec {
 /** Inverse of `throwHandle`: the bend that puts the widest part of the throw at `handle`. A bend is stored twice as far out as the path gets. */
 export function throwBendFromHandle(from: Vec, to: Vec, handle: Vec): Vec {
   return scale(sub(handle, throwHandle(from, to, null)), 2);
-}
-
-/** Where the disc is and how high, at even moments of a throw that's in the air for `seconds`. */
-export function throwMoments(from: Vec, to: Vec, bend: Bend, seconds: number, kind?: ThrowKind): Flight['side'] {
-  return flight(from, to, bend, seconds, kind).side;
 }
