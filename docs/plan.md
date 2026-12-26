@@ -64,6 +64,8 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. ~~the disc turns as it flies~~ (built): flicks and backhands lean into their curve, more as
       they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
       has a green print and the underside is yellow, so you can tell which way up it is.
+   5. ~~players you can tell the front of from the back~~ (built, `src/three/kit.ts`): a face and hair
+      instead of a cap, a large number on the back and a small one on the chest.
 4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
