@@ -60,7 +60,7 @@ pub const A_JOB: f64 = 2.0;
 pub const HOLDS: f64 = 1.0;
 
 /// Centre to centre, a runner stays at least this far (yd) from everyone on the other team except
-/// the player they guard or who guards them. Nearer is a foul or a pick (#63). A guess.
+/// the player they guard or who guards them. Nearer is a foul or a pick (#68). A guess.
 pub const NO_PICK: f64 = 3.0;
 
 // The next four are for cuts out of a vertical stack (decision #53): get clear of it, fake
@@ -429,7 +429,7 @@ fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
 }
 
 /// A cutter runs around defenders, not through or past the shoulder of one, and a defender chasing
-/// their player doesn't have to dodge anyone else's (#63). Each pair is listed once a step.
+/// their player doesn't have to dodge anyone else's (#68). Each pair is listed once a step.
 fn no_picks(playback: &Playback) -> Vec<RuleBreak> {
     let (play, times) = (&playback.play, playback.frame_times());
     let team = |t: Team| (0..play.players.len()).filter(move |&p| play.players[p].team == t);
