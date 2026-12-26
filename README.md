@@ -3,13 +3,11 @@
 Tools and a video series for teaching ultimate frisbee visually.
 
 > **Status: first Ultimate Playbook prototype built** ([`app/`](app/)).
-> Decisions so far, and the questions still open, are in
-> [`docs/00-open-questions.md`](docs/00-open-questions.md). Anything still marked
-> **[ASSUMPTION]** is a guess to confirm or change.
+> Decisions so far are in [`docs/decisions/`](docs/decisions/README.md), and the coach's rules in
+> [`docs/rules.md`](docs/rules.md). Anything still marked **[ASSUMPTION]** is a guess to confirm or change.
 >
 > **Live:** https://willhea.github.io/ultimate_playbook/ (published on every merge into `main`).
-> **Next up:** see [`docs/plan.md`](docs/plan.md): refine how cutters and defenders move, then tools
-> for building plays by describing them to an AI.
+> **Next up:** see [`docs/plan.md`](docs/plan.md) and the [issues](https://github.com/willhea/ultimate_playbook/issues).
 
 ## The three workstreams
 
@@ -30,16 +28,6 @@ How they fit together:
 Workstreams 1 and 2 depend on each other: the tool exists to make the videos,
 so the video needs decide what the tool must do. Workstream 3 is separate and
 can start whenever you want.
-
-## Suggested order
-
-1. **Confirm the specs.** ✅ First round done.
-2. **Ultimate Playbook MVP.** Draw a play, animate it, save it, and replay it in a laptop browser. 🟡 Prototype built; see the status table in the spec.
-3. **Use it.** Build a handful of real plays and note what's slow or missing. 🟡 Six stack plays built; the main lesson so far, that defenders should follow their player automatically, is now built.
-4. **Revisit videos.** Decide the video workflow (Spec 2) and make a pilot episode.
-5. **Tool V2.** Fix whatever slowed down steps 3–4. iPad support, annotations, and presentation features land here.
-6. **3D pilot.** One 10–20 second clip, for example a mark shuffling to stop a break throw, to test the 3D pipeline before committing to it.
-7. **Sharing.** Share links, a playbook library, and video export.
 
 ## Glossary (for non-developers)
 

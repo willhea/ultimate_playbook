@@ -3,18 +3,22 @@
 Tools and videos for teaching ultimate frisbee. The main code is the Ultimate Playbook web
 app in `app/`, whose play engine is in Rust in `engine/`. The specs and research are in `docs/`.
 
-**Start with [`docs/plan.md`](docs/plan.md)**: it has where things stand, what to build
-next (with designs), the coach's decisions, and the gotchas we've hit.
+**Start with [`docs/plan.md`](docs/plan.md)**: it has the focus, how we track work, and where everything is.
+Work is in [GitHub issues](https://github.com/willhea/ultimate_playbook/issues). How the app works, and the gotchas
+we've hit, are in [`docs/how-it-works.md`](docs/how-it-works.md).
 
 ## Conventions
 - The user coaches ultimate. Explain in plain language, and look at `npm run screenshots`
   output after changing a play. Drafts are reviewed on a computer, with a phone preview for
-  what teammates will see (decision #22); the user sometimes reviews from a phone.
+  what teammates will see (decision 22); the user sometimes reviews from a phone.
 - Use the ultimate terms as defined in [`docs/glossary.md`](docs/glossary.md). Write "open side" and
   "break side". The coach says "force side" for the open side, but sources disagree, so don't write it.
-- Coaching decisions in `docs/00-open-questions.md` are rules, e.g. vertical-stack cuts come
-  from the back (break-side and end-zone cuts come from the front; after a swing, break-side cuts
-  come from the back).
+- The coach's rules are in [`docs/rules.md`](docs/rules.md); follow them. Why they are that way is in
+  [`docs/decisions/`](docs/decisions/README.md), one file per decision. When the coach decides something, add a
+  decision file and update the rules in the same pull request.
+- **Something to build, fix or decide is a GitHub issue,** under its epic, not a note in a file. A pull request says
+  "Closes #75". `#75` always means an issue or pull request; a decision is written "decision 64", never with a `#`.
+  Issues are public, so keep private details out.
 - Run `npm run check` in `app/` before every push. Logic goes in unit tests;
   browser tests cover one user journey each; no screenshot comparisons. See the testing
   section of `app/README.md`.

@@ -8,7 +8,7 @@ players and the disc. It is designed to look good when recorded for videos.
 
 ## 2. Confirmed decisions
 
-These come from [00-open-questions.md](00-open-questions.md):
+These come from [the decisions](decisions/README.md):
 
 - **Users:** anyone should eventually be able to build plays. For now, you are the target user.
 - **Device:** laptop browser first. iPad is nice to have (V2).
@@ -133,7 +133,7 @@ Priority key: **MVP** = first usable version · **V2** = next round, after using
 | S-7 | Visual timeline: steps as blocks, each move shown as a bar whose length and offset you can drag. | V2 |
 | S-8 | Duplicate, reorder, and delete steps. | MVP |
 | S-9 | **Branches/options**: from a given step, "If the under is denied → Option A: go deep, Option B: swing". Ultimate is read-and-react, so this matters. | Later [confirm priority] |
-| S-10 | Stall count, 1 to 10, from the catch to the throw (built, decision #61). | V2 |
+| S-10 | Stall count, 1 to 10, from the catch to the throw (built, decision 61). | V2 |
 
 ### 6.4 Playback
 
