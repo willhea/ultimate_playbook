@@ -1,4 +1,4 @@
-//! The throw words (decisions #25, #36): which throw, its shape and its pace, turned into
+//! The throw words (decisions 25, 36): which throw, its shape and its pace, turned into
 //! what a step stores (the bend of the throw and when it's released). Throwers are right-handed.
 //!
 //! These change a play, so each takes one and gives back a new one.
@@ -81,7 +81,7 @@ pub enum Pace {
 }
 
 impl Pace {
-    /// Average speed of the disc over its flight, yd/s, from timing 252 real throws (decision #56,
+    /// Average speed of the disc over its flight, yd/s, from timing 252 real throws (decision 56,
     /// `docs/research/disc-flight.md`): the fastest averaged 18. A huck hangs because it's long, not
     /// because it's slow.
     pub fn speed(self) -> f64 {
@@ -113,7 +113,7 @@ const STEP_LENGTHS: (f64, f64) = (0.6, 6.0);
 /// The bend (as stored on a step) for a throw from `from` to `to`. None is straight.
 ///
 /// An inside-out flick leaves to the thrower's left (past the mark's low hand) and flattens
-/// back right (decision #38). Everything else goes the other way, and a backhand mirrors a
+/// back right (decision 38). Everything else goes the other way, and a backhand mirrors a
 /// flick. A hammer or scoober goes out to the left and drops back right, like a backhand.
 pub fn bend(from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape, curve: Curviness) -> Option<Vec2> {
     let length = dist(from, to);
@@ -192,7 +192,7 @@ fn move_player(play: &mut Play, i: usize, p: PlayerIx, to: Vec2) {
     }
 }
 
-/// A lead pass released on the plant (decision #36): the thrower lets go as the step starts,
+/// A lead pass released on the plant (decision 36): the thrower lets go as the step starts,
 /// at `speed` yd/s, to where the receiver will be. The receiver runs the same way, at the
 /// same average speed as written, but only as far as they need: they catch it on the run and
 /// stop a few steps later. So the receiver's end spot and the step's length are worked out;

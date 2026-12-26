@@ -20,7 +20,7 @@ describe('example plays', () => {
       if (step === -1) return; // a handler-only play, like the dump and swing
       const cutter = moves(step)[0];
       const back = stack.reduce((a, b) => (setup[b].x > setup[a].x ? b : a));
-      // The first move may be a fake the other way (decision #52), so look at the step after it too.
+      // The first move may be a fake the other way (decision 52), so look at the step after it too.
       const breakSide = play.frames.slice(step, step + 2).some((f) => f.positions[cutter].y < setup[cutter].y); // the open side is the bottom (y → 40)
       expect(cutter === back || breakSide, `${cutter} cut first`).toBe(true);
     });
@@ -50,7 +50,7 @@ describe('example plays', () => {
   }
 });
 
-it('in "under, then deep", both fakes move the defender, and O6 catches it in the near corner (decisions #51, #52)', () => {
+it('in "under, then deep", both fakes move the defender, and O6 catches it in the near corner (decisions 51, 52)', () => {
   // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
   const at = (step: number) => play.frames[step].positions;
@@ -68,7 +68,7 @@ it('in "under, then deep", both fakes move the defender, and O6 catches it in th
   expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
 });
 
-it('three plays start the same way, and where D7 goes decides what O7 does (decision #66)', () => {
+it('three plays start the same way, and where D7 goes decides what O7 does (decision 66)', () => {
   const play = (title: string) => buildExamplePlays().find((p) => p.title === `Vertical stack: ${title}`)!;
   const after = (title: string) => {
     const [, fake, ...rest] = play(title).frames;

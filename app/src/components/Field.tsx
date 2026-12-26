@@ -475,7 +475,7 @@ function SidewaysLabels({ view }: { view: ViewBox }) {
       <text x={labelX} y={labelY} className="attack-label" style={{ fontSize: labelSize }}>
         ATTACKING →
       </text>
-      {/* Name the sidelines. In a close-up a sideline can be out of view; then an arrow points to it (decision #32). */}
+      {/* Name the sidelines. In a close-up a sideline can be out of view; then an arrow points to it (decision 32). */}
       {view.y > 0.5 ? (
         <text x={view.x + view.w / 2} y={view.y + labelSize * 1.6} className="sideline-label" style={{ fontSize: labelSize }}>
           ↑ AWAY SIDELINE

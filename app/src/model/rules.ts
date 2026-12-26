@@ -1,5 +1,5 @@
 /**
- * What good ultimate looks like, as rules a play is checked against (decision #40).
+ * What good ultimate looks like, as rules a play is checked against (decision 40).
  * `validatePlay` asks whether a play is possible; these ask whether a coach would teach
  * it. Each rule is a function in Rust, with its numbers beside it (engine/src/rules.rs).
  */
@@ -11,14 +11,14 @@ export type RuleName =
   | 'receiver-beats-defender-to-disc'
   | 'dump-in-reach'
   | 'everyone-has-a-job'
-  // Cuts out of a vertical stack (decision #53).
+  // Cuts out of a vertical stack (decision 53).
   | 'cut-after-a-fake'
   | 'cut-threatens-in-and-deep'
   | 'cut-clear-of-the-stack'
   | 'cut-at-an-angle'
   | 'defenders-hold-their-ground'
   | 'no-picks'
-  // Short fakes, the read, and clearing (decisions #65–#67).
+  // Short fakes, the read, and clearing (decisions 65–67).
   | 'short-fake'
   | 'cut-away-from-the-defender'
   | 'cleared-cutter-rejoins-the-stack';

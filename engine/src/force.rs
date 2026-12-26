@@ -38,7 +38,7 @@ pub fn holder_at(play: &Play, view: &PlayView) -> Option<PlayerIx> {
 
 pub fn force_view(play: &Play, view: &PlayView) -> Option<ForceView> {
     let thrower = holder_at(play, view)?;
-    // A player who caught the disc in this step isn't marked yet: the mark sets up in the next step (decision #27).
+    // A player who caught the disc in this step isn't marked yet: the mark sets up in the next step (decision 27).
     let start_holder = play.frames[view.index.saturating_sub(1)].holder;
     if view.index > 0 && thrower != start_holder {
         return None;

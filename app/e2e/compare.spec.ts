@@ -1,4 +1,4 @@
-// The hidden page that shows the same cut with different defender timings (decision #26).
+// The hidden page that shows the same cut with different defender timings (decision 26).
 import { test, expect } from './fixtures';
 
 test('the defender-timing comparison shows six versions of the cut on one clock', async ({ page }) => {
@@ -35,7 +35,7 @@ test('the release comparison shows the throw released late and on the plant', as
   await expect(cells.locator('.compare-result').nth(1)).toContainText('In the air');
 });
 
-test('watch one example of each throw on a phone, from above and from the side (decision #42)', async ({ page }) => {
+test('watch one example of each throw on a phone, from above and from the side (decision 42)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#compare=throws');
   await expect(page.locator('.compare-cell')).toHaveCount(6);

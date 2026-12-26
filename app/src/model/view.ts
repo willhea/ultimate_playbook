@@ -6,7 +6,7 @@ const MIN_WIDTH = 48;
 
 /**
  * The view for watching: cropped along the field only, so both sidelines always show and the
- * field looks as wide as it is (decision #58). Unlike the other views, it has its own shape.
+ * field looks as wide as it is (decision 58). Unlike the other views, it has its own shape.
  */
 export function fullWidthView(play: Play): ViewBox {
   const xs = play.frames.flatMap((f) => Object.values(f.positions).map((p) => p.x));

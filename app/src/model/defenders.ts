@@ -3,7 +3,7 @@
  * step to step, so building a play only takes moving the offense:
  *
  * - While the disc is in the air to their player, the defender stays on their side
- *   of them (decision #27). In the step **after** the catch they step up to **mark**,
+ *   of them (decision 27). In the step **after** the catch they step up to **mark**,
  *   unless the catch was a score: then the play is over.
  * - When their player cuts, the defender **chases**: a step behind, along the run.
  * - When the disc moves, or their player shifts without cutting, the defender takes up their

@@ -1,5 +1,5 @@
 /**
- * The throw words (decisions #25, #36): which throw, its shape and its pace, turned into
+ * The throw words (decisions 25, 36): which throw, its shape and its pace, turned into
  * what a step stores (the bend of the throw and when it's released). The engine then
  * flies the disc from the thrower's hand to where the receiver catches it on the run.
  * Throwers are right-handed. The work is done in Rust (engine/src/throws.rs).
@@ -61,7 +61,7 @@ export function releaseForSpeed(play: Play, i: number, speed: number, words: Thr
 }
 
 /**
- * A lead pass released on the plant (decision #36): the thrower lets go as the step
+ * A lead pass released on the plant (decision 36): the thrower lets go as the step
  * starts, at `speed` yd/s, to where the receiver will be. The receiver runs the same
  * way, at the same average speed as written, but only as far as they need: they catch
  * it on the run and stop a few steps later. So the receiver's end spot and the step's

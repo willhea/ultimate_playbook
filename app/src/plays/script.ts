@@ -11,7 +11,7 @@ import { openSign } from '../model/formations';
 import { leadOnThePlant, PACE_SPEED, releaseForSpeed, shapeThrow, type ThrowWords } from '../model/throws';
 
 /**
- * A spot given the way a coach says it (decision #30): yards to the open or break
+ * A spot given the way a coach says it (decision 30): yards to the open or break
  * side of a player, and ahead (downfield) or back. "from" is a player, or "disc" for
  * whoever has the disc at the start of the step. In a step, it's where that player
  * ends the step; a player placed from themselves moves from where they started it
@@ -89,7 +89,7 @@ export interface StepScript {
    * from the pace). Leave it out when the throw has a pace: the release follows from it.
    */
   release?: number | 'plant';
-  /** The throw in words (decision #36): flick, backhand, hammer or scoober; its shape; its pace. Default: a flick with a slight bend. */
+  /** The throw in words (decision 36): flick, backhand, hammer or scoober; its shape; its pace. Default: a flick with a slight bend. */
   throw?: ThrowWords;
   /** Curve of the throw set by hand (offset of its control point from the middle of a straight throw). Overrides the shape. */
   throwBend?: Vec;

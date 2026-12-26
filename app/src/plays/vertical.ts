@@ -5,37 +5,37 @@ import type { PlayScript } from './script';
 const stack = DEFAULT_STACK.vertical;
 const at = { x: 40, y: 20 };
 const setup = stackPositions(stack, at);
-/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out (#64), and D7 could go either way (#66). */
+/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out (decision 64), and D7 could go either way (decision 66). */
 const level = (positions: typeof setup) => {
   for (const n of [4, 5, 6, 7]) positions[`D${n}`] = { x: positions[`O${n}`].x + 1.5, y: positions[`O${n}`].y + 4.6 };
   return positions;
 };
-// Stack (decisions #28, #38): O3 (55,15), O4 (60,14.6), O5 (65,14.2), O6 (70,13.8), O7 (75,13.4): the front
+// Stack (decisions 28, 38): O3 (55,15), O4 (60,14.6), O5 (65,14.2), O6 (70,13.8), O7 (75,13.4): the front
 // 5 yd to the break side of O1 (40,20), angling slightly further. The dump O2 is at (38,10).
 // Open side is the bottom (y → 40).
 //
-// The formula for a cut (decisions #52–#54, #64):
+// The formula for a cut (decisions 52–54, 64):
 // 1. separate: get clear of the stack, to where the thrower could throw it in or deep.
 //    Too close and they can only cut out;
 // 2. fake one way, so the defender has to go with it. Out is toward the end zone and the
-//    sideline; in is back toward the disc. Three hard steps is the default (#65). For a cut from
+//    sideline; in is back toward the disc. Three hard steps is the default (decision 65). For a cut from
 //    the back of the stack, three steps straight out do both;
-// 3. read the defender (#66): behind you, cut in; on the disc side, go deep. There's one play
+// 3. read the defender (decision 66): behind you, cut in; on the disc side, go deep. There's one play
 //    for each answer, rather than one that changes;
 // 4. plant and cut the other way, at an angle, so the throw goes to the side away from the
 //    defender and the cutter's body protects it.
-// A cutter who doesn't get the disc goes back to the stack (#67).
-// Straight legs (#24). Defenders who bite on a fake are placed by hand.
+// A cutter who doesn't get the disc goes back to the stack (decision 67).
+// Straight legs (decision 24). Defenders who bite on a fake are placed by hand.
 
 // Coaching rule (see docs/research/stacks.md): cuts come from the back of the stack,
 // where the cutter has the most room to build speed. The exceptions are end-zone sets
 // and break-side cuts, which come from the front. After a swing to the break side, the next
-// cut comes from the back again, and the stack stays put (#55).
+// cut comes from the back again, and the stack stays put (decision 55).
 
-// Everyone has a job (decision #41): while O7 and O6 cut, the rest hold the lane open, then
+// Everyone has a job (decision 41): while O7 and O6 cut, the rest hold the lane open, then
 // move up with the disc. `start` and `finish` are seconds into the step.
 
-/** Three hard steps out of the back of the stack, the same for every cutter: far enough to be clear of it, and to see what the defender does (#65). */
+/** Three hard steps out of the back of the stack, the same for every cutter: far enough to be clear of it, and to see what the defender does (decision 65). */
 const FAKE_OUT = { open: 4.2, ahead: 4.5 };
 
 export const underThenDeep: PlayScript = {
@@ -112,7 +112,7 @@ export const underThenDeep: PlayScript = {
   ],
 };
 
-/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep (#66). */
+/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep (decision 66). */
 export const deepWhenFronted: PlayScript = {
   title: 'Vertical stack: defender stays in front, so go deep',
   setup: {

@@ -1,4 +1,4 @@
-//! What good ultimate looks like, as rules a play is checked against (decision #40).
+//! What good ultimate looks like, as rules a play is checked against (decision 40).
 //! `validate` asks whether a play is possible; these ask whether a coach would teach it.
 //!
 //! Each rule is one function, with its numbers at the top. It watches a play and lists what
@@ -60,22 +60,22 @@ pub const A_JOB: f64 = 2.0;
 pub const HOLDS: f64 = 1.0;
 
 /// Centre to centre, a runner stays at least this far (yd) from everyone on the other team except
-/// the player they guard or who guards them. Nearer is a foul or a pick (#68). A guess.
+/// the player they guard or who guards them. Nearer is a foul or a pick (decision 68). A guess.
 pub const NO_PICK: f64 = 3.0;
 
-// The next four are for cuts out of a vertical stack (decision #53): get clear of it, fake
+// The next four are for cuts out of a vertical stack (decision 53): get clear of it, fake
 // from where the disc could come in or go deep, then cut the other way at an angle.
 
 /// Whoever starts at least this far (yd) downfield of the disc is in the stack, not a handler.
 pub const IN_THE_STACK: f64 = 10.0;
 /// A fake is a run of at least this far (yd), and the cut turns back the other way.
 pub const A_FAKE: f64 = 3.0;
-/// …and no further than this, about three hard steps (#65). Longer, it's a run, and the lane waits for it.
+/// …and no further than this, about three hard steps (decision 65). Longer, it's a run, and the lane waits for it.
 pub const SHORT_FAKE: f64 = 7.0;
 /// A run of at least this far (yd) after a fake is a cut, whether or not it gets the disc.
 pub const A_CUT: f64 = 8.0;
 /// A defender this much (yd) nearer the disc than the cutter has taken away the in cut; this much
-/// further, the deep one (#66). In between they're level. A guess.
+/// further, the deep one (decision 66). In between they're level. A guess.
 pub const TAKES_AWAY: f64 = 1.5;
 /// A cutter is back in the stack within this far (yd) of its line… A guess.
 pub const IN_LINE: f64 = 3.0;
@@ -83,7 +83,7 @@ pub const IN_LINE: f64 = 3.0;
 pub const NEXT_IN_LINE: f64 = 7.0;
 /// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
 /// go out; further, only in, and the disc is in the air so long that the defender catches up
-/// (#54). From the back of the stack it's better to plant deep, at about 32, than to spend 2 s
+/// (decision 54). From the back of the stack it's better to plant deep, at about 32, than to spend 2 s
 /// running in first. The coach found 38 too far.
 pub const PLANT: std::ops::RangeInclusive<f64> = 12.0..=35.0;
 /// On the open side, a cutter plants at least this far (yd) from every teammate (the cut study).
@@ -329,7 +329,7 @@ fn vertical_stack(play: &Play) -> Vec<PlayerIx> {
     if play.stack == StackKind::Vertical { (0..play.players.len()).filter(lines_up).collect() } else { vec![] }
 }
 
-/// The defender's position decides the cut (#66): on the disc side of the cutter, the cutter goes
+/// The defender's position decides the cut (decision 66): on the disc side of the cutter, the cutter goes
 /// deep; beyond them, the cutter goes in. Holds for every open-side cut after a fake, thrown to or not.
 fn cut_away_from_the_defender(play: &Play) -> Vec<RuleBreak> {
     let mut breaks = Vec::new();
@@ -363,7 +363,7 @@ fn cut_away_from_the_defender(play: &Play) -> Vec<RuleBreak> {
 }
 
 /// A cutter who left the vertical stack and saw the disc go to someone else is back in line by the
-/// end of the play (#67).
+/// end of the play (decision 67).
 fn cleared_cutter_rejoins_the_stack(play: &Play) -> Vec<RuleBreak> {
     let (stack, last) = (vertical_stack(play), play.frames.len() - 1);
     let away = |k: usize, p: PlayerIx| {
@@ -402,7 +402,7 @@ fn cleared_cutter_rejoins_the_stack(play: &Play) -> Vec<RuleBreak> {
 }
 
 /// While nobody throws, a defender whose player stays put stays put too: they don't step out of
-/// the way of someone else's cut (#60). A throw is different, because every defender shifts with
+/// the way of someone else's cut (decision 60). A throw is different, because every defender shifts with
 /// the disc, and so is whoever guards the thrower, who comes in to mark.
 fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
     let mut breaks = Vec::new();
@@ -429,7 +429,7 @@ fn defenders_hold_their_ground(play: &Play) -> Vec<RuleBreak> {
 }
 
 /// A cutter runs around defenders, not through or past the shoulder of one, and a defender chasing
-/// their player doesn't have to dodge anyone else's (#68). Each pair is listed once a step.
+/// their player doesn't have to dodge anyone else's (decision 68). Each pair is listed once a step.
 fn no_picks(playback: &Playback) -> Vec<RuleBreak> {
     let (play, times) = (&playback.play, playback.frame_times());
     let team = |t: Team| (0..play.players.len()).filter(move |&p| play.players[p].team == t);

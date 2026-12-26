@@ -2,10 +2,10 @@
  * Hidden comparison pages: the same cut, side by side, played several ways, so the coach
  * can pick by eye. Opened at the app's address with #compare=<topic> (add
  * &play=<playbook slug> to compare another play):
- * - defense: defender timing (decision #26), each reaction time and chasing speed in COMPARE;
- * - release: when the throw goes up (decision #36), released late as the plays are now,
+ * - defense: defender timing (decision 26), each reaction time and chasing speed in COMPARE;
+ * - release: when the throw goes up (decision 36), released late as the plays are now,
  *   or a lead pass released on the plant at each pace;
- * - throws: how the disc flies, one example of each kind of throw (decision #42), seen from
+ * - throws: how the disc flies, one example of each kind of throw (decision 42), seen from
  *   above and from the side;
  * - curve: a short flick and a huck with three amounts of curve;
  * - overheads: the hammer and scoober, as first drawn and with their own flight.
@@ -145,7 +145,7 @@ export function compareDefense(base: Play): Comparison {
   const who = receiver && defender ? `${defender} on ${receiver}` : 'the defenders';
   return {
     topic: 'defense',
-    eyebrow: 'Defender timing · decision #26',
+    eyebrow: 'Defender timing · decision 26',
     title: base.title,
     intro:
       `The same play ${variants.length} ways: defenders reacting ${listed(COMPARE.reaction.map(String))} s after their player starts or plants, ` +
@@ -180,7 +180,7 @@ export function compareRelease(base: Play): Comparison {
   const who = receiver ? `${thrower} and ${receiver}` : 'the thrower';
   return {
     topic: 'release',
-    eyebrow: 'When the throw goes up · decision #36',
+    eyebrow: 'When the throw goes up · decision 36',
     title: base.title,
     intro:
       `The same throw ${variants.length} ways: released late, as the plays are now, or released on the plant. ` +
@@ -223,7 +223,7 @@ export function bareThrow(words: ThrowWords, yards: number, hang: number, curve?
 export function compareThrows(): Comparison {
   return {
     topic: 'throws',
-    eyebrow: 'How the disc flies · decision #42',
+    eyebrow: 'How the disc flies · decision 42',
     title: 'Six throws',
     intro:
       'One example of each throw by a right-handed thrower, from above and then from the side. They all leave the hand together. ' +
@@ -244,7 +244,7 @@ export function compareCurve(): Comparison {
   const [short, , , huck] = THROWS;
   return {
     topic: 'curve',
-    eyebrow: 'How much throws curve · decision #42',
+    eyebrow: 'How much throws curve · decision 42',
     title: 'More curve',
     intro: 'A short outside-in flick and a flick huck, with three amounts of curve. Say the letter of the one that looks right.',
     focus: ['O1', 'O7'],
@@ -269,7 +269,7 @@ export function compareOverheads(): Comparison {
   });
   return {
     topic: 'overheads',
-    eyebrow: 'Hammers and scoobers · decision #42',
+    eyebrow: 'Hammers and scoobers · decision 42',
     title: 'Upside down',
     intro:
       'Before, both flew like a backhand. Now a hammer leaves the hand on edge and turns over on the way, and a scoober is upside down from the start. ' +

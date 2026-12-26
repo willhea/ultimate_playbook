@@ -1,5 +1,5 @@
 /**
- * How defenders react to their player (decision #26): a beat late, and losing ground
+ * How defenders react to their player (decision 26): a beat late, and losing ground
  * on a plant. The values live in one place (engine/src/defense.rs), not as settings in the app. The
  * coach picks them on the comparison page (the app's address with #compare=defense).
  *

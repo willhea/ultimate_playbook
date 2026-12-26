@@ -1,5 +1,5 @@
 /**
- * Watching a play, made for phones (decision #18): the field as big as the screen
+ * Watching a play, made for phones (decision 18): the field as big as the screen
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */

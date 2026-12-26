@@ -1,5 +1,5 @@
 /**
- * The switch between the board and the 3D view (decision #39), used wherever a play is
+ * The switch between the board and the 3D view (decision 39), used wherever a play is
  * shown. The 3D view loads the first time someone picks it.
  */
 import { lazy, Suspense } from 'react';

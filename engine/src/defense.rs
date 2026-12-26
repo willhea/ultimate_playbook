@@ -1,4 +1,4 @@
-//! How defenders react to their player (decision #26): a beat late, and losing ground on a
+//! How defenders react to their player (decision 26): a beat late, and losing ground on a
 //! plant. The ground lost isn't set directly; it follows from these two values.
 
 use serde::{Deserialize, Serialize};

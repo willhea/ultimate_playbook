@@ -3,7 +3,7 @@
 Works out where every player and the disc are at any moment of a play, where automatic
 defenders go, and whether a play is possible and keeps the coaching rules. The app
 (`app/`) runs it as WebAssembly. It's in Rust so the rules of ultimate can be written down
-once, tested hard, and later used to search for better cuts and throws (decision #50).
+once, tested hard, and later used to search for better cuts and throws (decision 50).
 
 | | |
 |---|---|

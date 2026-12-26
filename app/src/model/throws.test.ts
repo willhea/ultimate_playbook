@@ -84,7 +84,7 @@ describe('which throw it is', () => {
   });
 });
 
-describe('throw shapes (decisions #25, #38)', () => {
+describe('throw shapes (decisions 25, 38)', () => {
   const from = { x: 40, y: 20 };
   const to = { x: 55, y: 9 };
 
@@ -136,7 +136,7 @@ describe('throw paces', () => {
   });
 });
 
-describe('a lead pass released on the plant (decision #36)', () => {
+describe('a lead pass released on the plant (decision 36)', () => {
   const written = scriptPlay(cut());
   const lead = scriptPlay(cut({ release: 'plant', throw: { pace: 'normal' } }));
   const g = throwFlight(lead, 2)!;

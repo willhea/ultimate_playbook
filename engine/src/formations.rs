@@ -6,10 +6,10 @@ use crate::geometry::{Vec2, smoothstep, vec2};
 use crate::model::{OpenSide, StackKind};
 
 /// How far a downfield defender starts from their player, centre to centre: about
-/// 2 yd of grass between the two circles (decision #29).
+/// 2 yd of grass between the two circles (decision 29).
 pub const GUARD_GAP: f64 = 2.0 * PLAYER_RADIUS + 2.0;
 
-/// The horizontal stack keeps its first, tighter spacing until it's revisited (decision #23).
+/// The horizontal stack keeps its first, tighter spacing until it's revisited (decision 23).
 pub const HORIZONTAL_GUARD_GAP: f64 = 2.7;
 
 /// The spacing a stack's defenders start at.
