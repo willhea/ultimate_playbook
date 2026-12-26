@@ -81,12 +81,13 @@ pub enum Pace {
 }
 
 impl Pace {
-    /// Average speed of the disc over its flight, yd/s. A huck hangs because it's long, not
+    /// Average speed of the disc over its flight, yd/s, from timing 252 real throws (decision #56,
+    /// `docs/research/disc-flight.md`): the fastest averaged 18. A huck hangs because it's long, not
     /// because it's slow.
     pub fn speed(self) -> f64 {
         match self {
-            Pace::Hard => 20.0,
-            Pace::Normal => 14.0,
+            Pace::Hard => 17.0,
+            Pace::Normal => 13.0,
             Pace::Floaty => 9.0,
             Pace::Huck => 13.0,
         }
@@ -251,8 +252,11 @@ mod tests {
 
     #[test]
     fn a_throw_flies_at_its_pace() {
+        // Long enough that neither has to leave right as the step starts.
+        let mut play = cut();
+        play.frames[1].duration = 2.5;
         for pace in [Pace::Hard, Pace::Normal] {
-            let thrown = release_for_speed(&cut(), 1, pace.speed(), Words::default()).expect("time for it");
+            let thrown = release_for_speed(&play, 1, pace.speed(), Words::default()).expect("time for it");
             let speed = flight(&thrown, 1).expect("a throw").speed;
             assert!((speed - pace.speed()).abs() < 0.1, "{pace:?}: {speed}");
         }
@@ -268,7 +272,7 @@ mod tests {
     fn a_lead_on_the_plant_leaves_at_once_and_meets_the_receiver_on_their_way() {
         let thrown = lead_on_the_plant(&cut(), 1, Pace::Normal.speed(), Words::default()).expect("a lead");
         let g = flight(&thrown, 1).expect("a throw");
-        assert!((g.speed - 14.0).abs() < 0.1 && g.release < 0.2);
+        assert!((g.speed - Pace::Normal.speed()).abs() < 0.1 && g.release < 0.2);
         // Still on the line from 65,20 through 50,25.
         let end = thrown.frames[1].positions[1];
         assert!(((65.0 - end.x) / 15.0 - (end.y - 20.0) / 5.0).abs() < 1e-9, "{end:?}");
