@@ -68,6 +68,27 @@ it('in "under, then deep", both fakes move the defender, and O6 catches it in th
   expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40
 });
 
+it('three plays start the same way, and where D7 goes decides what O7 does (decision #66)', () => {
+  const play = (title: string) => buildExamplePlays().find((p) => p.title === `Vertical stack: ${title}`)!;
+  const after = (title: string) => {
+    const [, fake, ...rest] = play(title).frames;
+    const next = rest.map((f) => f.positions.O7.x);
+    // How far beyond O7 D7 is after the fake, and whether O7's cut ends nearer the end zone.
+    return { d7: fake.positions.D7.x - fake.positions.O7.x, deep: Math.max(...next) > fake.positions.O7.x + 10, caught: rest.some((f) => f.discHolder === 'O7') };
+  };
+  const behind = after('back cuts under, then deep');
+  expect(behind.d7).toBeGreaterThan(1.5);
+  expect(behind).toMatchObject({ deep: false, caught: true });
+  const front = after('defender stays in front, so go deep');
+  expect(front.d7).toBeLessThan(-1.5);
+  expect(front).toMatchObject({ deep: true, caught: true });
+  const level = after('clear, then the next cut');
+  expect(Math.abs(level.d7)).toBeLessThan(1.5);
+  expect(level.caught).toBe(false);
+  // The first two line up exactly alike, so the only difference is what D7 does.
+  expect(play('defender stays in front, so go deep').frames[0].positions).toEqual(play('back cuts under, then deep').frames[0].positions);
+});
+
 it('scriptPlay makes a defender placed by hand without a bend run straight', () => {
   // Moving O7 first gives D7 an automatic, curved chase; placing D7 by hand replaces it.
   const play = scriptPlay({

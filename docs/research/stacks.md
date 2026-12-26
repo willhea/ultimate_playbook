@@ -92,7 +92,8 @@ over.
 | Example play | What it shows |
 |--------------|---------------|
 | Vertical stack: back cuts under, then deep | The back of the stack cuts under; the next cutter from the back goes deep for the huck. |
-| Vertical stack: clear, then the next cut | A covered under cut from the back; the cutter clears deep and wide; the next cutter from the back cuts under. |
+| Vertical stack: defender stays in front, so go deep | The same start as above, but the defender stays on the disc side, so the back cutter goes deep. |
+| Vertical stack: clear, then the next cut | A covered under cut from the back; the cutter clears to the back of the stack; the next cutter from the back cuts under. |
 | Vertical stack: break-side cut from the front | The exception: the front of the stack cuts to the break side, and the throw goes around the mark. |
 | Vertical stack: dump and swing | The dump cuts back for the reset, then a swing to the break side. |
 | Horizontal stack: poppers split | One popper under, one deep; the throw goes to the under. |
@@ -128,6 +129,10 @@ adding next. They're listed in priority order, as a suggestion:
 From web search results (titles and summaries):
 
 - [Running The Vertical Stack Offense (CoachUp Nation)](https://www.coachup.com/nation/articles/running-the-stack-offense)
+- [New York Vertical Stack (Tiger Balm Film Room)](https://www.youtube.com/watch?v=QmZWv0bM9yM): game video. Players in the stack stand about 4–5 yd apart, fakes are one to three hard steps, and the cutter goes in or deep depending on their defender.
+- [New York Empire Vertical Stack (Cohen's Cut)](https://www.youtube.com/watch?v=-Shh0MwXtqY): game video. A covered cutter clears to the back of the stack, and the next one goes as the lane empties.
+- [How to Play Vertical Stack (Eric Deng)](https://www.youtube.com/watch?v=BL2qPxuO7d4): whiteboard. The back cutter moves their defender back first, then cuts straight in.
+- [Introduction to the Vertical Stack (Rowan McDonnell)](https://www.youtube.com/watch?v=Tg3F4Zp0K4I): whiteboard. Clear at full speed; a cleared cutter can rejoin the middle of the stack.
 - [Vertical Stack Revisited Part 1 (Ultimate Rob)](https://ultimaterob.com/2013/02/04/rethinking-the-vertical-stack-part-1/)
 - [Vertical Stack Revisited Part 2 (Ultimate Rob)](https://ultimaterob.com/2013/02/26/vertical-stack-revisited-part-2/)
 - [Vertical Stack with disc on trap sideline (Playspedia)](https://playspedia.com/play/1536)

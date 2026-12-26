@@ -25,6 +25,9 @@ pub enum Rule {
     CutAtAnAngle,
     DefendersHoldTheirGround,
     NoPicks,
+    ShortFake,
+    CutAwayFromTheDefender,
+    ClearedCutterRejoinsTheStack,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -67,6 +70,17 @@ pub const NO_PICK: f64 = 3.0;
 pub const IN_THE_STACK: f64 = 10.0;
 /// A fake is a run of at least this far (yd), and the cut turns back the other way.
 pub const A_FAKE: f64 = 3.0;
+/// …and no further than this, about three hard steps (#65). Longer, it's a run, and the lane waits for it.
+pub const SHORT_FAKE: f64 = 7.0;
+/// A run of at least this far (yd) after a fake is a cut, whether or not it gets the disc.
+pub const A_CUT: f64 = 8.0;
+/// A defender this much (yd) nearer the disc than the cutter has taken away the in cut; this much
+/// further, the deep one (#66). In between they're level. A guess.
+pub const TAKES_AWAY: f64 = 1.5;
+/// A cutter is back in the stack within this far (yd) of its line… A guess.
+pub const IN_LINE: f64 = 3.0;
+/// …and this far (yd) from the next player in it. A guess.
+pub const NEXT_IN_LINE: f64 = 7.0;
 /// On the open side, a cutter plants this far (yd) downfield of the thrower. Nearer, they can only
 /// go out; further, only in, and the disc is in the air so long that the defender catches up
 /// (#54). From the back of the stack it's better to plant deep, at about 32, than to spend 2 s
@@ -92,6 +106,8 @@ pub fn check_rules(playback: &Playback) -> Vec<RuleBreak> {
     breaks.extend(throws.iter().flat_map(|t| receiver_beats_defender_to_disc(playback, t)));
     breaks.extend(throws.iter().filter_map(|t| dump_in_reach(playback, &throws, t)));
     breaks.extend(throws.iter().flat_map(|t| vertical_stack_cut(playback, t)));
+    breaks.extend(cut_away_from_the_defender(&playback.play));
+    breaks.extend(cleared_cutter_rejoins_the_stack(&playback.play));
     breaks.extend(defenders_hold_their_ground(&playback.play));
     breaks.extend(no_picks(playback));
     breaks.extend(everyone_has_a_job(&playback.play));
@@ -248,6 +264,10 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
     }
 
     let fake = (i >= 2).then(|| at(i - 1, r) - at(i - 2, r)).filter(|f| f.length() >= A_FAKE && f.dot(cut) < 0.0);
+    if let Some(yards) = fake.map(|f| f.length()).filter(|&yards| yards > SHORT_FAKE) {
+        let message = format!("{who} fakes for {} yd. A few hard steps are enough.", one_place(yards));
+        breaks.push(found(Rule::ShortFake, vec![], message));
+    }
     if fake.is_none() {
         let message = format!("{who} cuts without a fake the other way first, so nothing moves their defender.");
         breaks.push(found(Rule::CutAfterAFake, vec![], message));
@@ -293,6 +313,86 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
         let mate = &play.players[p].id;
         let message = format!("{who} cuts {} yd from {mate}. That close to the stack, it's a pick.", one_place(gap));
         breaks.push(found(Rule::CutClearOfTheStack, vec![mate.clone()], message));
+    }
+    breaks
+}
+
+/// Who lines up in the vertical stack: everyone on offense well downfield of the disc.
+fn vertical_stack(play: &Play) -> Vec<PlayerIx> {
+    let start = &play.frames[0];
+    let front = start.positions[start.holder].x + IN_THE_STACK;
+    let lines_up = |&p: &PlayerIx| play.players[p].team == Team::O && start.positions[p].x >= front;
+    if play.stack == StackKind::Vertical { (0..play.players.len()).filter(lines_up).collect() } else { vec![] }
+}
+
+/// The defender's position decides the cut (#66): on the disc side of the cutter, the cutter goes
+/// deep; beyond them, the cutter goes in. Holds for every open-side cut after a fake, thrown to or not.
+fn cut_away_from_the_defender(play: &Play) -> Vec<RuleBreak> {
+    let mut breaks = Vec::new();
+    for o in vertical_stack(play) {
+        let Some(d) = play.players.iter().position(|p| p.guards == Some(o)) else { continue };
+        for (i, three) in play.frames.windows(3).enumerate() {
+            let [before, plant, end] = [0, 1, 2].map(|k: usize| three[k].positions[o]);
+            let (fake, cut) = (plant - before, end - plant);
+            let open_side = (cut.y > 0.0) == (play.open == OpenSide::Bottom);
+            if !open_side || fake.length() < A_FAKE || cut.length() < A_CUT || fake.dot(cut) >= 0.0 {
+                continue;
+            }
+            let beyond = three[1].positions[d].x - plant.x;
+            let (o, d) = (&play.players[o].id, &play.players[d].id);
+            let message = if cut.x < 0.0 && beyond < -TAKES_AWAY {
+                format!("{o} cuts in, but {d} is already on the disc side. Go deep.")
+            } else if cut.x > 0.0 && beyond > TAKES_AWAY {
+                format!("{o} cuts deep, but {d} is already behind them. Cut in.")
+            } else {
+                continue;
+            };
+            breaks.push(RuleBreak {
+                rule: Rule::CutAwayFromTheDefender,
+                step: i + 2,
+                players: vec![o.clone(), d.clone()],
+                message,
+            });
+        }
+    }
+    breaks
+}
+
+/// A cutter who left the vertical stack and saw the disc go to someone else is back in line by the
+/// end of the play (#67).
+fn cleared_cutter_rejoins_the_stack(play: &Play) -> Vec<RuleBreak> {
+    let (stack, last) = (vertical_stack(play), play.frames.len() - 1);
+    let away = |k: usize, p: PlayerIx| {
+        let at = &play.frames[k].positions;
+        stack.iter().all(|&q| q == p || dist(at[p], at[q]) >= PLANT_FROM_THE_STACK)
+    };
+    // The first step they end away from the stack, if they ever do.
+    let left = |p: PlayerIx| (1..=last).find(|&k| away(k, p));
+    let end = &play.frames[last].positions;
+    let had_the_disc = |p: PlayerIx| play.frames.iter().any(|f| f.holder == p);
+    let mut line: Vec<PlayerIx> = stack.iter().copied().filter(|&p| left(p).is_none() && !had_the_disc(p)).collect();
+    line.sort_by(|&a, &b| end[a].x.total_cmp(&end[b].x));
+    let (Some(&front), Some(&back)) = (line.first(), line.last()) else { return vec![] };
+    let along = if front == back { Vec2 { x: 1.0, y: 0.0 } } else { end[back] - end[front] };
+    let mut breaks = Vec::new();
+    for &p in &stack {
+        let passed_over =
+            left(p).is_some_and(|k| play.frames[k..].windows(2).any(|pair| pair[0].holder != pair[1].holder));
+        if !passed_over || had_the_disc(p) {
+            continue;
+        }
+        let off = end[p] - end[front];
+        let sideways = (along.x * off.y - along.y * off.x).abs() / along.length();
+        let next = line.iter().map(|&q| dist(end[p], end[q])).fold(f64::INFINITY, f64::min);
+        if sideways > IN_LINE || next > NEXT_IN_LINE {
+            let who = &play.players[p].id;
+            breaks.push(RuleBreak {
+                rule: Rule::ClearedCutterRejoinsTheStack,
+                step: last,
+                players: vec![who.clone()],
+                message: format!("{who} cut, didn't get the disc, and never gets back in the stack."),
+            });
+        }
     }
     breaks
 }
@@ -456,6 +556,67 @@ mod tests {
         assert_eq!(stack_cut([clear, out, vec2(50.0, 27.0)]), [Rule::CutAtAnAngle]);
         assert_eq!(stack_cut([vec2(78.0, 24.0), vec2(83.0, 26.0), vec2(50.0, 36.0)]), [Rule::CutThreatensInAndDeep]);
         assert_eq!(stack_cut([vec2(60.0, 17.0), vec2(65.0, 18.5), catch]), [Rule::CutClearOfTheStack]);
+    }
+
+    #[test]
+    fn a_fake_is_a_few_hard_steps_not_a_run() {
+        let faked = |to: Vec2| {
+            let o1 = vec2(40.0, 20.0);
+            let mut p = play(&[("O1", None, &[o1; 3]), ("O7", None, &[vec2(70.0, 13.0), to, vec2(52.0, 31.0)])]);
+            p.frames[2].holder = 1;
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::ShortFake)
+        };
+        assert!(!faked(vec2(74.0, 17.0)));
+        assert!(faked(vec2(75.0, 22.0)));
+    }
+
+    #[test]
+    fn the_cutter_goes_where_the_defender_isnt() {
+        // O7 fakes to (74, 17) and D7 ends up `ahead` of them. Then O7 cuts to `to`, and isn't thrown it.
+        let wrong = |ahead: f64, to: Vec2| {
+            let (o1, plant) = (vec2(40.0, 20.0), vec2(74.0, 17.0));
+            // An in cut needs a fake out first, and the other way around.
+            let from = if to.x < plant.x { vec2(70.0, 13.0) } else { vec2(78.0, 15.0) };
+            let d7 = vec2(74.0 + ahead, 19.0);
+            let p = play(&[
+                ("O1", None, &[o1; 3]),
+                ("O7", None, &[from, plant, to]),
+                ("D7", Some("O7"), &[vec2(72.0, 18.0), d7, d7]),
+            ]);
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::CutAwayFromTheDefender)
+        };
+        let (under, deep) = (vec2(52.0, 31.0), vec2(92.0, 30.0));
+        assert!(!wrong(3.0, under));
+        assert!(wrong(-3.0, under));
+        assert!(!wrong(-3.0, deep));
+        assert!(wrong(3.0, deep));
+        assert!(!wrong(0.0, under) && !wrong(0.0, deep)); // level: either could be on
+    }
+
+    #[test]
+    fn a_cutter_who_doesnt_get_the_disc_goes_back_to_the_stack() {
+        // O7 leaves the stack, O6 gets the disc instead, and O7 ends up at `end`.
+        let lost = |end: Vec2, thrown_to: usize| {
+            let stays = |x: f64| [vec2(x, 14.0); 4];
+            let (o1, out) = (vec2(40.0, 20.0), vec2(65.0, 27.0));
+            let mut p = play(&[
+                ("O1", None, &[o1; 4]),
+                ("O4", None, &stays(60.0)),
+                ("O5", None, &stays(65.0)),
+                ("O6", None, &[vec2(70.0, 14.0), vec2(70.0, 14.0), vec2(55.0, 30.0), vec2(55.0, 30.0)]),
+                ("O7", None, &[vec2(75.0, 14.0), out, out, end]),
+            ]);
+            p.frames[2].holder = thrown_to;
+            p.frames[3].holder = thrown_to;
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default())))
+                .contains(&Rule::ClearedCutterRejoinsTheStack)
+        };
+        assert!(!lost(vec2(70.0, 14.0), 3)); // the back
+        assert!(!lost(vec2(55.0, 14.0), 3)); // or the front
+        assert!(lost(vec2(65.0, 27.0), 3)); // stays in the lane
+        assert!(lost(vec2(62.0, 7.0), 3)); // off on the break side
+        assert!(lost(vec2(80.0, 14.0), 3)); // in line, but too far back
+        assert!(!lost(vec2(65.0, 27.0), 0)); // still cutting: nobody else got the disc
     }
 
     #[test]
