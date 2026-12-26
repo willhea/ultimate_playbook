@@ -5,6 +5,7 @@ import { readPlay } from './sanitize';
 
 const PLAYS_KEY = 'ultimate-playbook:plays';
 const CURRENT_KEY = 'ultimate-playbook:current';
+const FIELD_KEY = 'ultimate-playbook:field';
 
 export function loadPlays(): Play[] {
   try {
@@ -36,6 +37,25 @@ export function loadCurrentId(): string | null {
 export function saveCurrentId(id: string): void {
   try {
     localStorage.setItem(CURRENT_KEY, id);
+  } catch {
+    // See savePlays.
+  }
+}
+
+/** Whether this viewer turned the field to attack up the screen or across it, or null if they left it automatic. */
+export function loadFieldUp(): boolean | null {
+  try {
+    const saved = localStorage.getItem(FIELD_KEY);
+    return saved === 'up' ? true : saved === 'across' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveFieldUp(up: boolean | null): void {
+  try {
+    if (up === null) localStorage.removeItem(FIELD_KEY);
+    else localStorage.setItem(FIELD_KEY, up ? 'up' : 'across');
   } catch {
     // See savePlays.
   }

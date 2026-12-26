@@ -1272,6 +1272,10 @@ input[type='range'] {
   color: #17201a;
 }
 
+.view-switch .turn-btn {
+  border-right: 1px solid rgb(255 255 255 / 0.35);
+}
+
 .watch-stage .field-watch {
   width: 100%;
   aspect-ratio: var(--shape);
@@ -1391,10 +1395,22 @@ input[type='range'] {
     margin: 0 auto;
   }
 
-  .watch:not(.is-3d) .view-switch {
+  .watch.is-up .view-switch {
     right: 0;
     bottom: 0;
     flex-direction: column;
+  }
+
+  .watch.is-up .turn-btn {
+    border-right: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.35);
+  }
+
+  /* Across an upright phone the field is a short strip, so the switch goes under it. */
+  .watch.is-across .view-switch {
+    position: static;
+    width: fit-content;
+    margin: 8px 0 0 auto;
   }
 
   .watch-controls .round-btn-big {
@@ -1444,6 +1460,43 @@ input[type='range'] {
   .watch.is-3d .watch-stage {
     display: block;
     height: auto;
+  }
+}
+
+/* Attacking up the screen anywhere but on an upright phone (decision #65): the field takes the
+   full height, with the notes and controls beside it. */
+@media (min-width: 761px), (orientation: landscape) {
+  .watch.is-up {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'bar bar' 'notice notice' 'stage step' 'stage controls' 'stage dots' 'stage foot';
+  }
+
+  .watch.is-up .watch-stage {
+    display: grid;
+    place-items: start center;
+    justify-self: stretch;
+    width: auto;
+    min-height: 0;
+    margin-bottom: 8px;
+    container-type: size;
+    --field-width: min(100cqw, 100cqh * var(--shape));
+  }
+
+  .watch.is-up .field-watch {
+    width: var(--field-width);
+  }
+
+  /* Beside the field, or over its edge when there's no room. */
+  .watch.is-up .view-switch {
+    right: max(0px, (100cqw - var(--field-width)) / 2 - 68px);
+    bottom: 0;
+    flex-direction: column;
+  }
+
+  .watch.is-up .turn-btn {
+    border-right: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.35);
   }
 }
 

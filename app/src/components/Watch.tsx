@@ -9,7 +9,7 @@ import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
 import { stepLabel } from '../model/edit';
 import { WATCH_PLAYER_RADIUS } from '../model/field';
-import { useUprightPhone } from '../state/useUprightPhone';
+import { useFieldDirection } from '../state/useFieldDirection';
 import { fullWidthView } from '../model/view';
 import { Play3D, ViewSwitch } from './BoardOr3D';
 import { Field } from './Field';
@@ -39,11 +39,11 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
   const viewBox = fullWidthView(play);
-  const upright = useUprightPhone();
+  const { up: upright, turn } = useFieldDirection();
   const steps = play.frames.length - 1;
 
   return (
-    <div className={`watch ${in3d ? 'is-3d' : ''}`}>
+    <div className={`watch ${in3d ? 'is-3d' : upright ? 'is-up' : 'is-across'}`}>
       <header className="watch-bar">
         <button type="button" className="btn btn-quiet" onClick={onPlays}>
           <Icon name="list" size={16} /> Plays
@@ -80,7 +80,7 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
             className="field-watch"
           />
         )}
-        <ViewSwitch in3d={in3d} onChange={onIn3d} />
+        <ViewSwitch in3d={in3d} onChange={onIn3d} onTurn={turn} />
       </section>
 
       <section className="watch-step" aria-live="polite">

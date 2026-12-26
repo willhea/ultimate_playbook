@@ -85,6 +85,25 @@ test('preview a play on a phone, upright and sideways, from a computer (decision
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Draft: dump and swing');
 });
 
+test('turn the field on a computer; the pick is remembered until it is turned back (decision #65)', async ({ app, page }) => {
+  await app.openLink('playbook=vertical-stack-dump-and-swing');
+  await expect(app.watchField).toContainText('ATTACKING →');
+  await app.button('Turn the field').click();
+  await expect(app.watchField).toContainText('ATTACKING ↑');
+  await expect(page.getByRole('navigation', { name: 'Playback' })).toBeInViewport({ ratio: 1 });
+
+  await page.reload();
+  await expect(app.watchField).toContainText('ATTACKING ↑');
+  // The phone preview shows what the team will see, not this viewer's pick.
+  await app.button('Phone preview').click();
+  await page.getByRole('dialog', { name: 'Phone preview' }).getByRole('button', { name: 'Sideways' }).click();
+  await expect(page.frameLocator('.phone-screen').getByTestId('field')).toContainText('ATTACKING →');
+  await page.keyboard.press('Escape');
+
+  await app.button('Turn the field').click();
+  await expect(app.watchField).toContainText('ATTACKING →');
+});
+
 test('watch a play in 3D: look around, step through it, and go back to the board (decision #39)', async ({ app, page }) => {
   const play = createDemoPlay();
   await app.openLink(`play=${await encodePlay(play)}`);
