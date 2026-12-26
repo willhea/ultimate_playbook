@@ -47,6 +47,8 @@ test('defenders follow the player they guard, unless placed by hand', async ({ a
 test('show the force on the mark, flip it, and hide it', async ({ app, page }) => {
   await app.open({ plays: [createDemoPlay()] });
   await expect(app.field.getByTestId('force-label')).toHaveText(/force home \(flick\)/i);
+  const arrow = app.field.getByTestId('force-arrow').locator('path');
+  await expect(arrow).toHaveAttribute('transform', 'rotate(90)'); // down, toward the home sideline
   await expect(app.field.getByTestId('mark-arms')).toHaveCount(1); // only the mark has arms
   await expect(app.field.getByTestId('player-D1').getByTestId('mark-arms')).toHaveCount(1);
   await expect(app.field.getByTestId('force-break-side')).toBeVisible();
@@ -54,12 +56,14 @@ test('show the force on the mark, flip it, and hide it', async ({ app, page }) =
 
   await app.button('Flip force').click();
   await expect(app.field.getByTestId('force-label')).toHaveText(/force away \(backhand\)/i);
+  await expect(arrow).toHaveAttribute('transform', 'rotate(-90)');
   const o1 = await app.playerState('O1');
   expect((await app.playerState('D1')).y).toBeGreaterThan(o1.y); // the mark moved to the new break side
   await app.button('Undo').click();
   expect((await app.playerState('D1')).y).toBeCloseTo(before.y, 1);
 
   await page.getByLabel('Show force').uncheck();
+  await expect(arrow).toHaveCount(0);
   await expect(app.field.getByTestId('mark-arms')).toHaveCount(0);
   await expect(app.field.getByTestId('force-break-side')).toHaveCount(0);
 });
