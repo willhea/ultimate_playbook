@@ -9,10 +9,12 @@ import { scriptPlay } from './plays/script';
 import { saveCurrentId, savePlays } from './model/storage';
 import { FULL_VIEW, type ViewBox } from './model/field';
 import { fitView } from './model/view';
+import { stalls } from './model/stall';
 import { currentPlay, initLibrary, libraryReducer } from './state/library';
 import { usePlayback } from './state/usePlayback';
 import { Play3D, ViewSwitch } from './components/BoardOr3D';
 import { Field } from './components/Field';
+import { StallCount } from './components/StallCount';
 import { Inspector } from './components/Inspector';
 import { Timeline } from './components/Timeline';
 import { ExportDialog, ImportDialog, PlaysDialog, ShareDialog, ShortcutsDialog, WatchPlaysDialog } from './components/Dialogs';
@@ -233,6 +235,7 @@ export function App() {
   }, []);
 
   const steps = play.frames.length - 1;
+  const stalled = stalls(play)[0];
 
   if (watching) {
     return (
@@ -355,7 +358,13 @@ export function App() {
               onNeedFrame={() => playback.goToFrame(view.index)}
             />
           )}
+          <StallCount play={play} view={view} />
           <ViewSwitch in3d={in3d} onChange={setIn3d} />
+          {stalled && (
+            <p className="stage-callout is-problem" role="status">
+              <strong>{stalled.player} still has the disc at stall 10</strong> in step {stalled.step}. That’s a turnover: throw sooner, or make the steps shorter.
+            </p>
+          )}
           {steps === 0 && editIndex === 0 && (
             <p className="stage-callout">
               Set up your starting positions, then press <strong>Add step</strong> to make players run.
@@ -476,6 +485,7 @@ function Presenter({
   return (
     <div className="presenter" ref={ref} onPointerMove={() => setHintVisible(true)}>
       <Field play={play} view={view} viewBox={viewBox} editIndex={null} selectedId={null} showRoutes={showRoutes} showForce={showForce} className="field-present" />
+      <StallCount play={play} view={view} />
       <div className={`presenter-hint ${hintVisible && !playing ? 'is-visible' : ''}`}>
         <span>
           <kbd>Space</kbd> play / pause · <kbd>→</kbd> next step · <kbd>←</kbd> back · <kbd>Esc</kbd> exit
