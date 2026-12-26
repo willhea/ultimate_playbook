@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Team } from '../model/types';
+import { addFace, addNumbers, TORSO, TORSO_DEPTH } from './kit';
 import { isOverhead, OVERHEAD_LIFT, strideLength, type Sample, type Throw } from './track';
 
 const V = THREE.Vector3;
@@ -27,15 +28,13 @@ const geo = (() => {
     g.scale(depth, 1, 1); g.computeVertexNormals(); return g;
   };
   const foot = new THREE.CapsuleGeometry(0.052, 0.17, 6, 12); foot.rotateZ(Math.PI / 2); foot.scale(1, 0.85, 1.05); foot.translate(0.06, -0.02, 0);
-  const brim = new THREE.CylinderGeometry(0.115, 0.115, 0.014, 24, 1, false, 0, Math.PI); brim.scale(1, 1, 1.15);
-  const cap2 = new THREE.SphereGeometry(0.128, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5); cap2.scale(1, 0.95, 1.06);
   return {
     thigh: cap(0.079, L.thigh), shorts: cap(0.1, L.thigh * 0.5), shin: cap(0.056, L.shin), sock: cap(0.061, L.shin * 0.42),
     upper: cap(0.05, L.upper), sleeve: cap(0.066, L.upper * 0.42), fore: cap(0.041, L.fore), hand: new THREE.SphereGeometry(0.056, 14, 10),
     // y runs up the spine; the lathe is squashed front to back, and +x is forward
-    torso: lathe([[0.0, -0.05], [0.13, -0.05], [0.155, 0.0], [0.15, 0.12], [0.172, 0.28], [0.205, 0.42], [0.2, 0.5], [0.14, 0.56], [0.06, 0.585], [0, 0.59]], 0.66),
+    torso: lathe(TORSO, TORSO_DEPTH),
     hips: lathe([[0, -0.14], [0.1, -0.13], [0.16, -0.05], [0.158, 0.05], [0, 0.06]], 0.72),
-    neck: cap(0.05, 0.08), head: new THREE.SphereGeometry(0.12, 24, 18), foot, brim, cap: cap2,
+    neck: cap(0.05, 0.08), head: new THREE.SphereGeometry(0.12, 24, 18), foot,
   };
 })();
 
@@ -83,18 +82,12 @@ export class Figure {
     const torso = add('torso', geo.torso, shirt); add('hips', geo.hips, shorts); add('neck', geo.neck, skin);
     const head = add('head', geo.head, skin);
     head.scale.set(1, 1.14, 0.92);
-    const c = new THREE.Mesh(geo.cap, shirt); c.position.y = 0.028; c.castShadow = true; c.name = `${id}_cap`; head.add(c);
-    const b = new THREE.Mesh(geo.brim, shirt); b.position.set(0.085, 0.03, 0); b.rotation.z = -0.12; b.name = `${id}_brim`; head.add(b);
+    addFace(head, id, number, skin);
     for (const s of ['L', 'R']) {
       add('thigh' + s, geo.thigh, skin); add('short' + s, geo.shorts, shorts); add('shin' + s, geo.shin, skin); add('sock' + s, geo.sock, sock);
       add('foot' + s, geo.foot, shoe); add('upper' + s, geo.upper, skin); add('sleeve' + s, geo.sleeve, shirt); add('fore' + s, geo.fore, skin); add('hand' + s, geo.hand, skin);
     }
-    if (shirtNumber) for (const [dir, size] of [[1, 0.2], [-1, 0.3]] as const) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: shirtNumber, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }));
-      // +x is forward on the torso, so the chest number faces +x and the back number -x.
-      p.position.set(dir * (dir > 0 ? 0.137 : 0.141), 0.31, 0); p.rotation.y = (dir * Math.PI) / 2; p.name = `${id}_number${dir}`;
-      torso.add(p);
-    }
+    if (shirtNumber) addNumbers(torso, id, shirtNumber);
     this.root.scale.setScalar(SCALE);
   }
 
