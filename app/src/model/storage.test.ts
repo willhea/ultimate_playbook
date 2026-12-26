@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createDemoPlay } from '../plays';
-import { exportPlay, importPlay, isPlay, loadCurrentId, loadPlays, saveCurrentId, savePlays } from './storage';
+import { exportPlay, importPlay, isPlay, loadCurrentId, loadPlays, saveCurrentId, savePlays, loadFieldUp, saveFieldUp } from './storage';
 import { anyPlay } from '../test/arbitraries';
 
 function memoryStorage(): Storage {
@@ -78,6 +78,15 @@ describe('browser storage', () => {
     expect(loadCurrentId()).toBe(play.id);
   });
 
+  it('remembers which way the viewer rotated the field, until it goes back to automatic', () => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    expect(loadFieldUp()).toBeNull();
+    for (const up of [true, false, null]) {
+      saveFieldUp(up);
+      expect(loadFieldUp()).toBe(up);
+    }
+  });
+
   it('drops anything saved that is not a valid play', () => {
     const store = memoryStorage();
     vi.stubGlobal('localStorage', store);
@@ -100,5 +109,7 @@ describe('browser storage', () => {
     expect(loadCurrentId()).toBeNull();
     expect(() => savePlays([createDemoPlay()])).not.toThrow();
     expect(() => saveCurrentId('x')).not.toThrow();
+    expect(loadFieldUp()).toBeNull();
+    expect(() => saveFieldUp(true)).not.toThrow();
   });
 });

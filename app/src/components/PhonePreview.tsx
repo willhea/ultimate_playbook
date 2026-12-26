@@ -20,15 +20,6 @@ export function phoneScale(orientation: Orientation, room: { width: number; heig
   return Math.max(0.2, Math.min(1, room.width / w, room.height / h));
 }
 
-/** True inside the preview's own frame, so the preview doesn't offer a preview of itself. */
-export const insideFrame = (): boolean => {
-  try {
-    return window.self !== window.top;
-  } catch {
-    return true;
-  }
-};
-
 interface Props {
   play: Play;
   /** Set for playbook plays, whose links are short. */

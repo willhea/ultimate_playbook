@@ -17,9 +17,21 @@ export function Play3D({ play, time }: { play: Play; time: number }) {
   );
 }
 
-export function ViewSwitch({ in3d, onChange }: { in3d: boolean; onChange: (in3d: boolean) => void }) {
+interface SwitchProps {
+  in3d: boolean;
+  onChange: (in3d: boolean) => void;
+  /** Rotate the board to attack up the screen or across it. Leave out where the board can't rotate. */
+  onRotate?: () => void;
+}
+
+export function ViewSwitch({ in3d, onChange, onRotate }: SwitchProps) {
   return (
     <div className="view-switch" role="group" aria-label="Board or 3D">
+      {onRotate && !in3d && (
+        <button type="button" className="rotate-btn" aria-label="Rotate the field" title="Rotate the field: attack up the screen or across it" onClick={onRotate}>
+          Rotate
+        </button>
+      )}
       <button type="button" aria-pressed={!in3d} onClick={() => onChange(false)}>
         Board
       </button>

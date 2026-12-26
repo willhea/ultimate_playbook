@@ -19,7 +19,8 @@ import { Inspector } from './components/Inspector';
 import { Timeline } from './components/Timeline';
 import { ExportDialog, ImportDialog, PlaysDialog, ShareDialog, ShortcutsDialog, WatchPlaysDialog } from './components/Dialogs';
 import { Watch } from './components/Watch';
-import { insideFrame, PhonePreview } from './components/PhonePreview';
+import { PhonePreview } from './components/PhonePreview';
+import { insideFrame } from './state/insideFrame';
 import { Icon } from './components/Icon';
 
 type DialogName = 'plays' | 'export' | 'import' | 'shortcuts' | 'share' | 'watchPlays' | null;

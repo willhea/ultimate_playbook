@@ -162,7 +162,7 @@ The descriptions are for a right-handed thrower.
 
 - **Pull.** The long throw that starts each point, like a kickoff.
 - **Point.** A team scores by catching the disc in the end zone it's attacking. After each point the teams swap directions.
-- **Turnover ("turn").** Losing possession, through a dropped or blocked throw, a throw out of bounds, or a stall. The defense is on offense right away.
+- **Turnover ("turn").** Losing possession, through a dropped or blocked throw, a throw out of bounds, or a stall. The defense is on offense right away. Because "turn" means this, the app says **rotate** for the field and players.
 - **Callahan.** A defender intercepts a throw in the end zone they're attacking. It's a point straight away.
 - **Spirit of the game.** Players make their own calls, with fair play expected. Some USA Ultimate games use **observers** to help.
 - **Foul.** Contact that matters. Fouls are called by the players.
