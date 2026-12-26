@@ -1,6 +1,6 @@
 # Decision 70: Work in GitHub issues, decisions in files
 
-- **Status:** Accepted
+- **Status:** Accepted. [Decision 73](0073-no-plan-file.md) removed the plan.
 - **Date:** December 2026
 
 ## Question
@@ -24,5 +24,5 @@ mixed finished work, next steps and how things work, so it was hard to see what 
 - `#75` always means a GitHub issue or pull request. A decision is written "decision 64", never
   with a `#`. Before this, decisions were written `#64`, and older pull requests still say that.
 - Decisions kept their numbers. 47, 48, 49 and 59 were never used.
-- The [plan](../plan.md) is short: the focus, and links to the issues.
+- The plan is short: the focus, and links to the issues.
   [`how-it-works.md`](../how-it-works.md) keeps what the old plan said about how things are built.

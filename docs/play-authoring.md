@@ -180,4 +180,4 @@ The rules are in [`rules.md`](rules.md). `npm run play` lists any checked rule t
 - **Talk to the coach in relative terms** too: "O2 is 10 yd break side, 2 yd behind O1", not
   coordinates (decision 30).
 
-What's being built next is in the [plan](plan.md).
+What's being built next is in the [issues](https://github.com/willhea/ultimate_playbook/issues).

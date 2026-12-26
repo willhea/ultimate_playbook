@@ -11,10 +11,10 @@ the app points out plays that couldn't happen. Share a play as a link that opens
 |---|---|
 | [`app/`](app/README.md) | The app: how to use it, run it and test it |
 | [`engine/`](engine/README.md) | The play engine, in Rust: how everyone moves, and the coaching rules plays are checked against |
-| [`docs/plan.md`](docs/plan.md) | What we're working on, and where everything is written down |
 | [`docs/rules.md`](docs/rules.md) | The coach's rules for a good play |
 | [`docs/glossary.md`](docs/glossary.md) | Ultimate terms: force, mark, open and break side, cuts, throws |
-| [Issues](https://github.com/willhea/ultimate_playbook/issues) | What's planned, and where to ask for something |
+| [Issues](https://github.com/willhea/ultimate_playbook/issues) | What we're working on, and where to ask for something |
+| [`AGENTS.md`](AGENTS.md) | How we work, and where everything is written down |
 
 ## License
 

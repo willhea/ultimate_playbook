@@ -3,8 +3,20 @@
 A web app for teaching ultimate frisbee with animated plays. The app is in `app/` (React, TypeScript), its play
 engine in `engine/` (Rust, run as WebAssembly), and everything written down is in `docs/`.
 
-**Start with [`docs/plan.md`](docs/plan.md):** the focus, how work is tracked, and where everything is.
-More rules for the engine, for plays and for docs are in `.claude/rules/`. Read the one for what you're changing.
+**What to work on** is in the [issues](https://github.com/willhea/ultimate_playbook/issues), grouped into epics. The focus is the
+[vertical stack](https://github.com/willhea/ultimate_playbook/issues/53) and [how plays get made](https://github.com/willhea/ultimate_playbook/issues/66). The
+horizontal stack isn't ready to start (decision 23).
+
+| Where | What |
+|---|---|
+| [`docs/rules.md`](docs/rules.md) | The coach's rules in force today |
+| [`docs/decisions/`](docs/decisions/README.md) | Every decision, with its reasons |
+| [`docs/glossary.md`](docs/glossary.md) | The ultimate words we use |
+| [`docs/play-authoring.md`](docs/play-authoring.md) | How to write a play |
+| [`docs/how-it-works.md`](docs/how-it-works.md) | Why the app is built the way it is, and the traps we've hit |
+| [`docs/research/`](docs/research/) | What we've read and measured |
+| [`docs/videos.md`](docs/videos.md) | Notes for the teaching videos, which are parked |
+| `.claude/rules/` | More rules for the engine, plays and docs. Read the one for what you're changing |
 
 ## Working with the coach
 - The user coaches ultimate, decides the ultimate, and merges. Explain in plain language.
@@ -15,7 +27,9 @@ More rules for the engine, for plays and for docs are in `.claude/rules/`. Read 
   the coach says it for the open side, but sources disagree. "Turn" means turnover, so the field "rotates".
 
 ## Working in the repo
-- **Work is a GitHub issue** under its epic, not a note in a file. A pull request says "Closes #75".
+- **Work is a GitHub issue** under its epic, not a note in a file. It says what's wanted in the coach's words, and what
+  "done" looks like. Labels: `epic`, `needs decision` (waiting on the coach), `later` (recorded, not being worked on).
+  A pull request says "Closes #75".
   `#75` always means an issue or pull request; a decision is written "decision 64". The repo is public, so keep
   private details out of both.
 - **`main` is protected.** Work on the branch named in the session instructions, from the latest `main`, and open a

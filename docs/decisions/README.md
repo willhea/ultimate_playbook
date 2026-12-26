@@ -98,3 +98,4 @@ rules in force today, without the history, are in [`rules.md`](../rules.md).
 
 - [50. The engine is in Rust](0050-the-engine-is-in-rust.md)
 - [70. Work in GitHub issues, decisions in files](0070-work-in-issues-decisions-in-files.md)
+- [73. No plan file](0073-no-plan-file.md)
