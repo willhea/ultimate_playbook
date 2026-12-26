@@ -10,4 +10,4 @@
 - [ ] Screenshots looked at, if a play or the field drawing changed
 
 ## Decisions
-<!-- New files in docs/decisions/, and rules changed in docs/rules.md, or "none". Write "decision 64", not "decision 64". -->
+<!-- New files in docs/decisions/, and rules changed in docs/rules.md, or "none". Write "decision 64", not "#64". -->

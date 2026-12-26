@@ -6,7 +6,7 @@ decision 21: the coach describes a play in their own words, Claude builds it, th
 watches it from a link and asks for changes in the chat.
 
 **Read first:** [the coach's rules](rules.md), the words in [`glossary.md`](glossary.md) (write "open side" and "break
-side"), and [the first vocabulary](strategy.md#the-first-vocabulary-vertical-stack).
+side"), and [the first vocabulary](decisions/0036-the-first-coaching-vocabulary.md#the-vocabulary).
 Focus for now: **the vertical stack** (decision 23).
 
 ## The loop

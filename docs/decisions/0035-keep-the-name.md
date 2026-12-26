@@ -13,4 +13,4 @@ Name
 
 ## What follows
 
-Add a credits page and a "not affiliated with USA Ultimate" line; never copy code, text or images from other apps. See [`strategy.md`](../strategy.md#3-being-like-other-playbook-apps-without-copying-them).
+Add a credits page and a "not affiliated with USA Ultimate" line; never copy code, text or images from other apps. The abandoned app, [UltimatePlayBook](https://sourceforge.net/p/upb/), is GPLv2, so its code must never be copied into ours (MIT). The check was a web search; the trademark office and the App Store weren't searched.

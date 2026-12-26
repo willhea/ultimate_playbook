@@ -1,8 +1,6 @@
 /**
- * The animation engine: given a play and a time in seconds, where every player and the
- * disc are and which way each player faces. The work is done in Rust (../../../engine);
- * these are the questions the app asks it. Pure functions only, so playback, scrubbing
- * and (later) video export all agree.
+ * Where every player and the disc are at a time in seconds, and which way each player faces. The work is done in Rust
+ * (engine/src/playback.rs); these are the questions the app asks it.
  */
 import type { Play, ThrowKind, Vec } from './types';
 import { askAbout, askOnce } from '../engine/plays';

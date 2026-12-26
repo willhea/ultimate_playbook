@@ -1,8 +1,4 @@
-/**
- * How a disc flies, for drawing a throw: it leaves the hand fast and slows down, and does
- * most of its curving late. A step stores one bend for the throw; the engine turns that into
- * a path and a height. The numbers are in Rust (engine/src/flight.rs).
- */
+/** How a disc flies, for drawing a throw, worked out in engine/src/flight.rs. A step stores one bend for the throw. */
 import type { ThrowKind, Vec } from './types';
 import { ask } from '../engine/rust';
 import { scale, sub } from './geometry';

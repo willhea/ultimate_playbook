@@ -5,29 +5,8 @@ all mean the same thing. Where teams or sources use a word differently, the
 entry says so, and says which meaning **we** use. Terms marked **(app)** are
 also words on the app's screen or in its code.
 
-> **How this was researched (November 2026).** From web search results: coaching
-> glossaries, USA Ultimate's rules pages and skills manual, Ultiworld, Flik,
-> Ultimate Rob and team sites (sources at the end). This session can't open most
-> of these pages in full; Ultiworld, Flik and the team glossaries are blocked by
-> its network settings, so entries rest on search summaries. Anything marked
-> **[check]** is a guess or a disagreement for you to settle. Your call wins
-> over any source: corrections go straight into this file.
-
-## Contents
-1. [Directions and the field](#directions-and-the-field)
-2. [The force and the mark](#the-force-and-the-mark) (the most important section for the app)
-3. [Throws](#throws)
-4. [Offense: roles and formations](#offense-roles-and-formations)
-5. [Offense: cuts and movement](#offense-cuts-and-movement)
-6. [Defense downfield](#defense-downfield)
-7. [Zone defense and zone offense](#zone-defense-and-zone-offense)
-8. [Rules, calls and the flow of a point](#rules-calls-and-the-flow-of-a-point)
-9. [Big plays](#big-plays)
-10. [App words](#app-words)
-11. [Where sources disagree](#where-sources-disagree)
-12. [Questions for you](#questions-for-you)
-
----
+**[check]** marks a guess, or a word sources disagree on, for the coach to settle. The coach's word wins over any
+source. Researched in November 2026, mostly from search summaries rather than whole pages.
 
 ## Directions and the field
 
@@ -51,8 +30,8 @@ The force is the defense's plan for the thrower. The mark makes it happen, and e
 - **Force side / open side (app).** The side the thrower is allowed to throw to, where throws are easy. For a right-handed thrower forced to flick, it's their forehand side. Downfield defenders take away cuts on this side. **This is the coach's meaning of "force side"; some sources use the phrase for the opposite side, so in the app and docs we write "open side".**
 - **Break side (app).** The side the mark takes away, where you don't want the disc thrown: the backhand side for a righty forced to flick. Some teams say **closed side**. The app shades it (decision 10).
 - **Break / break throw.** A completed throw to the break side, past the mark. The main ways to do it:
-  - **Around break.** Around the outside of the mark, on the break side, usually by stepping out wide with the pivot. For our default (right-handed thrower forced to flick) that's a backhand bent around the outside of the mark. The app's "break-side cut from the front" play uses one.
-  - **Inside break.** Through the gap between the mark and the open side, then curving back to the break side, usually with an **inside-out** curve.
+  - **Around break.** Around the outside of the mark, on the break side, usually by stepping out wide with the pivot. For our default (right-handed thrower forced to flick) that's a backhand bent around the outside of the mark.
+  - **Inside break.** Through the gap between the mark and the open side, then curving back to the break side, usually with an **inside-out** curve. The app's "break-side cut from the front" play uses one (decision 38).
   - **Over the top.** A hammer or scoober over the mark.
 - **Force forehand / force flick.** The mark makes the thrower throw forehands. For a right-handed thrower that means the mark stands on the thrower's left (backhand) side. **Force backhand** is the mirror image. Forehand and flick are the same throw. Teams talk as if every thrower is right-handed, and a flick force is the most common.
 - **Force home / force away (app).** The mark pushes the thrower toward the home (or away) sideline, whichever hand the thrower uses. Teams call this because it's consistent: forehand and backhand flip for a left-hander, home and away don't. On the line, a team that wants a flick force works out which sideline that is for a righty, and calls it home or away.
@@ -148,7 +127,7 @@ The descriptions are for a right-handed thrower.
 
 ## Zone defense and zone offense
 
-- **Zone.** Defenders guard areas of the field, not players.
+- **Zone.** Defenders guard areas of the field, not players. Teams name the spots differently, so use your team's names in videos.
 - **Cup.** Three defenders close around the thrower: the mark plus two others, so throws through the middle are hard. The cup stops forward throws and makes the offense swing the disc sideways.
 - **Wall.** A flat line of defenders across the field instead of a cup.
 - **Wings (zone defense).** One near each sideline, behind the cup, stopping throws up the line.
@@ -166,7 +145,7 @@ The descriptions are for a right-handed thrower.
 - **Callahan.** A defender intercepts a throw in the end zone they're attacking. It's a point straight away.
 - **Spirit of the game.** Players make their own calls, with fair play expected. Some USA Ultimate games use **observers** to help.
 - **Foul.** Contact that matters. Fouls are called by the players.
-- **Pick.** A defender blocked by another player while guarding their own, so play stops while they catch up. The app could warn about routes that cause picks. **[check]**: worth adding?
+- **Pick.** A defender blocked by another player while guarding their own, so play stops while they catch up. The app flags plays that would cause one (decision 68).
 
 ## Big plays
 
@@ -188,54 +167,10 @@ The descriptions are for a right-handed thrower.
 - **Close-up / whole field.** Close-up fits the screen to the players; whole field shows all 110 × 40 yd.
 - **Present.** A clean full-screen view for recording a video.
 
-## Where sources disagree
-
-- **"Force side".** Some sources mean the side the thrower is pushed toward (the open side); others mean the side the defense takes away. **The coach means the open side**, where the disc is allowed to go. To be unambiguous, the app and docs say **open side** and **break side**.
-- **Field size.** Current USA Ultimate pages say 70 × 40 yd with 20 yd end zones; an older USA Ultimate guide says 25 yd end zones. We use 20.
-- **"Home".** Usually your team's bags, but some teams name a landmark. In the app, home is simply the bottom sideline.
-- **Dump vs reset.** Often the same throw. Some teams use "dump" for the throw and "reset" for the idea of restarting the count.
-- **Zone positions.** Teams name the spots differently: wings or "hammers", cup or "umbrella". Use your team's names in videos.
-
-## Questions for you
-
-Answered (November 2026; see decisions 9–11 in [the decisions](decisions/README.md)):
-- ~~What should the force shading cover?~~ The break side. Start with 180°.
-- ~~Left-handed throwers?~~ The force stays home or away.
-- ~~Words for narration?~~ "Cut in" and "under cut", "flick" and "forehand", "vert" and "vertical stack", "ho" and "horizontal stack" are interchangeable.
-
-Still open:
-- **Anything missing?** Terms your team uses that aren't here, such as names for set plays or calls.
-- Terminology isn't universal across teams. The play vocabulary in [`strategy.md`](strategy.md#the-first-vocabulary-vertical-stack) uses one word for each idea; this glossary lists the synonyms.
-
-## How others draw the force
-
-Coaching material explains the force as two halves of the field split by an imaginary line through the thrower: the break side, which the mark takes away, and the open side. Diagrams draw the thrower, that line, and shading or arrows on one side. No source found gives a standard way to draw it, and playbook tools such as DiagramTheGame offer arrows and cones but no force marker. So the app's design is the coach's own (decision 10).
-
 ## Sources
 
-All read as search results, not in full (see the note at the top).
-
-- [The Ultimate Frisbee Glossary (Ultiworld)](https://ultiworld.com/feature/ultimate-frisbee-glossary/)
-- [Ultimate Frisbee Terms: A Beginner Glossary (Flik)](https://www.flikulti.com/theory/ultimate-frisbee-terms-a-beginner-glossary/)
-- [Break Around](https://www.flikulti.com/theory/introduction-to-ultimate-for-beginners/level-3-lesson-1-break-around/) and [Break Inside](https://www.flikulti.com/theory/introduction-to-ultimate-for-beginners/level-3-lesson-2-break-inside/) (Flik)
-- [How to Beat Zone Defence (Flik)](https://www.flikulti.com/theory/zone-offence/how-to-beat-zone-defence-in-ultimate-frisbee/)
-- [Official Rules of Ultimate 2024–2025](https://usaultimate.org/wp-content/uploads/2023/12/Official-Rules-of-Ultimate-2024-2025.pdf), [2026–2027](https://usaultimate.org/wp-content/uploads/2025/12/2026-27-Official-Rules-of-Ultimate.pdf), [Rules of Ultimate](https://usaultimate.org/rules/) and [10 Simple Rules](https://usaultimate.org/rules/10-simple-rules/) (USA Ultimate)
-- [Basic Skills, Strategy, and Drills (USA Ultimate)](https://usaultimate.org/wp-content/uploads/2020/11/USAU_SkillsDrills.pdf)
-- [The Huddle #25: Tips on Marking (USA Ultimate)](https://archive.usaultimate.org/mobile/news.aspx?pg=365&ArticleId=1080)
-- [Building a Better Mark (UAP)](https://www.theuap.com/blog/building-a-better-mark)
-- [Advanced Marking (Australian Flying Disc Association)](https://afda.com/advanced-marking)
-- [Level Up: Marking and the Force (DiscDish)](https://discdish.org/2020/09/27/level-up-on-marking-and-the-force/)
-- [Tuesday Tips: Playing Great Downfield Defense](https://ultiworld.com/2018/11/20/tuesday-tips-playing-great-downfield-defense/) and [9 Factors That Influence Downfield Positioning](https://ultiworld.com/2016/03/08/10-factors-that-should-influence-how-you-shade-downfield/) (Ultiworld)
-- [Tuesday Tips: 3 Secondary Cutting Actions (Ultiworld)](https://ultiworld.com/2016/12/27/tuesday-tips-3-secondary-cutting-actions-presented-spin-ultimate/)
-- [Handler Cutting (Ultimate Rob)](https://ultimaterob.com/2014/03/27/handler-cutting/)
-- [Cutting Moves: How to Get Open (Disckatus)](https://www.disckatus.com/en/blog/21_cutting_movements)
-- [Frisbee seminar: understanding the force (University of Michigan)](https://websites.umich.edu/~tjwei/frisbee/force.html)
-- [Tips for the New Player (Townsville Ultimate)](https://tsv-ultimate.com/tips-for-the-new-player)
-- [Ultimate Play Maker & Playbook Designer (DiagramTheGame)](https://diagramthegame.com/ultimate)
-- [Cup Defense](https://ultimatefrisbeehq.com/pages/cup-defense) and [Ultimate Frisbee Throws](https://ultimatefrisbeehq.com/pages/ultimate-frisbee-throws) (Ultimate Frisbee HQ)
-- [Basic zone positions (PDF)](https://d36m266ykvepgv.cloudfront.net/uploads/media/whiejO39TC/o/zone-descriptions.pdf)
-- [Ultimate Frisbee Terms and Definitions (UAP)](https://www.theuap.com/ultimate-frisbee-terms)
-- [Terminology (Cleveland Disc Association)](https://clevelandultimate.com/about-ultimate/terms)
-- [Lingo (UCF Ultimate)](http://ultimatefrisbee-ucf.weebly.com/lingo.html)
-- [Ultimate Guide (Kansas State)](https://www.k-state.edu/ultimate/downloads/UltimateGuide.pdf)
-- [Ultimate strategies (University of Georgia open textbook)](https://open.online.uga.edu/ultimate/chapter/strategies)
+- [Official Rules of Ultimate 2026–2027](https://usaultimate.org/wp-content/uploads/2025/12/2026-27-Official-Rules-of-Ultimate.pdf) and [Basic Skills, Strategy, and Drills](https://usaultimate.org/wp-content/uploads/2020/11/USAU_SkillsDrills.pdf) (USA Ultimate)
+- Glossaries from [Ultiworld](https://ultiworld.com/feature/ultimate-frisbee-glossary/), [Flik](https://www.flikulti.com/theory/ultimate-frisbee-terms-a-beginner-glossary/), [UAP](https://www.theuap.com/ultimate-frisbee-terms) and the [Cleveland Disc Association](https://clevelandultimate.com/about-ultimate/terms)
+- Marking: [The Huddle #25](https://archive.usaultimate.org/mobile/news.aspx?pg=365&ArticleId=1080) (USA Ultimate) and [Building a Better Mark](https://www.theuap.com/blog/building-a-better-mark) (UAP)
+- Downfield defense: [9 Factors That Influence Downfield Positioning](https://ultiworld.com/2016/03/08/10-factors-that-should-influence-how-you-shade-downfield/) (Ultiworld)
+- Zone: [Basic zone positions](https://d36m266ykvepgv.cloudfront.net/uploads/media/whiejO39TC/o/zone-descriptions.pdf)

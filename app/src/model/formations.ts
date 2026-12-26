@@ -1,22 +1,9 @@
 /**
- * Starting formations. Each returns a position for all 14 players: offense 1–7
- * and the defender with the same number guarding them, person to person.
+ * Starting formations: where all 14 players stand. Where defenders stand is worked out in Rust
+ * (engine/src/formations.rs), so a stack and a play agree about it.
  *
- * Where defenders stand is worked out in Rust (engine/src/formations.rs), so a stack and a
- * play agree about it.
- *
- * Conventions (see docs/research/stacks.md):
- * - The offense attacks toward increasing x. O1 is the handler with the disc.
- * - The mark (D1) forces the throw to the open side, so the mark stands on the
- *   break side of the thrower.
- * - The coach's rule for downfield defenders (decision 12): they line up on the
- *   open side, defending the open-side throw. Far downfield they play deep, to force
- *   their player to cut under; closer to the disc they play even.
- * - "bottom" means the open side is toward y = 40, the bottom of the screen, which is
- *   the home sideline.
- * - The default is the coach's: **force home**. For demos the thrower is right-handed,
- *   so facing downfield (to the right) they flick from their right side, toward the
- *   bottom: the mark forces flicks, and the open side is the home sideline.
+ * "bottom" means the open side is toward y = 40, the home sideline at the bottom of the screen. It's the
+ * default: force home, with a right-handed thrower forced to flick (decision 8).
  */
 import type { OpenSide, StackSpacing, Vec } from './types';
 import { ask } from '../engine/rust';
@@ -51,10 +38,7 @@ export function markSpot(thrower: Vec, open: OpenSide = 'bottom'): Vec {
   return ask({ op: 'markSpot', thrower, open });
 }
 
-/**
- * How far a downfield defender starts from their player, centre to centre: about
- * 2 yd of grass between the two circles (decision 29).
- */
+/** Centre to centre: about 2 yd of grass between the two circles (decision 29). */
 export const GUARD_GAP = NUMBERS.guardGap;
 /** The horizontal stack keeps its first, tighter spacing until it's revisited (decision 23). */
 export const HORIZONTAL_GUARD_GAP = NUMBERS.horizontalGuardGap;
@@ -62,19 +46,12 @@ export const HORIZONTAL_GUARD_GAP = NUMBERS.horizontalGuardGap;
 /** The spacing a stack's defenders start at. */
 export const guardGap = (kind: StackSpacing['kind']): number => (kind === 'horizontal' ? HORIZONTAL_GUARD_GAP : GUARD_GAP);
 
-/**
- * Where a downfield defender lines up: on the open side of their player. Level
- * with them near the disc, turning to 45° deep by about 24 yd downfield.
- */
+/** Where a downfield defender lines up (decision 12). */
 export function guardSpot(cutter: Vec, disc: Vec, open: OpenSide = 'bottom', gap: number = GUARD_GAP): Vec {
   return ask({ op: 'guardSpot', cutter, disc, open, gap });
 }
 
-/**
- * Where a defender guards someone behind the disc (the dump): downfield
- * of them, shaded toward the disc, halfway between the two. That takes away the upline cut
- * and the around swing.
- */
+/** Where a defender guards the dump (decision 28). */
 export function dumpGuardSpot(dump: Vec, disc: Vec, gap: number = GUARD_GAP): Vec {
   return ask({ op: 'dumpGuardSpot', dump, disc, gap });
 }
@@ -85,11 +62,7 @@ export const DUMP = { break: 10, back: 2 };
 export const STACK_OFFSET = 5;
 /** Each cutter behind the front stands this much further over, so the stack angles away from the open side (decision 28). */
 export const STACK_SLANT = 0.4;
-/**
- * With the disc this close to the break sideline, the stack angles the other way, into
- * the open side, to keep the main cutting lane open (decision 28). The distance is a
- * first guess for the coach to confirm.
- */
+/** With the disc this close to the break sideline, the stack stands on the open side instead (decision 28). A guess. */
 export const BREAK_SIDELINE_ZONE = 12;
 /** How close to a sideline a formation puts anyone. */
 const SIDELINE_ROOM = 2;
@@ -118,10 +91,8 @@ export function stackPositions(stack: StackSpacing, disc?: Vec, open?: OpenSide)
 
 /**
  * Vertical stack: O1 with the disc, O2 as the dump behind on the break side, and
- * O3–O7 in a line downfield (O3 at the front). The front of the stack stands to the
- * break side of the thrower and the line angles slightly further that way, which
- * opens the open side for cuts and throws (decision 28). Near the break sideline
- * it angles into the open side instead.
+ * O3–O7 in a line downfield (O3 at the front), to the break side of the thrower, which
+ * opens the open side for cuts and throws (decision 28).
  */
 export function verticalStack(opts: VerticalOptions = {}): Record<string, Vec> {
   const disc = opts.disc ?? { x: 35, y: FIELD.width / 2 };

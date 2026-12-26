@@ -1,9 +1,4 @@
-/**
- * Checks that a play makes sense as ultimate, not just as data: players on the
- * field, no one standing on top of anyone else, believable running and throwing
- * speeds. Used by the tests for every built-in play; the editor can show these
- * as warnings later. The checks and their numbers are in Rust (engine/src/validate.rs).
- */
+/** Whether a play is possible. The checks and their numbers are in engine/src/validate.rs. */
 import type { Play } from './types';
 import { ask } from '../engine/rust';
 import { defenseOf } from './defense';

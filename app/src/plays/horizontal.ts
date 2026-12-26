@@ -1,4 +1,4 @@
-/** Example plays from a horizontal stack. See docs/research/stacks.md. */
+/** The horizontal stack plays, from before the coaching rules. The formation is in docs/research/stacks.md. */
 import { DEFAULT_STACK, stackPositions } from '../model/formations';
 import type { PlayScript } from './script';
 

@@ -1,4 +1,4 @@
-//! Automatic defenders (spec E-8). A defender who guards someone follows them from step to
+//! Automatic defenders. A defender who guards someone follows them from step to
 //! step, so building a play only takes moving the offense:
 //!
 //! - While the disc is in the air to their player, the defender stays on their side of them

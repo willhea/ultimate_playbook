@@ -1,5 +1,5 @@
 /**
- * Share links (spec D-3): the whole play travels inside the link, compressed, so
+ * Share links: the whole play travels inside the link, compressed, so
  * sharing needs no server and stores nothing. A link looks like
  *   https://…/ultimate_playbook/#play=<code>
  * Playbook plays (the ones built into the app) get a short link instead:

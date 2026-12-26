@@ -1,11 +1,6 @@
 /**
- * How defenders react to their player (decision 26): a beat late, and losing ground
- * on a plant. The values live in one place (engine/src/defense.rs), not as settings in the app. The
- * coach picks them on the comparison page (the app's address with #compare=defense).
- *
- * The ground a defender loses isn't set directly: it follows from how late they react
- * and how fast they can chase. Set separately, the two contradict each other: a
- * defender who reacts late but must end only a yard behind has to outrun the cutter.
+ * How late defenders react and how fast they chase (decision 26). The values are in engine/src/defense.rs. The coach
+ * picks them on the comparison page (#compare=defense).
  */
 import type { Play } from './types';
 import { NUMBERS } from '../engine/numbers';

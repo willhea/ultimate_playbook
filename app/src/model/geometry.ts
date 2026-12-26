@@ -50,13 +50,7 @@ export function angleDiff(a: number, b: number): number {
   return d === -180 ? 180 : d;
 }
 
-/**
- * Blend two directions by mixing their unit vectors. Unlike angleLerp it never
- * jumps when the two directions are themselves changing over time. A small
- * sideways nudge in the middle of the blend means an exact about-turn (very
- * common: players in a stack stand in a straight line) still rotates smoothly,
- * turning to the left of `a`, instead of flipping all at once.
- */
+/** The same blend as `direction_blend` in engine/src/geometry.rs, which says why it isn't a plain angle blend. */
 export function directionBlend(a: number, b: number, t: number): number {
   const ra = (a * Math.PI) / 180;
   const rb = (b * Math.PI) / 180;

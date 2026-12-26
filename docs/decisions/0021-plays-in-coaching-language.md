@@ -13,4 +13,4 @@ Direction
 
 ## What follows
 
-The authoring loop (describe → draft share link → refine → pull request into the playbook) comes first. Plays store coaching words with defaults the app works out ("rules with knobs"). See [`strategy.md`](../strategy.md).
+The authoring loop (describe → draft share link → refine → pull request into the playbook) comes first. Plays store coaching words with defaults the app works out ("rules with knobs").

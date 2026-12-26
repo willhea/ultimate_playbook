@@ -13,4 +13,4 @@ Video mechanics
 
 ## What follows
 
-Spec 2 is parked. The tool keeps only what makes a play *recordable* (clean mode, speed control, pause points).
+The [video notes](../videos.md) are parked. The tool keeps only what makes a play *recordable* (clean mode, speed control, pause points).

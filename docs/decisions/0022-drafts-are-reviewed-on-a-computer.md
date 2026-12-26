@@ -13,4 +13,4 @@ Reviewing drafts
 
 ## What follows
 
-Draft links open on the computer; the app gets a phone-preview toggle (the watch view in a phone-sized frame, portrait or landscape) to check what teammates will see. Part of the authoring loop in [`strategy.md`](../strategy.md).
+Draft links open on the computer; the app gets a phone-preview toggle (the watch view in a phone-sized frame, portrait or landscape) to check what teammates will see. Part of the loop in [`play-authoring.md`](../play-authoring.md).

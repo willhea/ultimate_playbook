@@ -38,8 +38,8 @@ grouped into epics. Keep this page short: the focus and where to look, nothing t
 | [`glossary.md`](glossary.md) | The ultimate words we use |
 | [`play-authoring.md`](play-authoring.md) | How to write a play |
 | [`how-it-works.md`](how-it-works.md) | How the app does what it does, and the gotchas we've hit |
-| [`strategy.md`](strategy.md) | The November 2026 strategy session and the first coaching vocabulary |
-| [`01-app-spec.md`](01-app-spec.md) | The app's original spec, with features nobody has asked for yet |
 | [`research/`](research/) | What we've read and measured |
+| [`videos.md`](videos.md) | Notes for the teaching videos, which are parked |
+| [`AGENTS.md`](../AGENTS.md) | How an AI session works in this repository |
 
 The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main` publishes it.

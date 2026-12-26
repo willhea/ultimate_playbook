@@ -1,8 +1,4 @@
-/**
- * What good ultimate looks like, as rules a play is checked against (decision 40).
- * `validatePlay` asks whether a play is possible; these ask whether a coach would teach
- * it. Each rule is a function in Rust, with its numbers beside it (engine/src/rules.rs).
- */
+/** Whether a coach would teach a play (decision 40). Each rule is a function in engine/src/rules.rs, with its numbers. */
 import type { Play } from './types';
 import { askOnce } from '../engine/plays';
 
