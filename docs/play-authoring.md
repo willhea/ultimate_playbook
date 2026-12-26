@@ -114,7 +114,7 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
     Seen by a right-handed thrower: an inside-out flick bows out to their left and flattens
     back right (the break-side flick, #38); outside-in bows right. A backhand is the mirror
     image. `slight` and `big` are outside-in: out away from the mark and back in.
-  - `pace`: `hard` (20 yd/s), `normal` (14), `floaty` (9) or `huck` (13, and long, so it hangs).
+  - `pace`: `hard` (17 yd/s), `normal` (13), `floaty` (9) or `huck` (13, and long, so it hangs).
     With a pace, leave out `release`: the app releases the throw so it reaches the receiver
     as they catch it.
 - **`release`**: when the disc leaves the thrower's hand, either a fraction of the step
@@ -179,16 +179,21 @@ So a script describes the offense, and any deliberate defense, and nothing else:
 
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side
   cuts come from the front (decision #7; a test enforces it for the built-in plays).
-- **A vertical stack cut has three parts, one step each** (#52, #53; `npm run play` checks them):
-  1. **Separate:** about 10 yd across, away from the stack, and a little up or down the field, to
-     a spot 12–40 yd from the disc, where the thrower could throw it in or deep. Too far away and
-     they can only cut in; too close, only out. Too close to the stack is a pick.
-  2. **Fake** about 5 yd one way. Out is toward the end zone and the sideline; in is back toward
+- **A vertical stack cut has three parts** (#52, #53; `npm run play` checks them):
+  1. **Separate:** one straight run, about 10 yd, away from the stack (#54). Don't
+     run in toward the thrower first: it takes too long. Plant at least 8 yd from the stack.
+     Too close to the thrower and they can only cut out. Too close to the stack is a pick.
+     Stay at least 3 yd from the other defenders, and more is better: they don't step aside
+     (#60), and going through one is a foul or a pick (#63). From the back of the stack, one straight run out toward
+     the end zone and the sideline separates and fakes in one step (#64).
+  2. **Fake** 3 to 5 yd one way. Out is toward the end zone and the sideline; in is back toward
      the disc. Place the defender by hand, going a bit further than the cutter does.
   3. **Plant and cut the other way, at an angle,** rarely straight in or out, so the throw goes to
      the side away from the defender. Start the defender's chase about 0.35 s late, on the inside.
 
-  "Back cuts under, then deep" is the example.
+  "Back cuts under, then deep" is the example. After a swing to the break side the stack stays
+  put, and the next cut comes from the back, on the break side (#55). They're open because of
+  the side, so the distance isn't checked.
 - **Cuts are straight legs with hard changes of direction**, not smooth arcs, with no bend: the
   app plants where the steps meet (#24).
 - **Throws lead the receiver to space,** on the side away from their defender, at a good

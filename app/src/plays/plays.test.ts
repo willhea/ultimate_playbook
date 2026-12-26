@@ -54,14 +54,15 @@ it('in "under, then deep", both fakes move the defender, and O6 catches it in th
   // Where a throw lands is a coaching choice for each play, so it's checked here, not in the rules.
   const play = buildExamplePlays().find((p) => p.title === 'Vertical stack: back cuts under, then deep')!;
   const at = (step: number) => play.frames[step].positions;
-  expect(at(2).D7.x).toBeGreaterThan(at(2).O7.x); // O7 fakes out, and D7 goes further
-  expect(at(4).D6.x).toBeLessThan(at(4).O6.x); // O6 fakes in, and D6 comes in further
+  const [first, second] = ['O7', 'O6'].map((id) => play.frames.findIndex((f) => f.discHolder === id));
+  expect(at(first - 1).D7.x).toBeGreaterThan(at(first - 1).O7.x); // O7 fakes out, and D7 goes further
+  expect(at(second - 1).D6.x).toBeLessThan(at(second - 1).O6.x); // O6 fakes in, and D6 comes in further
   // So both are wide open when the disc goes up.
-  for (const [step, cutter, defender] of [[3, 'O7', 'D7'], [5, 'O6', 'D6']] as const) {
+  for (const [step, cutter, defender] of [[first, 'O7', 'D7'], [second, 'O6', 'D6']] as const) {
     const view = evaluate(play, frameTimes(play)[step - 1] + throwFlight(play, step)!.release);
     expect(dist(view.players[cutter].pos, view.players[defender].pos), cutter).toBeGreaterThan(5);
   }
-  const { to } = throwFlight(play, 5)!;
+  const { to } = throwFlight(play, second)!;
   expect(to.x).toBeGreaterThan(GOAL_LINES[1]);
   expect(to.x).toBeLessThan(GOAL_LINES[1] + 7);
   expect(to.y).toBeGreaterThan(33); // the home sideline is y = 40

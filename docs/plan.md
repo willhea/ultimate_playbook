@@ -48,7 +48,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    7. **More curve, and hammers and scoobers turned over** (built, December 2026; decision #42):
       throws curve half again as much (`CURVE` in `throws.ts`), and a step stores which throw it
       is (`Frame.throwKind`). `overheadTilt` in `flight.ts` turns a hammer or scoober over, for
-      the board and 3D alike. The coach picks an amount of curve at `#compare=curve` (A–C) and
+      the board and 3D alike. The coach picked B at `#compare=curve` (A–C) and
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
@@ -59,13 +59,18 @@ continue in a fresh session with no other context. Update it when a step lands.
       The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
 
    9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51–#53):
-      cuts follow the formula, everyone has a job, and each play ends with the handlers and the stack moved up to the new
-      disc. All four vertical plays keep every rule. The dump rule now leaves out a player who
+      cuts follow the formula and everyone has a job. All four vertical plays keep every rule. The dump rule now leaves out a player who
       has already moved the disc on with a short pass, as in the dump and swing.
 
-   **Next:** the coach's corrections to those three. Then the horizontal plays, which have
-   their own rules (#44). Keep to the basics (#43). Still open with the coach: the amount of
-   curve, the hammer and scoober, and the release letter.
+   10. **Shorter set-ups, and a stack that stays put** (built, December 2026; decisions #54, #55,
+      #57, #60, #63): cutters separate with one straight run, clear of the defenders (#64). In "Clear, then the next cut" the
+      first cut is a real one that's covered. After a swing to the break side, O7 cuts from the
+      back and the stack holds. Defenders no longer step out of a cutter's way (#60),
+      and nobody runs through one or sets a pick (#63).
+
+   **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the
+   release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
@@ -82,7 +87,7 @@ continue in a fresh session with no other context. Update it when a step lands.
 ## Where we are (November 2026)
 
 - **Specs:** [`01-app-spec.md`](01-app-spec.md) for the tool (its §10 has a status table), plus [`02-video-series-spec.md`](02-video-series-spec.md) (parked) and [`03-3d-technique-videos-spec.md`](03-3d-technique-videos-spec.md) (not started). Decisions so far are in [`00-open-questions.md`](00-open-questions.md).
-- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack.
+- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack. [`research/disc-flight.md`](research/disc-flight.md) lists what we assume about throws, and which parts are measured, simulated or guessed.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
   - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D. The watch view always shows both sidelines, and on a phone held upright the play attacks up the screen (decision #58).
@@ -302,7 +307,7 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
         and back in, which is what the plays already drew); a backhand mirrors a flick, an
         overhead is drawn like a flick. A script's throw gets the slight bend unless it
         says otherwise or gives `throwBend`.
-      - **Pace** (`PACE_SPEED`, average yd/s): hard 20, normal 14, floaty 9, huck 13. With a
+      - **Pace** (`PACE_SPEED`, average yd/s): hard 17, normal 13, floaty 9, huck 13 (decision #56). With a
         pace, the release follows: the throw reaches the receiver as they catch it
         (`releaseForSpeed`). The script says so when the step is too short for the pace,
         or gives both a release and a pace.

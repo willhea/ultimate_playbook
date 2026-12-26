@@ -20,15 +20,14 @@ describe('the force', () => {
   });
 
   it('disappears while the disc is in the air, and comes back on the receiver in the next step, as their defender marks', () => {
-    // Step 3 is O7's catch; in step 4 they hold it while O6 fakes.
-    const step = play.frames[3];
-    expect(step.discHolder).toBe('O7');
-    const inFlight = times[2] + throwFlight(play, 3)!.release + 0.2;
+    // O7 catches the first throw; in the step after, they hold it while O6 fakes.
+    const caught = play.frames.findIndex((f) => f.discHolder === 'O7');
+    const inFlight = times[caught - 1] + throwFlight(play, caught)!.release + 0.2;
     expect(forceView(play, evaluate(play, inFlight))).toBeNull();
     // On the catch, D7 is still chasing O7: no force yet (decision #27).
-    expect(forceView(play, evaluate(play, times[3]))).toBeNull();
+    expect(forceView(play, evaluate(play, times[caught]))).toBeNull();
     // In the next step D7 hustles in to set the mark.
-    expect(forceView(play, evaluate(play, times[4]))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
+    expect(forceView(play, evaluate(play, times[caught + 1]))).toMatchObject({ thrower: 'O7', mark: 'D7', strength: 1 });
   });
 
   it('stays on the thrower until the release, and fades in as a new mark arrives', () => {
