@@ -42,7 +42,7 @@ export function saveCurrentId(id: string): void {
   }
 }
 
-/** Whether this viewer turned the field to attack up the screen or across it, or null if they left it automatic. */
+/** Whether this viewer rotated the field to attack up the screen or across it, or null if they left it automatic. */
 export function loadFieldUp(): boolean | null {
   try {
     const saved = localStorage.getItem(FIELD_KEY);

@@ -86,10 +86,10 @@ test('preview a play on a phone, upright and sideways, from a computer (decision
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Draft: dump and swing');
 });
 
-test('turn the field on a computer; the pick is remembered until it is turned back (decision #69)', async ({ app, page }) => {
+test('rotate the field on a computer; the pick is remembered until it is rotated back (decision #69)', async ({ app, page }) => {
   await app.openLink('playbook=vertical-stack-dump-and-swing');
   await expect(app.watchField).toContainText('ATTACKING →');
-  await app.button('Turn the field').click();
+  await app.button('Rotate the field').click();
   await expect(app.watchField).toContainText('ATTACKING ↑');
   await expect(page.getByRole('navigation', { name: 'Playback' })).toBeInViewport({ ratio: 1 });
 
@@ -101,7 +101,7 @@ test('turn the field on a computer; the pick is remembered until it is turned ba
   await expect(page.frameLocator('.phone-screen').getByTestId('field')).toContainText('ATTACKING →');
   await page.keyboard.press('Escape');
 
-  await app.button('Turn the field').click();
+  await app.button('Rotate the field').click();
   await expect(app.watchField).toContainText('ATTACKING →');
 });
 

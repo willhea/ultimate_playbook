@@ -78,7 +78,7 @@ describe('browser storage', () => {
     expect(loadCurrentId()).toBe(play.id);
   });
 
-  it('remembers which way the viewer turned the field, until it goes back to automatic', () => {
+  it('remembers which way the viewer rotated the field, until it goes back to automatic', () => {
     vi.stubGlobal('localStorage', memoryStorage());
     expect(loadFieldUp()).toBeNull();
     for (const up of [true, false, null]) {

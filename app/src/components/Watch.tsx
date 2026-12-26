@@ -40,7 +40,7 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
   const active = playback.frame ?? view.index;
   const frame = play.frames[active];
   const viewBox = fullWidthView(play);
-  const { up: upright, turn } = useFieldDirection();
+  const { up: upright, rotate } = useFieldDirection();
   const steps = play.frames.length - 1;
 
   return (
@@ -82,7 +82,7 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
           />
         )}
         <StallCount play={play} view={view} />
-        <ViewSwitch in3d={in3d} onChange={onIn3d} onTurn={turn} />
+        <ViewSwitch in3d={in3d} onChange={onIn3d} onRotate={rotate} />
       </section>
 
       <section className="watch-step" aria-live="polite">

@@ -219,7 +219,7 @@ const SHORTCUTS: [string, string][] = [
   ['Home', 'Back to the start'],
   ['1 – 7', 'Select offense player'],
   ['Shift + 1 – 7', 'Select defender'],
-  ['Q / E', 'Turn the selected player left / right'],
+  ['Q / E', 'Rotate the selected player left / right'],
   ['A', 'Selected player faces automatically'],
   ['N', 'Add a step after this one'],
   ['P', 'Present (clean full-screen view)'],
