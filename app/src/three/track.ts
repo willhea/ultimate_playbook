@@ -176,7 +176,7 @@ export function leanSoFar(v: number, seconds: number): number {
   return start + (1 - start) * (1 - (1 - v) ** 2);
 }
 
-/** For a play that doesn't say: a right-handed thrower forced home flicks, and forced away throws backhands (decisions #8, #9, #38). */
+/** For a play that doesn't say: a right-handed thrower forced home flicks, and forced away throws backhands. */
 function guessKind(play: Play): ThrowKind {
   return (play.open ?? 'bottom') === 'bottom' ? 'flick' : 'backhand';
 }

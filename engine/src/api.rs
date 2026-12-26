@@ -7,16 +7,16 @@
 
 use crate::defenders::{TRAIL, guarding, place_defenders, placed_by_hand};
 use crate::defense::DefenseTiming;
-use crate::flight::{self, Flight};
+use crate::flight::Flight;
 use crate::force::{ForceView, force_view, holder_at};
 use crate::formations::{GUARD_GAP, HORIZONTAL_GUARD_GAP, dump_guard_spot, guard_spot, mark_spot};
 use crate::geometry::Vec2;
-use crate::model::{Frame, Incomplete, OpenSide, Play, RawPlay, ThrowKind};
+use crate::model::{Frame, Incomplete, OpenSide, Play, RawPlay};
 use crate::motion::{Leg, Profile, StepMotion};
 use crate::playback::{DiscView, Playback};
 use crate::rules::check_rules;
 use crate::stall::{stall_count, stalls};
-use crate::throws::{self, CURVE, Curviness, Pace, Shape, Words, lead_on_the_plant, release_for_speed, shape_throw};
+use crate::throws::{Pace, Words, lead_on_the_plant, release_for_speed, shape_throw};
 use crate::validate::validate;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -77,10 +77,8 @@ enum Request {
     UpgradeDefenders { play: RawPlay },
     /// The numbers the app shows or measures with.
     Numbers,
-    /// The bend for a throw in words.
-    Bend { from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape, curve: Curviness },
-    /// A throw to draw: its path from above, and how high it is along the way if it's `seconds` in the air.
-    Flight { from: Vec2, to: Vec2, bend: Option<Vec2>, kind: Option<ThrowKind>, seconds: f64 },
+    /// A throw to draw: its path from above.
+    Flight { from: Vec2, to: Vec2, bend: Option<Vec2> },
     /// Where a mark stands.
     MarkSpot { thrower: Vec2, open: OpenSide },
     /// Where a defender guards someone downfield of the disc.
@@ -144,12 +142,7 @@ impl Engine {
             Request::Throw { play, step, when, words } => thrown_json(&throw(&play, step, when, words)?),
             Request::UpgradeDefenders { play } => by_hand_json(&Play::try_from(&play)?),
             Request::Numbers => numbers_json(),
-            Request::Bend { from, to, kind, shape, curve } => {
-                json!(throws::bend(from, to, kind, shape, curve).map(point))
-            }
-            Request::Flight { from, to, bend, kind, seconds } => {
-                flight_json(&Flight::new(from, to, bend), kind, seconds)
-            }
+            Request::Flight { from, to, bend } => flight_json(&Flight::new(from, to, bend)),
             Request::MarkSpot { thrower, open } => point(mark_spot(thrower, open)),
             Request::GuardSpot { cutter, disc, open, gap } => point(guard_spot(cutter, disc, open, gap)),
             Request::DumpGuardSpot { dump, disc, gap } => point(dump_guard_spot(dump, disc, gap)),
@@ -323,28 +316,14 @@ fn numbers_json() -> Value {
         "horizontalGuardGap": HORIZONTAL_GUARD_GAP,
         "defense": DefenseTiming::default(),
         "paceSpeed": paces.iter().map(|(name, pace)| (name.to_string(), json!(pace.speed()))).collect::<Value>(),
-        "curves": {
-            "first": Curviness::First.swings(),
-            "more": Curviness::More.swings(),
-            "most": Curviness::Most.swings(),
-        },
-        "curve": CURVE,
     })
 }
 
-/// `{ path, widest, side }`: points from above, the point furthest from straight, and where the
-/// disc is and how high (0–1) at even moments of the flight.
-fn flight_json(throw: &Flight, kind: Option<ThrowKind>, seconds: f64) -> Value {
-    const MOMENTS: u32 = 40;
-    let moment = |k: u32| {
-        let v = f64::from(k) / f64::from(MOMENTS);
-        let pos = throw.at(flight::progress(v, seconds));
-        json!({ "pos": point(pos), "height": flight::height(v, seconds, kind) })
-    };
+/// `{ path, widest }`: points from above, and the point furthest from straight.
+fn flight_json(throw: &Flight) -> Value {
     json!({
         "path": throw.path().into_iter().map(point).collect::<Vec<_>>(),
         "widest": point(throw.widest()),
-        "side": (0..=MOMENTS).map(moment).collect::<Vec<_>>(),
     })
 }
 

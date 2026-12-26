@@ -3,7 +3,7 @@
 //!
 //! Hammers and scoobers fly upside down, with little lift, so they go up and drop like a ball.
 //!
-//! The coach is still settling the numbers, so expect them to change with `flight.ts`.
+//! What's measured and what's a guess is in `docs/research/disc-flight.md`.
 
 use crate::geometry::{Vec2, clamp, dist, vec2};
 use crate::model::ThrowKind;

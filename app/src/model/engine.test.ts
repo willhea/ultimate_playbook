@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { createPlay } from './defaults';
 import { createDemoPlay } from '../plays';
-import { catchAt, evaluate, frameAtTime, frameTimes, locate, staticFacing, totalDuration } from './engine';
+import { catchAt, evaluate, frameTimes, locate, staticFacing, totalDuration } from './engine';
 import { addStep, movePlayer, setFacing, setHolder } from './edit';
 import { angleDiff, angleTo, dist } from './geometry';
 import { anyPlay } from '../test/arbitraries';
@@ -20,8 +20,7 @@ describe('timeline', () => {
       if (k > 0) t += f.duration;
       expect(times[k]).toBeCloseTo(t);
     });
-    expect(frameAtTime(demo, times[1])).toBe(1);
-    expect(frameAtTime(demo, (times[1] + times[2]) / 2)).toBeNull();
+    expect(locate(demo, times[1])).toEqual({ index: 1, u: 1 });
     expect(locate(demo, (times[1] + times[2]) / 2)).toEqual({ index: 2, u: expect.closeTo(0.5, 6) });
     expect(totalDuration(createPlay())).toBe(0);
   });

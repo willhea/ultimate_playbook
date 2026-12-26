@@ -24,7 +24,7 @@ describe.each<OpenSide>(['bottom', 'top'])('with the open side at the %s', (open
     const gaps = stack.slice(1).map((p, k) => p.x - stack[k].x);
     expect(new Set(gaps).size).toBe(1);
     expect(stack[0].x).toBeGreaterThan(pos.O1.x);
-    // The front of the stack stands to the break side of the thrower (decision #28)…
+    // The front of the stack stands to the break side of the thrower…
     expect(Math.sign(stack[0].y - pos.O1.y)).toBe(breakSide);
     expect(Math.abs(stack[0].y - pos.O1.y)).toBeCloseTo(STACK_OFFSET, 6);
     // …and each cutter behind a little further over: a slight angle, not a wall across the field.
@@ -33,7 +33,7 @@ describe.each<OpenSide>(['bottom', 'top'])('with the open side at the %s', (open
     expect(validatePlay(asPlay(pos))).toEqual([]);
   });
 
-  it('vertical stack: the dump stands well over on the break side, a little behind the thrower, guarded upline (decision #28)', () => {
+  it('vertical stack: the dump stands well over on the break side, a little behind the thrower, guarded upline', () => {
     const pos = verticalStack({ open });
     expect((pos.O2.y - pos.O1.y) * breakSide).toBeCloseTo(DUMP.break, 6);
     expect(pos.O1.x - pos.O2.x).toBeCloseTo(DUMP.back, 6);
@@ -50,7 +50,7 @@ describe.each<OpenSide>(['bottom', 'top'])('with the open side at the %s', (open
     for (const p of Object.values(pos)) expect(p.y > 0 && p.y < FIELD.width).toBe(true);
   });
 
-  it('downfield defenders start with about 2 yd of grass between them and their player (decision #29)', () => {
+  it('downfield defenders start with about 2 yd of grass between them and their player', () => {
     const pos = verticalStack({ open });
     for (const n of [3, 4, 5, 6, 7]) expect(dist(pos[`D${n}`], pos[`O${n}`]) - 2 * PLAYER_RADIUS).toBeCloseTo(2, 6);
   });

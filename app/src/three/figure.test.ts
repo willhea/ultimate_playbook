@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { buildExamplePlays, createDemoPlay } from '../plays';
 import { frameTimes } from '../model/engine';
-import { bareThrow } from '../plays/compare';
+import { bareThrow } from '../test/bareThrow';
 import { discPosition, Figure } from './figure';
 import { buildTrack, sampleAt, type Track } from './track';
 

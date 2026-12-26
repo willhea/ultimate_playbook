@@ -1,8 +1,6 @@
-# Ultimate Playbook (prototype)
+# The app
 
-A browser app for drawing ultimate plays on a USA Ultimate field and animating
-them step by step. See [`../docs/01-app-spec.md`](../docs/01-app-spec.md)
-for what it's meant to become.
+Draws ultimate plays on a USA Ultimate field and animates them step by step.
 
 ## Using it
 
@@ -53,9 +51,7 @@ Three layers, each with one job.
 
 **Unit tests** (`src/**/*.test.ts`, next to the code they test) cover the rest of the logic, and the engine as the app uses it: animation, editing, the playback clock, undo/redo, saving, formations, and the ultimate checks in `validatePlay()`. A few are **property tests** ([fast-check](https://fast-check.dev)), which check a rule against many generated plays. For example, nothing in an animation ever jumps (`src/test/continuity.ts`), and moving a player never changes earlier steps. They use a fixed seed, so results repeat. `FC_SEED=random npm test` explores new cases.
 
-**Browser tests** (`e2e/`) check that the app wires that logic up, with one test per thing a person does: building a step, undo, facing and guarding, managing steps, playing, saving and reloading, the plays list, import/export, Present mode, accessibility, small windows, and the one-file build. Helpers are in `e2e/fixtures.ts`. Tests read positions from `data-testid`, `data-x`, `data-y` and `data-facing` on the field's SVG, never from pixels. Any console error fails a test.
-
-**Do the tests actually catch bugs?** Mutation testing checks. Hand-made breakages of the app's wiring (drawing players in the wrong place, the Undo button redoing, autosave not saving, and so on) are all caught by the browser tests. Stryker's report on the logic lists what's left uncaught. Most of it is changes no one could notice, like `<` vs `<=` on a measurement or the exact arc height of the disc.
+**Browser tests** (`e2e/`) check that the app wires that logic up, with one test per thing a person does: building a step, undo, facing and guarding, managing steps, playing, saving and reloading, the plays list, import/export, Present mode, accessibility, small windows, and the one-file build. Helpers are in `e2e/fixtures.ts`. Tests read positions from what the field's SVG draws, never from pixels. Any console error fails a test.
 
 When adding a test:
 - Put rules in unit tests. Add a browser test only for a new thing a person can do, and keep it to that one journey.
@@ -64,7 +60,7 @@ When adding a test:
 
 ## How the code is organized
 
-- `src/model/` has no UI code. It holds the data format (`types.ts`), the USAU field (`field.ts`), the questions the app asks the engine (`engine.ts`, `defenders.ts`, `throws.ts`, `rules.ts`, `validate.ts`), the editing operations (`edit.ts`), and saving/loading (`storage.ts`). Tests live in `model.test.ts`.
+- `src/model/` has no UI code. It holds the data format (`types.ts`), the USAU field (`field.ts`), the questions the app asks the engine (`engine.ts`, `defenders.ts`, `throws.ts`, `rules.ts`, `validate.ts`), the editing operations (`edit.ts`), and saving/loading (`storage.ts`).
 - `src/engine/` runs the engine, which is written in Rust in [`../engine/`](../engine/README.md), and is the only code that talks to it.
 - `src/model/formations.ts` builds the vertical and horizontal stack starting positions; `src/plays/` holds the example plays, written as scripts, and `draft.ts`, which reads and checks scripts written as JSON for `npm run play`.
 - `src/state/` holds the saved-plays library with undo/redo (`library.ts`) and the playback clock (`playbackClock.ts`, used by `usePlayback.ts`).

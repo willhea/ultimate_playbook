@@ -5,7 +5,7 @@ import { flipForce } from '../model/edit';
 import { buildExamplePlays, createDemoPlay } from '../plays';
 import type { ThrowKind } from '../model/types';
 import type { ThrowShape } from '../model/throws';
-import { bareThrow } from '../plays/compare';
+import { bareThrow } from '../test/bareThrow';
 import { anyPlay } from '../test/arbitraries';
 import { discTilt } from './world';
 import { bankFor, buildTrack, sampleAt, stepAt } from './track';

@@ -5,7 +5,7 @@ import { FIELD, FULL_VIEW, VIEW_ASPECT } from './field';
 import { fitView, fullWidthView } from './view';
 import { anyPlay } from '../test/arbitraries';
 
-describe('the view for watching (decision #58)', () => {
+describe('the view for watching', () => {
   it('always shows both sidelines and every position along the field, without leaving the field', () => {
     fc.assert(
       fc.property(anyPlay, (play) => {

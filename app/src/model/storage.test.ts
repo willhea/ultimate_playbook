@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createDemoPlay } from '../plays';
-import { exportPlay, importPlay, isPlay, loadCurrentId, loadPlays, saveCurrentId, savePlays, loadFieldUp, saveFieldUp } from './storage';
+import { exportPlay, importPlay, loadCurrentId, loadPlays, saveCurrentId, savePlays, loadFieldUp, saveFieldUp } from './storage';
+import { readPlay } from './sanitize';
 import { anyPlay } from '../test/arbitraries';
 
 function memoryStorage(): Storage {
@@ -30,7 +31,7 @@ describe('play files', () => {
         const asSaved = JSON.parse(JSON.stringify(play));
         expect(copy.frames).toEqual(asSaved.frames);
         expect(copy.players).toEqual(asSaved.players);
-        expect(isPlay(copy)).toBe(true);
+        expect(readPlay(copy)).not.toBeNull();
       }),
       { numRuns: 50 },
     );
@@ -50,11 +51,11 @@ describe('play files', () => {
       ['the disc held by nobody', (p) => (p.frames[1].discHolder = 'O9')],
       ['not an object', (p) => (p.frames[1] = null)],
     ];
-    expect(isPlay(good)).toBe(true);
+    expect(readPlay(good)).not.toBeNull();
     for (const [what, breakIt] of broken) {
       const p = structuredClone(good);
       breakIt(p);
-      expect(isPlay(p), what).toBe(false);
+      expect(readPlay(p), what).toBeNull();
     }
   });
 

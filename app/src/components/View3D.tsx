@@ -1,5 +1,5 @@
 /**
- * The play in 3D (decision #39): the same play and the same clock as the board, seen
+ * The play in 3D: the same play and the same clock as the board, seen
  * from any angle. Loaded only when someone asks for it, because the 3D library is
  * bigger than the rest of the app.
  */

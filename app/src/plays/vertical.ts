@@ -1,41 +1,25 @@
-/** Example plays from a vertical stack. See docs/research/stacks.md. */
+/**
+ * The vertical stack plays. They follow docs/rules.md, and engine/src/rules.rs checks them. "Back cuts under, then deep"
+ * is the model for a cut out of the back of the stack.
+ *
+ * Any defender listed in `runs` is placed by hand for that step, usually to bite on a fake or to chase a beat late.
+ * `start` and `finish` are seconds into the step.
+ */
 import { DEFAULT_STACK, stackPositions } from '../model/formations';
 import type { PlayScript } from './script';
 
 const stack = DEFAULT_STACK.vertical;
 const at = { x: 40, y: 20 };
 const setup = stackPositions(stack, at);
-/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out (#64), and D7 could go either way (#66). */
+/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out, and D7 could go either way. */
 const level = (positions: typeof setup) => {
   for (const n of [4, 5, 6, 7]) positions[`D${n}`] = { x: positions[`O${n}`].x + 1.5, y: positions[`O${n}`].y + 4.6 };
   return positions;
 };
-// Stack (decisions #28, #38): O3 (55,15), O4 (60,14.6), O5 (65,14.2), O6 (70,13.8), O7 (75,13.4): the front
-// 5 yd to the break side of O1 (40,20), angling slightly further. The dump O2 is at (38,10).
-// Open side is the bottom (y → 40).
-//
-// The formula for a cut (decisions #52–#54, #64):
-// 1. separate: get clear of the stack, to where the thrower could throw it in or deep.
-//    Too close and they can only cut out;
-// 2. fake one way, so the defender has to go with it. Out is toward the end zone and the
-//    sideline; in is back toward the disc. Three hard steps is the default (#65). For a cut from
-//    the back of the stack, three steps straight out do both;
-// 3. read the defender (#66): behind you, cut in; on the disc side, go deep. There's one play
-//    for each answer, rather than one that changes;
-// 4. plant and cut the other way, at an angle, so the throw goes to the side away from the
-//    defender and the cutter's body protects it.
-// A cutter who doesn't get the disc goes back to the stack (#67).
-// Straight legs (#24). Defenders who bite on a fake are placed by hand.
+// The stack is O3 (55,15), O4 (60,14.6), O5 (65,14.2), O6 (70,13.8), O7 (75,13.4), with O1 at (40,20) and the dump, O2,
+// at (38,10). The open side is the bottom (y → 40).
 
-// Coaching rule (see docs/research/stacks.md): cuts come from the back of the stack,
-// where the cutter has the most room to build speed. The exceptions are end-zone sets
-// and break-side cuts, which come from the front. After a swing to the break side, the next
-// cut comes from the back again, and the stack stays put (#55).
-
-// Everyone has a job (decision #41): while O7 and O6 cut, the rest hold the lane open, then
-// move up with the disc. `start` and `finish` are seconds into the step.
-
-/** Three hard steps out of the back of the stack, the same for every cutter: far enough to be clear of it, and to see what the defender does (#65). */
+/** Three hard steps out of the back of the stack, the same for every cutter. */
 const FAKE_OUT = { open: 4.2, ahead: 4.5 };
 
 export const underThenDeep: PlayScript = {
@@ -54,7 +38,7 @@ export const underThenDeep: PlayScript = {
       duration: 1.1,
       runs: {
         O7: { from: 'O7', ...FAKE_OUT },
-        // Placed by hand: D7 bites on the fake, and goes a bit further.
+        // D7 bites on the fake, and goes a bit further.
         D7: { from: 'O7', open: 1, ahead: 3.5 },
       },
     },
@@ -65,10 +49,10 @@ export const underThenDeep: PlayScript = {
       duration: 3.2,
       runs: {
         O7: { x: 51.5, y: 31.5 },
-        // Placed by hand: D7 turns around a beat late and chases, on the inside.
+        // D7 turns around a beat late and chases, on the inside.
         D7: { to: { from: 'O7', ahead: 4.8 }, start: 0.35 },
         O6: { to: { from: 'O6', ...FAKE_OUT }, start: 2.1 },
-        // Placed by hand: D6 waits for the in cut.
+        // D6 waits for the in cut.
         D6: { to: { from: 'O6', open: 2.5, ahead: -2 }, start: 2.2 },
         O1: { to: { from: 'O1', ahead: 3 }, start: 1.8 },
         O2: { to: { from: 'O2', ahead: 3 }, start: 1.9 },
@@ -83,7 +67,7 @@ export const underThenDeep: PlayScript = {
       duration: 1,
       runs: {
         O6: { from: 'O6', open: 2, ahead: -2.5 },
-        // Placed by hand: D6 bites, and comes in further.
+        // D6 bites, and comes in further.
         D6: { from: 'O6', open: 1.6, ahead: -2.8 },
         O1: { from: 'disc', break: 9, back: 5 },
       },
@@ -95,11 +79,11 @@ export const underThenDeep: PlayScript = {
       duration: 4.5,
       runs: {
         O6: { x: 94, y: 35.5 },
-        // Placed by hand: D6 turns a beat late and chases from behind, on the inside. D7 stays with O7 after the throw.
+        // D6 turns a beat late and chases from behind, on the inside. D7 stays with O7 after the throw.
         D6: { to: { x: 90, y: 31.5 }, start: 0.35 },
         D7: { from: 'O7', break: 3, ahead: 2 },
         O2: { to: { from: 'disc', break: 18, back: 4 }, start: 1.2, finish: 3.4 },
-        // Placed by hand: D2 moves up with O2, between them and the end zone.
+        // D2 moves up with O2, between them and the end zone.
         D2: { to: { from: 'O2', open: 2, ahead: 3 }, start: 1.3, finish: 3.6 },
         O3: { to: { from: 'O3', ahead: 14 }, start: 0.3, finish: 3 },
         // Under 5 yd/s, so D4 moves up in position with them instead of chasing into O3's way.
@@ -112,7 +96,7 @@ export const underThenDeep: PlayScript = {
   ],
 };
 
-/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep (#66). */
+/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep. */
 export const deepWhenFronted: PlayScript = {
   title: 'Vertical stack: defender stays in front, so go deep',
   setup: {
@@ -128,7 +112,7 @@ export const deepWhenFronted: PlayScript = {
       duration: 1.1,
       runs: {
         O7: { from: 'O7', ...FAKE_OUT },
-        // Placed by hand: D7 waits for the in cut.
+        // D7 waits for the in cut.
         D7: { from: 'O7', open: 2.5, ahead: -2 },
       },
     },
@@ -139,7 +123,7 @@ export const deepWhenFronted: PlayScript = {
       duration: 0.8,
       runs: {
         O7: { from: 'O7', open: 2, ahead: -2.5 },
-        // Placed by hand: D7 bites, and comes in further.
+        // D7 bites, and comes in further.
         D7: { from: 'O7', open: 1.6, ahead: -2.8 },
       },
     },
@@ -150,10 +134,10 @@ export const deepWhenFronted: PlayScript = {
       duration: 4.8,
       runs: {
         O7: { x: 93, y: 32 },
-        // Placed by hand: D7 turns a beat late and chases from behind, on the inside.
+        // D7 turns a beat late and chases from behind, on the inside.
         D7: { to: { x: 88.5, y: 28.5 }, start: 0.35 },
         O1: { to: { from: 'O1', ahead: 10 }, start: 2.2 },
-        // Placed by hand: D1 runs up with O1, between them and the end zone.
+        // D1 runs up with O1, between them and the end zone.
         D1: { to: { from: 'O1', ahead: 3, open: 1 }, start: 2.1 },
         O2: { to: { from: 'O2', ahead: 12 }, start: 1.8 },
         O3: { to: { from: 'O3', ahead: 12 }, start: 1.6 },
@@ -183,7 +167,7 @@ export const clearAndReCut: PlayScript = {
       duration: 1.1,
       runs: {
         O7: { from: 'O7', ...FAKE_OUT },
-        // Placed by hand: D7 stays level.
+        // D7 stays level.
         D7: { from: 'O7', open: 3, ahead: -0.5 },
       },
     },
@@ -194,7 +178,7 @@ export const clearAndReCut: PlayScript = {
       duration: 1.7,
       runs: {
         O7: { x: 70, y: 25.5 },
-        // Placed by hand: D7 stays between O7 and the disc.
+        // D7 stays between O7 and the disc.
         D7: { from: 'O7', open: 2.4, ahead: -1.6 },
       },
     },
@@ -205,10 +189,10 @@ export const clearAndReCut: PlayScript = {
       duration: 1.1,
       runs: {
         O7: { x: 78.5, y: 26 },
-        // Placed by hand: D7 stays with O7.
+        // D7 stays with O7.
         D7: { from: 'O7', open: 1.5, ahead: -3.5 },
         O6: { from: 'O6', ...FAKE_OUT },
-        // Placed by hand: D6 bites on the fake, and goes a bit further.
+        // D6 bites on the fake, and goes a bit further.
         D6: { from: 'O6', open: 0.5, ahead: 3.5 },
       },
     },
@@ -219,7 +203,7 @@ export const clearAndReCut: PlayScript = {
       duration: 3,
       runs: {
         O6: { x: 57, y: 31 },
-        // Placed by hand: D6 turns around a beat late and chases, on the inside.
+        // D6 turns around a beat late and chases, on the inside.
         D6: { to: { from: 'O6', break: 1.5, ahead: 5 }, start: 0.35 },
         O7: { x: 80, y: 15 },
         D7: { from: 'O7', open: 3, ahead: 0.5 },
@@ -237,7 +221,7 @@ export const clearAndReCut: PlayScript = {
       runs: {
         O1: { to: { from: 'disc', break: 9, back: 5 }, finish: 1.6 },
         O2: { to: { from: 'disc', break: 18, back: 5 }, finish: 2 },
-        // Placed by hand: D2 moves up with O2, between them and the end zone.
+        // D2 moves up with O2, between them and the end zone.
         D2: { to: { from: 'O2', open: 2, ahead: 3 }, finish: 2.2 },
         O3: { to: { from: 'O3', ahead: 5.5 }, start: 0.1 },
         O4: { to: { from: 'O4', ahead: 5.5 }, start: 0.3 },
@@ -264,7 +248,7 @@ export const breakSideFromFront: PlayScript = {
       duration: 1.1,
       runs: {
         O3: { from: 'O3', open: 4 },
-        // Placed by hand: D3 bites on the fake, and stays on the open side of O3.
+        // D3 bites on the fake, and stays on the open side of O3.
         D3: { from: 'O3', open: 3.5, ahead: 1 },
       },
     },
@@ -290,7 +274,7 @@ export const breakSideFromFront: PlayScript = {
       duration: 2.6,
       runs: {
         O7: { x: 66, y: 4.5 },
-        // Placed by hand: D3 is still catching up from the open side.
+        // D3 is still catching up from the open side.
         D3: { from: 'O3', open: 3.5, ahead: 1.5 },
         O2: { to: { x: 47.5, y: 10 }, finish: 2.2 },
         O1: { to: { x: 47, y: 21 }, start: 0.3 },
@@ -320,7 +304,7 @@ export const dumpSwing: PlayScript = {
       duration: 1.1,
       runs: {
         O2: { from: 'O2', ahead: 4.5 },
-        // Placed by hand: D2 stays just upfield, close enough to stop the upline throw.
+        // D2 stays just upfield, close enough to stop the upline throw.
         D2: { from: 'O2', ahead: 3, open: 1.5 },
       },
     },
@@ -331,9 +315,9 @@ export const dumpSwing: PlayScript = {
       duration: 1.9,
       runs: {
         O2: { x: 33, y: 14 },
-        // Placed by hand: D2 was going upline, so they follow a beat late, just upfield of O2.
+        // D2 was going upline, so they follow a beat late, just upfield of O2.
         D2: { to: { from: 'O2', open: 0.6, ahead: 3 }, start: 0.3 },
-        // Placed by hand: O1 is the dump now. D1 drops a step to stay between them and the
+        // O1 is the dump now. D1 drops a step to stay between them and the
         // end zone, instead of running around to the open side.
         D1: { to: { from: 'O1', open: 0.5, ahead: 3 }, start: 0.5 },
       },
@@ -347,9 +331,9 @@ export const dumpSwing: PlayScript = {
       duration: 2.2,
       runs: {
         O1: { to: { x: 47, y: 10 }, bend: { x: -2, y: -1.5 } },
-        // Placed by hand: D1 chases, a beat late.
+        // D1 chases, a beat late.
         D1: { to: { from: 'O1', open: 3, ahead: 1 }, start: 0.35 },
-        // Placed by hand: D2 sets the mark on the break side, just after the disc has gone.
+        // D2 sets the mark on the break side, just after the disc has gone.
         D2: { to: { from: 'O2', break: 1.5, ahead: 2.5 }, start: 0.7 },
         O7: { to: { from: 'O7', ahead: 4.5, break: 1.5 }, start: 0.9 },
       },
@@ -364,7 +348,7 @@ export const dumpSwing: PlayScript = {
       duration: 2.6,
       runs: {
         O7: { x: 63, y: 5 },
-        // Placed by hand: D1 is still catching up from the open side.
+        // D1 is still catching up from the open side.
         D1: { from: 'O1', open: 3.5, ahead: 1.5 },
         O2: { x: 39, y: 16 },
         O3: { to: { from: 'O3', ahead: 5 }, start: 0.6 },

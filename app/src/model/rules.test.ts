@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { examplePlays } from '../plays';
 import { scriptPlay, type PlayScript, type StepScript } from '../plays/script';
 import { underThenDeep } from '../plays/vertical';
-import { breaksOf, checkRules } from './rules';
+import type { Play } from './types';
+import { checkRules, type RuleName } from './rules';
+
+const breaksOf = (play: Play, rule: RuleName) => checkRules(play).filter((b) => b.rule === rule);
 
 /** "Under, then deep" with its last step changed. */
 const lastStep = underThenDeep.steps[underThenDeep.steps.length - 1];

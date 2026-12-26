@@ -1,5 +1,6 @@
-//! How defenders react to their player (decision #26): a beat late, and losing ground on a
-//! plant. The ground lost isn't set directly; it follows from these two values.
+//! How defenders react to their player: a beat late, and losing ground on a
+//! plant. The ground lost isn't set directly; it follows from these two values. Set on its own it
+//! contradicts them: a defender who reacts late but ends only a yard behind has to outrun the cutter.
 
 use serde::{Deserialize, Serialize};
 
@@ -11,7 +12,7 @@ pub struct DefenseTiming {
     pub pace: f64,
 }
 
-/// First guesses, until the coach picks on the comparison page.
+/// First guesses, until the coach picks.
 impl Default for DefenseTiming {
     fn default() -> Self {
         DefenseTiming { reaction: 0.35, pace: 1.0 }

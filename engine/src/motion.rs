@@ -1,5 +1,5 @@
 //! How players move along their paths over time: no stopping between steps, and a quick
-//! plant where a run changes direction (decision #24).
+//! plant where a run changes direction.
 //!
 //! A player's path in one step is a leg. Along a leg the speed ramps up to a steady running
 //! speed, holds, and ramps to its ending speed. Where two legs meet:
@@ -7,7 +7,7 @@
 //!  - a player running on in about the same direction keeps their speed;
 //!  - a sharper change of direction is a plant: the sharper the turn, the slower.
 //!
-//! Defenders react a beat late (decision #26). When their player starts or plants, a
+//! Defenders react a beat late. When their player starts or plants, a
 //! defender carries on the way they were going for the reaction time, slowing to a plant of
 //! their own, then runs the rest of their path in what's left of the step.
 //!

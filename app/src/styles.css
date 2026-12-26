@@ -1188,7 +1188,7 @@ input[type='range'] {
   }
 }
 
-/* ---------- Watch view: phones first (decision #18) ---------- */
+/* ---------- Watch view: phones first ---------- */
 /* Portrait: the field across the top, the step's notes in the middle, and the
    controls at the bottom where thumbs reach. Landscape phones: field on the left. */
 .watch {
@@ -1243,8 +1243,8 @@ input[type='range'] {
   min-width: 0;
 }
 
-/* The board is as wide as fits, but never so tall that the notes and controls are squeezed out
-   (decision #58). --shape is the width over the height of the part of the field on show. */
+/* The board is as wide as fits, but never so tall that the notes and controls are squeezed out.
+   --shape is the width over the height of the part of the field on show. */
 .watch:not(.is-3d) .watch-stage {
   justify-self: center;
   width: min(100%, 52vh * var(--shape));
@@ -1399,7 +1399,7 @@ input[type='range'] {
   padding-bottom: 12px;
 }
 
-/* A phone held upright: the play attacks up the screen (decision #58). Save height for the notes. */
+/* A phone held upright: the play attacks up the screen. Save height for the notes. */
 @media (orientation: portrait) and (max-width: 760px) {
   .watch {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1499,7 +1499,7 @@ input[type='range'] {
   }
 }
 
-/* Attacking up the screen anywhere but on an upright phone (decision #69): the field takes the
+/* Attacking up the screen anywhere but on an upright phone: the field takes the
    full height, with the notes and controls beside it. */
 @media (min-width: 761px), (orientation: landscape) {
   .watch.is-up {
@@ -1811,7 +1811,7 @@ input[type='range'] {
   font: 700 24px/1.2 var(--font-display);
 }
 
-/* Phone preview (decision #22): the app in a phone-sized frame, on a computer. */
+/* Phone preview: the app in a phone-sized frame, on a computer. */
 .phone-preview {
   position: fixed;
   inset: 0;
@@ -1861,153 +1861,7 @@ input[type='range'] {
   background: var(--ground);
 }
 
-/* The comparison page for defender timing (#compare=defense). */
-#root:has(> .compare) {
-  height: auto;
-}
-
-.compare {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 16px 16px 40px;
-}
-
-.compare-head h1 {
-  margin: 2px 0 6px;
-  font: 600 28px/1.1 var(--font-display);
-}
-
-.compare-intro {
-  max-width: 70ch;
-  margin: 0;
-  color: var(--muted);
-}
-
-.compare-controls {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin: 12px 0;
-  padding: 10px 0;
-  background: var(--ground);
-}
-
-.compare-scrub {
-  display: flex;
-  flex: 1 1 220px;
-  align-items: center;
-  gap: 10px;
-}
-
-.compare-scrub input {
-  flex: 1;
-  accent-color: var(--accent);
-}
-
-.compare-time {
-  min-width: 4ch;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.compare-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Four versions sit two by two. */
-.compare-grid.is-pairs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.compare-cell {
-  display: grid;
-  gap: 6px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-}
-
-.compare-cell.is-current {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.compare-label {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.throw-side {
-  display: block;
-  width: 100%;
-  border-radius: 6px;
-  background: var(--panel-2);
-}
-
-.throw-side-ground {
-  stroke: var(--accent);
-  stroke-width: 0.3;
-}
-
-.throw-side-player {
-  stroke: var(--offense);
-  stroke-width: 0.8;
-  stroke-linecap: round;
-}
-
-.throw-side-path {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 0.18;
-  stroke-dasharray: 0.7 0.5;
-}
-
-.compare-key {
-  font: 700 22px/1 var(--font-display);
-  color: var(--accent);
-}
-
-.compare-now {
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.field-compare {
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-}
-
-.compare-result {
-  margin: 0;
-  font-weight: 600;
-}
-
-@media (max-width: 900px) {
-  .compare-grid,
-  .compare-grid.is-pairs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* ---------- Stall count (decision #61) ---------- */
+/* ---------- Stall count ---------- */
 
 /* In the corner opposite the board/3D switch. */
 .stall-count {

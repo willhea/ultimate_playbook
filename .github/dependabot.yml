@@ -12,7 +12,7 @@ updates:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
     ignore:
-      # Pinned to match the browser in cloud sessions and the CI container (see docs/plan.md).
+      # Pinned to match the browser in cloud sessions and the CI container (see docs/how-it-works.md).
       - dependency-name: '@playwright/test'
       # Type definitions follow the Node version CI runs (22), not the newest Node.
       - dependency-name: '@types/node'
