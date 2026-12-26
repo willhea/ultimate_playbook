@@ -30,3 +30,12 @@ export function forceView(play: Play, view: PlayView): ForceView | null {
 export function forceLabel(open: OpenSide = 'bottom'): string {
   return open === 'bottom' ? 'Force home (flick)' : 'Force away (backhand)';
 }
+
+/**
+ * Which way the open side is on the screen, as a unit vector. The home sideline is at the bottom when
+ * the play attacks to the right, and on the right when it attacks up the screen (`upright`).
+ */
+export function openDirection(open: OpenSide = 'bottom', upright = false): Vec {
+  const toward = open === 'bottom' ? 1 : -1;
+  return upright ? { x: toward, y: 0 } : { x: 0, y: toward };
+}

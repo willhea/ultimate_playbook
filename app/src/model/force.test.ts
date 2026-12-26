@@ -5,7 +5,7 @@ import { buildExamplePlays } from '../plays';
 import { evaluate, frameTimes, throwFlight } from './engine';
 import { flipForce, movePlayer, updateFrame } from './edit';
 import { placeDefenders } from './defenders';
-import { forceLabel, forceView } from './force';
+import { forceLabel, forceView, openDirection } from './force';
 import { validatePlay } from './validate';
 
 const play = scriptPlay(underThenDeep);
@@ -50,6 +50,13 @@ describe('the force', () => {
     expect(fading?.strength).toBeGreaterThan(0);
     expect(fading?.strength).toBeLessThan(1);
     expect(markAt(5)).toBeNull();
+  });
+
+  it('points to the open sideline on the screen, whichever way the play attacks (decision #63)', () => {
+    expect(openDirection()).toEqual({ x: 0, y: 1 }); // home, at the bottom
+    expect(openDirection('top')).toEqual({ x: 0, y: -1 });
+    expect(openDirection('bottom', true)).toEqual({ x: 1, y: 0 }); // turned: home, on the right
+    expect(openDirection('top', true)).toEqual({ x: -1, y: 0 });
   });
 
   it('flips between force home and force away by mirroring the play', () => {

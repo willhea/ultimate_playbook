@@ -774,6 +774,21 @@ input[type='range'] {
   opacity: 0.85;
 }
 
+/* The F and its arrow, in the same light orange as the force. */
+.force-arrow text {
+  font: 700 3.4px var(--font-display);
+  fill: #ffd2b3;
+  text-anchor: middle;
+}
+
+.force-arrow path {
+  fill: none;
+  stroke: #ffd2b3;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .mark-arms line {
   stroke-linecap: round;
 }

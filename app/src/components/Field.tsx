@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DiscShape } from './DiscShape';
+import { ForceArrow } from './ForceArrow';
 import type { Play, Player, Vec } from '../model/types';
 import type { PlayView } from '../model/engine';
 import { throwGeometry } from '../model/engine';
@@ -7,7 +8,7 @@ import { BRICKS, FIELD, FIELD_MARGIN, FULL_VIEW, GOAL_LINES, PLAYER_RADIUS, type
 import { bendFromHandle, clamp, controlPoint, dist, handlePoint, quad } from '../model/geometry';
 import { throwBendFromHandle, throwHandle, throwPath } from '../model/flight';
 import { movePlayer, setCurve, setHolder, setThrowCurve } from '../model/edit';
-import { forceLabel, forceView, type ForceView } from '../model/force';
+import { forceLabel, forceView, openDirection, type ForceView } from '../model/force';
 
 /** Runs shorter than this (yards) aren't drawn, so tiny adjustments don't clutter the field. */
 const MIN_PATH = 1;
@@ -222,6 +223,7 @@ export function Field({
           {forceLabel(play.open).toUpperCase()}
         </text>
       )}
+      {showForce && <ForceArrow dir={openDirection(play.open, upright)} view={viewBox} upright={upright} />}
       {force && <BreakSide force={force} at={view.players[force.thrower].pos} />}
 
       {showPaths && prevFrame && (
