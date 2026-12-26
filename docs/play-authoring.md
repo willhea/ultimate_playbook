@@ -33,7 +33,7 @@ Focus for now: **the vertical stack** (decision #23).
 
 ## When the coach sends a drawing
 
-The coach can draw corrections on a play (**Draw** in the watch view, decision #70) and paste
+The coach can draw corrections on a play (**Draw** in the watch view, decision 72) and paste
 them in the chat. Each line of the message is one mark: the step and the moment it was drawn
 on, whose run it is or that it's a throw, then its length, angle, plants, bend and end spot.
 Work from those numbers. Angles are off straight ahead or straight back along the field, spots
