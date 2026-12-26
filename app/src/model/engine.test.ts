@@ -10,6 +10,8 @@ import { findJump } from '../test/continuity';
 
 const demo = createDemoPlay();
 const times = frameTimes(demo);
+/** The step with the first throw. */
+const firstThrow = demo.frames.findIndex((f, i) => i > 0 && f.discHolder !== demo.frames[i - 1].discHolder);
 
 describe('timeline', () => {
   it('reaches each step at the running total of step lengths', () => {
@@ -48,12 +50,12 @@ describe('animation', () => {
   }, 30_000); // about 1 s normally; mutation testing runs it much slower
 
   it('keeps the disc in the thrower’s hand until the release, then lands it with the receiver', () => {
-    const f = demo.frames[2];
-    const before = evaluate(demo, times[1] + f.duration * f.release * 0.9);
+    const f = demo.frames[firstThrow];
+    const before = evaluate(demo, times[firstThrow - 1] + f.duration * f.release * 0.9);
     expect(before.disc.inFlight).toBe(false);
-    const during = evaluate(demo, times[1] + f.duration * (f.release + (1 - f.release) / 2));
+    const during = evaluate(demo, times[firstThrow - 1] + f.duration * (f.release + (1 - f.release) / 2));
     expect(during.disc.inFlight).toBe(true);
-    const after = evaluate(demo, times[2]);
+    const after = evaluate(demo, times[firstThrow]);
     expect(dist(after.disc.pos, f.positions[f.discHolder])).toBeLessThan(1.5);
   });
 });
@@ -84,11 +86,11 @@ describe('automatic facing', () => {
   });
 
   it('turns the thrower to face the receiver by the moment the disc is released', () => {
-    const f = demo.frames[2];
-    const atRelease = evaluate(demo, times[1] + f.duration * f.release);
-    const thrower = demo.frames[1].discHolder;
+    const f = demo.frames[firstThrow];
+    const atRelease = evaluate(demo, times[firstThrow - 1] + f.duration * f.release);
+    const thrower = demo.frames[firstThrow - 1].discHolder;
     // Toward where the receiver will catch it, which may be short of where they stop.
-    const caught = evaluate(demo, times[1] + f.duration * catchAt(demo, 2)).players[f.discHolder].pos;
+    const caught = evaluate(demo, times[firstThrow - 1] + f.duration * catchAt(demo, firstThrow)).players[f.discHolder].pos;
     expect(Math.abs(angleDiff(atRelease.players[thrower].facing, angleTo(atRelease.players[thrower].pos, caught)))).toBeLessThan(1);
   });
 

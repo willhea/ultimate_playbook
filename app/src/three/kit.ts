@@ -31,8 +31,8 @@ function shirtPatch(side: 1 | -1, size: number, height: number, across = 0): THR
   return g;
 }
 
-/** Large on the back; small on the chest, over the heart. */
-export const NUMBERS = { back: shirtPatch(-1, 0.48, 0.29), chest: shirtPatch(1, 0.17, 0.39, -0.085) };
+/** Large on the back; small on the chest, over the heart. The coach picked both sizes. */
+export const NUMBERS = { back: shirtPatch(-1, 0.3, 0.31), chest: shirtPatch(1, 0.17, 0.39, -0.085) };
 
 /** Put a feature on the head, `up` and `right` in radians from straight ahead, facing out. */
 function onHead(g: THREE.BufferGeometry, up: number, right: number, out = HEAD): THREE.BufferGeometry {

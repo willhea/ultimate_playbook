@@ -25,7 +25,7 @@ continue in a fresh session with no other context. Update it when a step lands.
    4. **"Back cuts under, then deep" rebuilt with everyone moving** (built, December 2026;
       decisions #40–#42), the model for the other plays:
       - **Rules** (`engine/src/rules.rs`), checked in tests and by `npm run play`: a throw stays
-        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The other six plays are listed in
+        clear of defenders, the receiver beats their defender to the disc, whoever catches it soon has a dump, everyone has a job. The three horizontal plays are still listed in
         `TO_REBUILD` in `rules.test.ts`; a rebuilt play comes off the list.
       - **Disc flight** (`engine/src/flight.rs`): slows down, curves late.
       - **Part of a step** (`Frame.timing`, fractions; `start`/`finish` in seconds in a script):
@@ -48,12 +48,33 @@ continue in a fresh session with no other context. Update it when a step lands.
    7. **More curve, and hammers and scoobers turned over** (built, December 2026; decision #42):
       throws curve half again as much (`CURVE` in `throws.ts`), and a step stores which throw it
       is (`Frame.throwKind`). `overheadTilt` in `flight.ts` turns a hammer or scoober over, for
-      the board and 3D alike. The coach picks an amount of curve at `#compare=curve` (A–C) and
+      the board and 3D alike. The coach picked B at `#compare=curve` (A–C) and
       checks the overheads at `#compare=overheads`. Bends set by hand in the plays are unchanged,
       apart from two flicks to a cut under, which now take the usual curve. The editor can't set which throw it is yet.
 
-   **Next:** the coach's corrections to that play, then the other three vertical plays the
-   same way. Keep to the basics (#43). The defense letter is no longer needed; the release letter still is.
+   8. **The formula for a cut** (built, December 2026; decisions #51–#53), the coach's
+      correction to that play: separate from the stack, fake from where the disc could come in or
+      go deep, then cut the other way at an angle. O7 fakes out and cuts in; O6 fakes in and cuts
+      out to the near corner, for an easy throw. Four new rules check it for vertical stack cuts.
+      The coach approved the other players' jobs. Defenders who bite are placed by hand for now.
+
+   9. **The other three vertical plays rebuilt** (built, December 2026; decisions #41, #51–#53):
+      cuts follow the formula and everyone has a job. All four vertical plays keep every rule. The dump rule now leaves out a player who
+      has already moved the disc on with a short pass, as in the dump and swing.
+
+   10. **Shorter set-ups, and a stack that stays put** (built, December 2026; decisions #54, #55,
+      #57, #60, #68): cutters separate with one straight run, clear of the defenders (#64). In "Clear, then the next cut" the
+      first cut is a real one that's covered. After a swing to the break side, O7 cuts from the
+      back and the stack holds. Defenders no longer step out of a cutter's way (#60),
+      and nobody runs through one or sets a pick (#68).
+
+   11. **Short fakes, and the read** (built, December 2026; decisions #65–#67): cutters fake with about three
+      hard steps, then go where the defender isn't. Three plays start alike and show the three answers:
+      cut in, go deep, or clear and go back to the stack. Three rules check it.
+
+   **Next:** the coach's corrections to those plays, and perhaps the same three answers for the second cutter. Then the horizontal plays, which have
+   their own rules (#44). Keep to the basics (#43). Still open with the coach: the
+   release letter.
 3. **3D view** (decision #39), in small pull requests:
    1. ~~a Board / 3D switch in the watch view, with free, behind-the-disc and sideline
       cameras~~ (built);
@@ -65,14 +86,17 @@ continue in a fresh session with no other context. Update it when a step lands.
       they go; hammers and scoobers turn over (`DiscView.tilt`) and are let go overhead. The top
       has a green print and the underside is yellow, so you can tell which way up it is.
    5. ~~players you can tell the front of from the back~~ (built, `src/three/kit.ts`): a face and hair
-      instead of a cap, a large number on the back and a small one on the chest.
-4. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
+      instead of a cap, a number on the back and a smaller one on the chest.
+4. **Stall count** (built, December 2026; decisions #61, #62): 1 to 10 in the corner, on the board and in 3D,
+   redder toward ten. Reaching ten is an error, shown in the editor too. What to look for at each
+   count is in `play-authoring.md`.
+5. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
 ## Where we are (November 2026)
 
 - **Specs:** [`01-app-spec.md`](01-app-spec.md) for the tool (its §10 has a status table), plus [`02-video-series-spec.md`](02-video-series-spec.md) (parked) and [`03-3d-technique-videos-spec.md`](03-3d-technique-videos-spec.md) (not started). Decisions so far are in [`00-open-questions.md`](00-open-questions.md).
-- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack.
+- **Research:** [`research/stacks.md`](research/stacks.md) covers the vertical and horizontal stack. [`research/disc-flight.md`](research/disc-flight.md) lists what we assume about throws, and which parts are measured, simulated or guessed.
 - **App:** [`app/`](../app/), a laptop-first web app (React, TypeScript, Vite, SVG field).
   - Building a play: numbered players with automatic facing, defenders who follow their player, step-by-step plays, curved runs and throws.
   - Watching it: playback, a close-up view, Present mode, and a watch view made for phones, on the board or in 3D. The watch view always shows both sidelines, and on a phone held upright the play attacks up the screen (decision #58).
@@ -117,9 +141,10 @@ The coach's design (decision #10), built in `engine/src/force.rs` and `Field.tsx
 - **The break side is shaded:** a half circle (10 yd) around the thrower on the mark's side, split from the open side by a dashed line through the thrower, parallel to the mark's arms. So moving the mark by hand (straight up, flat mark) turns the shading with it.
 - **The mark** is the defender guarding the player with the disc. The force fades in as they arrive (from 4.5 yd to 3.2 yd away) and disappears while the disc is in the air.
 - **The label** reads "Force home (flick)" or "Force away (backhand)", under "Attacking →".
+- **The arrow** (`ForceArrow.tsx`, decision #63): an F with an arrow toward the open side, just behind the thrower. It comes and goes with the mark, like the shading. Not in 3D yet.
 - **Show force** (on by default) sits next to "Show runs while playing", and Present mode follows it.
 - **`Play.open`** ('bottom' = force home, the default) is used by automatic marks. **Flip force** mirrors the whole play top to bottom (positions, bends, facing) and is undoable.
-- Next ideas, if the coach wants to experiment: a narrower angle than 180°, an arrow for the force, or hatching instead of shading.
+- Next ideas, if the coach wants to experiment: a narrower angle than 180°, or hatching instead of shading.
 
 ### Done: coach's feedback, November 2026
 - **Stack spacing in the app:** in the setup step, with nothing selected, a panel has sliders for the thrower to the front of the stack, and the space between cutters (horizontal: the thrower to the cutters). `Play.stack` records the spacing; `setStack` in `edit.ts` lines the cutters and their defenders up again. Old plays without `Play.stack` don't show the panel.
@@ -291,7 +316,7 @@ AI tools. The order, with details, is in [`strategy.md`](strategy.md#recommended
         and back in, which is what the plays already drew); a backhand mirrors a flick, an
         overhead is drawn like a flick. A script's throw gets the slight bend unless it
         says otherwise or gives `throwBend`.
-      - **Pace** (`PACE_SPEED`, average yd/s): hard 20, normal 14, floaty 9, huck 13. With a
+      - **Pace** (`PACE_SPEED`, average yd/s): hard 17, normal 13, floaty 9, huck 13 (decision #56). With a
         pace, the release follows: the throw reaches the receiver as they catch it
         (`releaseForSpeed`). The script says so when the step is too short for the pace,
         or gives both a release and a pace.
@@ -319,7 +344,7 @@ key and a budget, and the app must stay complete without AI (decision #33).
 
 ### 5. Then
 - **Video pilot (Spec 2):** record one stack play with a voiceover, to learn what the tool still needs for video.
-- **Later:** iPad and touch editing, a stall count, the 3D pilot, and branching plays (decision #14).
+- **Later:** iPad and touch editing, the 3D pilot, and branching plays (decision #14).
 
 ## Working notes (gotchas we've hit)
 

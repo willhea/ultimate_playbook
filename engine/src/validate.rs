@@ -11,6 +11,7 @@ use crate::geometry::{Vec2, dist};
 use crate::model::{Play, RawFrame, RawPlay, RawPlayer, Team};
 use crate::motion::leg;
 use crate::playback::Playback;
+use crate::stall::{STALLED, Stall, stalls};
 use serde::Serialize;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -34,6 +35,7 @@ pub enum Code {
     TooFast,
     ThrowTooFast,
     ThrowTooSlow,
+    Stalled,
     DefenderFar,
 }
 
@@ -66,6 +68,7 @@ const MOMENTS: u32 = 24;
 pub fn validate(play: &RawPlay, timing: DefenseTiming) -> Vec<Issue> {
     let playback = Play::try_from(play).ok().map(|whole| Playback::new(whole, timing));
     let mut issues = team_sizes(play);
+    let stalls = playback.as_ref().map(stalls).unwrap_or_default();
     for (k, f) in play.frames.iter().enumerate() {
         issues.extend(positions(play, k, f));
         issues.extend(holder(play, k, f));
@@ -78,6 +81,7 @@ pub fn validate(play: &RawPlay, timing: DefenseTiming) -> Vec<Issue> {
             issues.extend(run_throughs(playback, k));
             issues.extend(throw_speed(playback, k));
         }
+        issues.extend(stalls.iter().filter(|s| s.step == k).map(stalled));
     }
     issues.extend(guarding_distances(play));
     issues
@@ -215,6 +219,12 @@ fn throw_speed(playback: &Playback, k: usize) -> Option<Issue> {
     Some(issue(Level::Warning, code, k, &[id(k - 1), id(k)], message))
 }
 
+/// Nobody still has the disc when the stall count reaches ten: that's a turnover.
+fn stalled(Stall { player, step }: &Stall) -> Issue {
+    let message = format!("{player} still has the disc at stall {STALLED}. That's a turnover.");
+    issue(Level::Error, Code::Stalled, *step, &[player], message)
+}
+
 fn guarding_distances(play: &RawPlay) -> Vec<Issue> {
     let Some(setup) = play.frames.first() else { return Vec::new() };
     play.players
@@ -313,6 +323,17 @@ mod tests {
         };
         assert_eq!(near("D7"), []);
         assert_eq!(near("D6"), [Code::Overlap]);
+    }
+
+    #[test]
+    fn nobody_holds_the_disc_to_ten() {
+        let still: Spots = &[O1, ("O7", vec2(60.0, 20.0))];
+        let mut p = play(&[still, still, still]);
+        assert_eq!(found(&p), []);
+        p.frames[2].duration = 7.0;
+        let issues = validate(&p, DefenseTiming::default());
+        assert_eq!(issues.len(), 1);
+        assert_eq!((issues[0].code, issues[0].level, issues[0].frame), (Code::Stalled, Level::Error, 2));
     }
 
     #[test]

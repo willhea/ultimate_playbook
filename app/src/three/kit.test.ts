@@ -13,7 +13,7 @@ describe('telling a player’s front from their back', () => {
     expect(middle(NUMBERS.back).z).toBeCloseTo(0);
     expect(middle(NUMBERS.chest).x).toBeGreaterThan(0);
     expect(middle(NUMBERS.chest).z).toBeLessThan(-0.05);
-    expect(width(NUMBERS.back)).toBeGreaterThan(2 * width(NUMBERS.chest));
+    expect(width(NUMBERS.back)).toBeGreaterThan(1.5 * width(NUMBERS.chest));
   });
 
   it('prints both numbers the right way round for someone looking at them', () => {
