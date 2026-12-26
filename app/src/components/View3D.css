@@ -1,4 +1,4 @@
-/* The 3D view (decision #39). It fills the stage; the board/3D switch sits on top. */
+/* The 3D view. It fills the stage; the board/3D switch sits on top. */
 .view3d {
   position: relative;
   height: 100%;

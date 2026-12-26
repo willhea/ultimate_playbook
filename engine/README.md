@@ -3,14 +3,14 @@
 Works out where every player and the disc are at any moment of a play, where automatic
 defenders go, and whether a play is possible and keeps the coaching rules. The app
 (`app/`) runs it as WebAssembly. It's in Rust so the rules of ultimate can be written down
-once, tested hard, and later used to search for better cuts and throws (decision #50).
+once, tested hard, and later used to search for better cuts and throws.
 
 | | |
 |---|---|
 | `src/model.rs` | A play. `Play` is only ever a whole play, so the rest never checks for missing players. |
 | `src/geometry.rs` | Points, angles, curves. |
 | `src/motion.rs`, `src/defense.rs` | How players run, plant and react. |
-| `src/flight.rs` | How a disc flies. The numbers are still being settled with the coach. |
+| `src/flight.rs` | How a disc flies. What's measured and what's a guess is in [`disc-flight.md`](../docs/research/disc-flight.md). |
 | `src/playback.rs` | The play at any moment: where everyone is, which way they face, throws in flight. |
 | `src/force.rs` | The force: who's marking, and which side they take away. |
 | `src/defenders.rs`, `src/formations.rs` | Where automatic defenders go. The numbers to tune are at the top. |

@@ -86,11 +86,6 @@ export function setTiming(play: Play, i: number, id: string, window: RunWindow |
   return placeDefenders(replaceFrame(play, i, { ...play.frames[i], timing: Object.keys(timing).length ? timing : undefined }));
 }
 
-/** Say which throw goes up in step i. */
-export function setThrowKind(play: Play, i: number, kind: ThrowKind): Play {
-  return replaceFrame(play, i, { ...play.frames[i], throwKind: kind });
-}
-
 export function setThrowCurve(play: Play, i: number, bend: Vec | null): Play {
   return replaceFrame(play, i, { ...play.frames[i], throwCurve: bend });
 }

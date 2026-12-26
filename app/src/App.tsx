@@ -25,7 +25,7 @@ import { Icon } from './components/Icon';
 
 type DialogName = 'plays' | 'export' | 'import' | 'shortcuts' | 'share' | 'watchPlays' | null;
 
-/** Phones open the watch view; the editor is for bigger screens (decision #18). */
+/** Phones open the watch view; the editor is for bigger screens. */
 const PHONE = '(max-width: 760px), (pointer: coarse) and (max-height: 520px)';
 const isPhone = () => window.matchMedia?.(PHONE).matches ?? false;
 

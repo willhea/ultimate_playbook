@@ -1,9 +1,4 @@
-/**
- * Showing the force (spec A-2/A-3). The coach's design: the mark holds both arms
- * straight out, and the break side, the half of the field the mark takes away, is
- * shaded. The line splitting the field runs through the thrower, parallel to the
- * mark's arms. The work is done in Rust (engine/src/force.rs).
- */
+/** Showing the force, worked out in engine/src/force.rs. */
 import type { OpenSide, Play, Vec } from './types';
 import { momentOf, type PlayView } from './engine';
 

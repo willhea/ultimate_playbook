@@ -1,6 +1,6 @@
 /**
  * Which way the defense is forcing, at a glance: an F with an arrow toward the open side,
- * just behind the thrower (decision #63). It moves with them, and comes and goes with the
+ * just behind the thrower. It moves with them, and comes and goes with the
  * mark, like the break-side shading.
  */
 import type { Vec } from '../model/types';

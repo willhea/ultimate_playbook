@@ -61,11 +61,6 @@ export function saveFieldUp(up: boolean | null): void {
   }
 }
 
-/** Checks that something is a whole play (from this version or an older one), so a bad file can't break the app. */
-export function isPlay(value: unknown): boolean {
-  return readPlay(value) !== null;
-}
-
 export function exportPlay(play: Play): string {
   return JSON.stringify(play, null, 2);
 }

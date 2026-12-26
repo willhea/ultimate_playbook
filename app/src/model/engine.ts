@@ -1,8 +1,6 @@
 /**
- * The animation engine: given a play and a time in seconds, where every player and the
- * disc are and which way each player faces. The work is done in Rust (../../../engine);
- * these are the questions the app asks it. Pure functions only, so playback, scrubbing
- * and (later) video export all agree.
+ * Where every player and the disc are at a time in seconds, and which way each player faces. The work is done in Rust
+ * (engine/src/playback.rs); these are the questions the app asks it.
  */
 import type { Play, ThrowKind, Vec } from './types';
 import { askAbout, askOnce } from '../engine/plays';
@@ -45,13 +43,6 @@ export function frameTimes(play: Play): number[] {
 export function totalDuration(play: Play): number {
   const t = frameTimes(play);
   return t[t.length - 1];
-}
-
-/** Index of the frame exactly at `time`, or null when between frames. */
-export function frameAtTime(play: Play, time: number): number | null {
-  const times = frameTimes(play);
-  const i = times.findIndex((t) => Math.abs(t - time) < 1e-6);
-  return i === -1 ? null : i;
 }
 
 /** Which step `time` falls in, and how far through it. */

@@ -17,14 +17,6 @@ export function quad(p0: Vec, c: Vec, p1: Vec, t: number): Vec {
   };
 }
 
-/** Direction of travel along a quadratic Bézier curve. */
-export function quadDeriv(p0: Vec, c: Vec, p1: Vec, t: number): Vec {
-  return {
-    x: 2 * (1 - t) * (c.x - p0.x) + 2 * t * (p1.x - c.x),
-    y: 2 * (1 - t) * (c.y - p0.y) + 2 * t * (p1.y - c.y),
-  };
-}
-
 /** Control point for a path whose bend is stored relative to the midpoint. */
 export function controlPoint(p0: Vec, p1: Vec, bend: Vec | null | undefined): Vec {
   return bend ? add(mid(p0, p1), bend) : mid(p0, p1);
@@ -50,27 +42,6 @@ export function angleDiff(a: number, b: number): number {
   return d === -180 ? 180 : d;
 }
 
-/**
- * Blend two directions by mixing their unit vectors. Unlike angleLerp it never
- * jumps when the two directions are themselves changing over time. A small
- * sideways nudge in the middle of the blend means an exact about-turn (very
- * common: players in a stack stand in a straight line) still rotates smoothly,
- * turning to the left of `a`, instead of flipping all at once.
- */
-export function directionBlend(a: number, b: number, t: number): number {
-  const ra = (a * Math.PI) / 180;
-  const rb = (b * Math.PI) / 180;
-  const nudge = t * (1 - t);
-  const x = (1 - t) * Math.cos(ra) + t * Math.cos(rb) - nudge * Math.sin(ra);
-  const y = (1 - t) * Math.sin(ra) + t * Math.sin(rb) + nudge * Math.cos(ra);
-  if (Math.hypot(x, y) < 1e-9) return angleLerp(a, b, t);
-  return normalizeAngle((Math.atan2(y, x) * 180) / Math.PI);
-}
-
-export function angleLerp(a: number, b: number, t: number): number {
-  return normalizeAngle(a + angleDiff(a, b) * t);
-}
-
 /** Angle in degrees from a to b (0 = +x, 90 = +y). Falls back when the points coincide. */
 export function angleTo(a: Vec, b: Vec, fallback = 0): number {
   const dx = b.x - a.x;
@@ -79,34 +50,13 @@ export function angleTo(a: Vec, b: Vec, fallback = 0): number {
   return normalizeAngle((Math.atan2(dy, dx) * 180) / Math.PI);
 }
 
-export function angleOfVec(v: Vec, fallback = 0): number {
-  return angleTo({ x: 0, y: 0 }, v, fallback);
-}
-
 export function polar(angleDeg: number, r: number): Vec {
   const a = (angleDeg * Math.PI) / 180;
   return { x: Math.cos(a) * r, y: Math.sin(a) * r };
-}
-
-/** Cubic ease-in-out, so players accelerate and slow down instead of moving like robots. */
-export function easeInOut(u: number): number {
-  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 }
 
 export function smoothstep(e0: number, e1: number, x: number): number {
   if (e1 <= e0) return x >= e1 ? 1 : 0;
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
-}
-
-/** Length of a quadratic curve, in yards (measured along 24 pieces). */
-export function pathLength(p0: Vec, c: Vec, p1: Vec): number {
-  let len = 0;
-  let prev = p0;
-  for (let k = 1; k <= 24; k++) {
-    const p = quad(p0, c, p1, k / 24);
-    len += dist(prev, p);
-    prev = p;
-  }
-  return len;
 }

@@ -1,29 +1,13 @@
 /**
- * Automatic defenders (spec E-8). A defender who guards someone follows them from
- * step to step, so building a play only takes moving the offense:
- *
- * - While the disc is in the air to their player, the defender stays on their side
- *   of them (decision #27). In the step **after** the catch they step up to **mark**,
- *   unless the catch was a score: then the play is over.
- * - When their player cuts, the defender **chases**: a step behind, along the run.
- * - When the disc moves, or their player shifts without cutting, the defender takes up their
- *   **position** again, from their player, the disc and the open side: one spot
- *   for a handler behind the disc, another for the rest. They
- *   go as far toward it as they can run, so after a long gain they're still getting back.
- * - Otherwise the defender **keeps the same spacing** they had at the end of the last step.
- *
- * Dragging a defender in a step places them *by hand* for that step
- * (`frame.manual[id]`). The setup is always where the coach put everyone.
- *
- * Where they go is worked out in Rust (engine/src/defenders.rs). The spots are written into
- * `frame.positions` and `frame.curves`, so the file format doesn't need to know about any of this.
+ * Automatic defenders. The rules they follow are at the top of engine/src/defenders.rs. Their spots are written
+ * into `frame.positions` and `frame.curves`, so the file format doesn't need to know about any of this.
  */
 import type { Frame, Play, Vec } from './types';
 import { ask } from '../engine/rust';
 import { NUMBERS } from '../engine/numbers';
 import { defenseOf, setDefenseOf, type DefenseTiming } from './defense';
 
-/** How far behind a running player their defender ends up. */
+/** Yards behind a running player their defender ends up. */
 export const TRAIL = NUMBERS.trail;
 
 export function isManual(frame: Frame, id: string): boolean {
@@ -63,7 +47,7 @@ export function upgradeDefenders(play: Play): Play {
   return { ...play, version: 2, frames };
 }
 
-/** The play with other defense timing, defenders re-placed to match (the comparison page). */
+/** The play with other defense timing, defenders re-placed to match (tests only). */
 export function withDefense(play: Play, timing: DefenseTiming): Play {
   return setDefenseOf(placeDefenders(setDefenseOf({ ...play }, timing)), timing);
 }

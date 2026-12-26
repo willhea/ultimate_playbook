@@ -197,11 +197,6 @@ impl Playback {
         self.frame_times().last().copied().unwrap_or(0.0)
     }
 
-    /// Index of the frame exactly at `time`, or None when between frames.
-    pub fn frame_at_time(&self, time: f64) -> Option<usize> {
-        self.frame_times().iter().position(|t| (t - time).abs() < 1e-6)
-    }
-
     /// Which step `time` falls in, and how far through it.
     pub fn locate(&self, time: f64) -> (usize, f64) {
         if time <= 0.0 || self.play.frames.len() == 1 {

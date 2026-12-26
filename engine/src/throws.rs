@@ -1,4 +1,4 @@
-//! The throw words (decisions #25, #36): which throw, its shape and its pace, turned into
+//! The throw words: which throw, its shape and its pace, turned into
 //! what a step stores (the bend of the throw and when it's released). Throwers are right-handed.
 //!
 //! These change a play, so each takes one and gives back a new one.
@@ -10,7 +10,7 @@ use crate::model::{Play, PlayerIx, ThrowKind};
 use crate::motion::leg;
 use crate::playback::{Playback, ThrowFlight};
 use crate::validate::one_place;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -27,46 +27,15 @@ pub enum Shape {
     Oi,
 }
 
-/// How far each shape of throw swings off a straight line at its widest, as a share of its length.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
-pub struct Swings {
-    pub straight: f64,
-    pub slight: f64,
-    pub big: f64,
-    pub io: f64,
-    pub oi: f64,
-}
-
-/// The amounts of curve the coach chose from (B, `More`; the app's address with #compare=curve).
-/// They asked for more than the first try.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Curviness {
-    First,
-    More,
-    Most,
-}
-
-/// The one the app uses.
-pub const CURVE: Curviness = Curviness::More;
-
-impl Curviness {
-    pub fn swings(self) -> Swings {
+impl Shape {
+    /// How far the throw swings off a straight line at its widest, as a share of its length. The coach
+    /// picked these by eye, half again as much as the first try.
+    fn swing(self) -> f64 {
         match self {
-            Curviness::First => Swings { straight: 0.0, slight: 0.04, big: 0.12, io: 0.08, oi: 0.08 },
-            Curviness::More => Swings { straight: 0.0, slight: 0.07, big: 0.18, io: 0.12, oi: 0.12 },
-            Curviness::Most => Swings { straight: 0.0, slight: 0.1, big: 0.24, io: 0.16, oi: 0.16 },
-        }
-    }
-
-    fn swing(self, shape: Shape) -> f64 {
-        let swings = self.swings();
-        match shape {
-            Shape::Straight => swings.straight,
-            Shape::Slight => swings.slight,
-            Shape::Big => swings.big,
-            Shape::Io => swings.io,
-            Shape::Oi => swings.oi,
+            Shape::Straight => 0.0,
+            Shape::Slight => 0.07,
+            Shape::Big => 0.18,
+            Shape::Io | Shape::Oi => 0.12,
         }
     }
 }
@@ -81,8 +50,8 @@ pub enum Pace {
 }
 
 impl Pace {
-    /// Average speed of the disc over its flight, yd/s, from timing 252 real throws (decision #56,
-    /// `docs/research/disc-flight.md`): the fastest averaged 18. A huck hangs because it's long, not
+    /// Average speed of the disc over its flight, yd/s, from timing 252 real throws
+    /// (`docs/research/disc-flight.md`): the fastest averaged 18. A huck hangs because it's long, not
     /// because it's slow.
     pub fn speed(self) -> f64 {
         match self {
@@ -113,11 +82,11 @@ const STEP_LENGTHS: (f64, f64) = (0.6, 6.0);
 /// The bend (as stored on a step) for a throw from `from` to `to`. None is straight.
 ///
 /// An inside-out flick leaves to the thrower's left (past the mark's low hand) and flattens
-/// back right (decision #38). Everything else goes the other way, and a backhand mirrors a
+/// back right. Everything else goes the other way, and a backhand mirrors a
 /// flick. A hammer or scoober goes out to the left and drops back right, like a backhand.
-pub fn bend(from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape, curve: Curviness) -> Option<Vec2> {
+fn bend(from: Vec2, to: Vec2, kind: ThrowKind, shape: Shape) -> Option<Vec2> {
     let length = dist(from, to);
-    let swing = curve.swing(shape);
+    let swing = shape.swing();
     if swing == 0.0 || length == 0.0 {
         return None;
     }
@@ -143,7 +112,7 @@ pub fn shape_throw(play: &Play, i: usize, words: Words) -> Play {
         out.frames[i].throw_curve = words.bend;
     } else if let Some(ThrowFlight { from, to, .. }) = flight(&out, i) {
         let kind = words.kind.unwrap_or(ThrowKind::Flick);
-        out.frames[i].throw_curve = bend(from, to, kind, words.shape.unwrap_or_default(), CURVE);
+        out.frames[i].throw_curve = bend(from, to, kind, words.shape.unwrap_or_default());
     }
     out
 }
@@ -192,7 +161,7 @@ fn move_player(play: &mut Play, i: usize, p: PlayerIx, to: Vec2) {
     }
 }
 
-/// A lead pass released on the plant (decision #36): the thrower lets go as the step starts,
+/// A lead pass released on the plant: the thrower lets go as the step starts,
 /// at `speed` yd/s, to where the receiver will be. The receiver runs the same way, at the
 /// same average speed as written, but only as far as they need: they catch it on the run and
 /// stop a few steps later. So the receiver's end spot and the step's length are worked out;
@@ -242,11 +211,12 @@ mod tests {
     #[test]
     fn an_inside_out_flick_bows_left_and_everything_else_mirrors_it() {
         // Thrown up the field, so the thrower's left is toward y = 0.
-        let side = |kind, shape| bend(vec2(40.0, 20.0), vec2(60.0, 20.0), kind, shape, CURVE).map(|b| b.y < 0.0);
+        let side = |kind, shape| bend(vec2(40.0, 20.0), vec2(60.0, 20.0), kind, shape).map(|b| b.y < 0.0);
         assert_eq!(side(ThrowKind::Flick, Shape::Io), Some(true));
         assert_eq!(side(ThrowKind::Flick, Shape::Slight), Some(false));
         assert_eq!(side(ThrowKind::Backhand, Shape::Io), Some(false));
         assert_eq!(side(ThrowKind::Hammer, Shape::Big), Some(true));
+        assert_eq!(side(ThrowKind::Backhand, Shape::Slight), Some(true));
         assert_eq!(side(ThrowKind::Flick, Shape::Straight), None);
     }
 
