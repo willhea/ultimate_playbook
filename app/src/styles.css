@@ -1392,8 +1392,9 @@ input[type='range'] {
 .watch-foot {
   grid-area: foot;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding-bottom: 12px;
 }
@@ -1447,6 +1448,11 @@ input[type='range'] {
   .watch-dots {
     justify-content: flex-start;
     align-self: center;
+    gap: 0;
+  }
+
+  .watch-dot {
+    width: 25px;
   }
 }
 
@@ -1531,6 +1537,249 @@ input[type='range'] {
   .watch.is-up .rotate-btn {
     border-right: 0;
     border-bottom: 1px solid rgb(255 255 255 / 0.35);
+  }
+}
+
+/* Drawing on a play (components/Draw.tsx). Bright pink, which nothing else on the field is. */
+.watch {
+  --mark: #ff4fc3;
+}
+
+.draw-surface {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.is-drawing .field-watch,
+.draw-surface,
+.side-view svg {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mark,
+.mark-outline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark {
+  stroke: var(--mark);
+  stroke-width: 0.42;
+}
+
+.mark-throw {
+  stroke-dasharray: 0.9 0.8;
+}
+
+.mark-outline {
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 0.75;
+}
+
+.arrowhead-mark {
+  fill: var(--mark);
+}
+
+.mark-badge circle {
+  fill: #fff;
+  stroke: var(--mark);
+  stroke-width: 0.25;
+}
+
+.mark-badge text {
+  fill: #17201a;
+  font: 700 1.3px var(--font-body);
+  text-anchor: middle;
+}
+
+.draw-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.draw-tools .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.draw-pick {
+  display: flex;
+  flex: 1;
+  max-width: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.draw-pick button {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 15px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.draw-pick button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.draw-moment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.draw-moment span {
+  min-width: 7.5rem;
+}
+
+.draw-moment input {
+  flex: 1;
+  min-height: 32px;
+}
+
+.draw-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draw-list li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.draw-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.draw-words {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/1.45 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Under 16px, an iPhone zooms the page in when the box is tapped. */
+.draw-list .text-input {
+  font-size: 16px;
+}
+
+.side-view {
+  max-width: 30rem;
+  margin-bottom: 6px;
+}
+
+.side-view svg {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  cursor: grab;
+}
+
+.side-sky {
+  fill: var(--panel-2);
+}
+
+.side-ground {
+  fill: var(--turf-a);
+}
+
+.side-player circle {
+  fill: var(--offense);
+}
+
+.side-player line {
+  stroke: var(--offense);
+  stroke-width: 0.35;
+}
+
+.side-now,
+.side-path {
+  fill: none;
+  stroke-width: 0.22;
+}
+
+.side-now {
+  stroke: var(--muted);
+  stroke-dasharray: 0.5 0.4;
+}
+
+.side-path {
+  stroke: var(--mark);
+  stroke-width: 0.35;
+}
+
+.side-path.is-unset {
+  opacity: 0.4;
+}
+
+.side-handle {
+  fill: #fff;
+  stroke: var(--mark);
+  stroke-width: 0.3;
+}
+
+/* Smaller playback buttons leave room for the tools and the list. */
+.is-drawing .watch-controls .round-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.draw-foot {
+  flex-direction: column;
+}
+
+.draw-foot .button-row,
+.draw-foot .status {
+  margin: 0;
+}
+
+.draw-foot .status:empty {
+  display: none;
+}
+
+.draw-foot .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  .watch.is-drawing {
+    grid-template-areas: 'bar bar' 'notice notice' 'stage stage' 'step step' 'controls foot';
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+
+  .is-drawing .watch-controls {
+    gap: 10px;
+    justify-content: flex-start;
+    padding-bottom: 12px;
+  }
+
+  /* The notes make way for the tools, so the field gives up a little height too. */
+  .is-drawing .watch-stage .field-watch {
+    width: min(100%, 48dvh * var(--shape));
   }
 }
 

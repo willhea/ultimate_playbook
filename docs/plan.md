@@ -90,7 +90,9 @@ continue in a fresh session with no other context. Update it when a step lands.
 4. **Stall count** (built, December 2026; decisions #61, #62): 1 to 10 in the corner, on the board and in 3D,
    redder toward ten. Reaching ten is an error, shown in the editor too. What to look for at each
    count is in `play-authoring.md`.
-5. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
+5. **Drawing on a play** (built, December 2026; decision #70), in `drawing.ts` and `Draw.tsx`. Possible next
+   steps: Claude's own version drawn on the same play, and drawings shown in the editor.
+6. The live app is https://willhea.github.io/ultimate_playbook/. Every merge into `main`
    publishes it, then checks it's being served.
 
 ## Where we are (November 2026)

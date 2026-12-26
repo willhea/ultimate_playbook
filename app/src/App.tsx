@@ -4,7 +4,8 @@ import { evaluate, staticFacing } from './model/engine';
 import { addStep, flipForce, newId, setFacing } from './model/edit';
 import { createPlay } from './model/defaults';
 import { examplePlays, playbook } from './plays';
-import { decodePlay, pageAddress, parseHash } from './model/share';
+import { decodeDrawing, decodePlay, pageAddress, parseHash } from './model/share';
+import type { Mark } from './model/drawing';
 import { scriptPlay } from './plays/script';
 import { saveCurrentId, savePlays } from './model/storage';
 import { FULL_VIEW, type ViewBox } from './model/field';
@@ -22,6 +23,8 @@ import { Watch } from './components/Watch';
 import { PhonePreview } from './components/PhonePreview';
 import { insideFrame } from './state/insideFrame';
 import { Icon } from './components/Icon';
+
+const NO_MARKS: Mark[] = [];
 
 type DialogName = 'plays' | 'export' | 'import' | 'shortcuts' | 'share' | 'watchPlays' | null;
 
@@ -64,6 +67,9 @@ export function App() {
   });
   const [presenting, setPresenting] = useState(false);
   const [dialog, setDialog] = useState<DialogName>(null);
+  const [drawing, setDrawing] = useState(false);
+  /** What's been drawn, and on which play. */
+  const [drawn, setDrawn] = useState<{ playId: string; marks: Mark[] } | null>(null);
   const [previewing, setPreviewing] = useState(false);
 
   const view = evaluate(shown, playback.time);
@@ -86,23 +92,40 @@ export function App() {
       setIn3d(route.in3d);
       setDialog(null);
       setPresenting(false);
+      setDrawing(false);
+      /** Open the drawing in the link, if there is one, at the moment of its first mark. */
+      const showDrawing = async (on: Play) => {
+        if (!route.draw) return;
+        try {
+          const marks = await decodeDrawing(route.draw, on);
+          if (!live) return;
+          setDrawn({ playId: on.id, marks });
+          setDrawing(true);
+          setIn3d(false);
+          playbackRef.current.seek(marks[0].time, on);
+        } catch (err) {
+          if (live && err instanceof Error) setNotice(err.message);
+        }
+      };
+      playbackRef.current.goToFrame(0);
       if (route.kind === 'playbook') {
         const entry = playbook().find((e) => e.slug === route.slug);
         setGuest(entry ?? null);
         setNotice(entry ? '' : 'That play isn’t in the playbook any more. Here is one of yours instead.');
+        if (entry) await showDrawing(entry.play);
       } else {
         try {
           const shared = await decodePlay(route.code);
           if (!live) return;
           setGuest({ play: shared });
           setNotice('');
+          await showDrawing(shared);
         } catch (err) {
           if (!live) return;
           setGuest(null);
           setNotice(err instanceof Error ? err.message : 'That link could not be opened.');
         }
       }
-      playbackRef.current.goToFrame(0);
     };
     apply();
     window.addEventListener('hashchange', apply);
@@ -122,6 +145,7 @@ export function App() {
     window.history.replaceState(null, '', `${pageAddress()}#playbook=${slug}`);
     setGuest(entry);
     setNotice('');
+    setDrawing(false);
     playback.goToFrame(0, entry.play);
     setDialog(null);
   };
@@ -129,6 +153,7 @@ export function App() {
     clearLink();
     setGuest(null);
     setNotice('');
+    setDrawing(false);
     dispatch({ type: 'open', id });
     playback.goToFrame(0);
     setDialog(null);
@@ -248,6 +273,11 @@ export function App() {
           in3d={in3d}
           onIn3d={setIn3d}
           notice={notice}
+          slug={guest?.slug}
+          drawing={drawing}
+          onDrawing={setDrawing}
+          marks={drawn?.playId === shown.id ? drawn.marks : NO_MARKS}
+          onMarks={(marks) => setDrawn({ playId: shown.id, marks })}
           onPlays={() => setDialog('watchPlays')}
           onShare={() => setDialog('share')}
           onCopy={copyGuest}

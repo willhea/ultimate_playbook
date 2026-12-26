@@ -31,6 +31,20 @@ Focus for now: **the vertical stack** (decision #23).
    (it's the same shape, written in TypeScript), list it in `verticalPlays`, run
    `npm run check` and `npm run screenshots`, and open a pull request.
 
+## When the coach sends a drawing
+
+The coach can draw corrections on a play (**Draw** in the watch view, decision #70) and paste
+them in the chat. Each line of the message is one mark: the step and the moment it was drawn
+on, whose run it is or that it's a throw, then its length, angle, plants, bend and end spot.
+Work from those numbers. Angles are off straight ahead or straight back along the field, spots
+are in the coordinates below, and a throw's right and left are the thrower's.
+- The link opens the drawing on the play. To look at it on your branch, open the part after
+  `#` in `npm run dev`. A playbook link shows the play as it is now, so after a change you see
+  the coach's lines over the new version: compare them before sending it back.
+- A drawing is where to go, not when to arrive or how fast. Work out the timing as usual, and
+  ask if the coach's note doesn't settle it.
+- If a drawn cut or throw breaks one of the coach's rules, say so rather than changing the line.
+
 ## The field
 
 All positions are in **yards**, as `{ "x": …, "y": … }`.

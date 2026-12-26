@@ -4,14 +4,11 @@
  * play, list what's wrong in plain words, and make a link to the live app.
  */
 import type { Play, Vec } from '../model/types';
-import { playLink } from '../model/share';
+import { LIVE_APP, playLink } from '../model/share';
 import { checkRules } from '../model/rules';
 import { validatePlay, type Issue } from '../model/validate';
 import { scriptPlay, type PlayScript, type Run, type StepScript } from './script';
 import { THROW_KINDS, THROW_PACES, THROW_SHAPES } from '../model/throws';
-
-/** The public app. Draft links open here, so the coach can watch a draft on any computer. */
-export const LIVE_APP = 'https://willhea.github.io/ultimate_playbook/';
 
 const PLAYER_IDS = new Set(['O1', 'O2', 'O3', 'O4', 'O5', 'O6', 'O7', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7']);
 
@@ -169,7 +166,7 @@ export function checkDraft(script: PlayScript): DraftCheck {
   return { play, issues, lines, rules, ok: !issues.some((i) => i.level === 'error') };
 }
 
-/** The draft-preview link: the live app, with the whole play inside the link. */
+/** The draft-preview link: the live app, so the coach can open it on any computer, with the whole play inside the link. */
 export function draftLink(code: string): string {
   return playLink(LIVE_APP, code);
 }

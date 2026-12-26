@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkDraft, draftLink, LIVE_APP, parseScript } from './draft';
+import { checkDraft, draftLink, parseScript } from './draft';
+import { LIVE_APP } from '../model/share';
 import { resolveRelative } from './script';
 import { createPlay } from '../model/defaults';
 import { underThenDeep, verticalPlays } from './vertical';

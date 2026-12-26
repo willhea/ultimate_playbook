@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { DiscShape } from './DiscShape';
 import { ForceArrow } from './ForceArrow';
 import type { Play, Player, Vec } from '../model/types';
@@ -44,7 +44,11 @@ interface Props {
   radius?: number;
   /** Attack up the screen instead of to the right. For watching: dragging doesn't work turned. */
   upright?: boolean;
+  /** Show the runs of this step, whatever the time. */
+  routesOf?: number;
   className?: string;
+  /** Drawn on top, in field yards. */
+  children?: ReactNode;
 }
 
 const round = (n: number, digits: number) => Number(n.toFixed(digits));
@@ -81,14 +85,16 @@ export function Field({
   onNeedFrame,
   radius: R = PLAYER_RADIUS,
   upright = false,
+  routesOf,
   className,
+  children,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const [discDrag, setDiscDrag] = useState<{ pos: Vec; target: string | null } | null>(null);
   const editable = Boolean(onEdit);
   const editing = editable && editIndex !== null;
-  const stepIndex = editIndex ?? view.index;
+  const stepIndex = editIndex ?? routesOf ?? view.index;
   const frame = play.frames[stepIndex];
   const prevFrame = stepIndex > 0 ? play.frames[stepIndex - 1] : null;
 
@@ -163,7 +169,7 @@ export function Field({
   const movers = prevFrame
     ? play.players.filter((p) => dist(prevFrame.positions[p.id], frame.positions[p.id]) > MIN_PATH)
     : [];
-  const showPaths = editing || (showRoutes && view.u < 1 && view.index > 0);
+  const showPaths = editing || (showRoutes && (routesOf !== undefined ? routesOf > 0 : view.u < 1 && view.index > 0));
   const throwGeo = stepIndex > 0 ? throwGeometry(play, stepIndex) : null;
 
   const playersInOrder: Player[] = [
@@ -361,6 +367,7 @@ export function Field({
           )}
         </g>
       )}
+      {children}
       </g>
       {upright && <UprightLabels view={viewBox} force={showForce ? forceLabel(play.open) : null} />}
     </svg>
