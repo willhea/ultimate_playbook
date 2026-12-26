@@ -18,7 +18,7 @@ Focus for now: **the vertical stack** (decision #23).
    - explains anything malformed in the script, in plain words;
    - runs the same checks as every built-in play (`validatePlay`): players on the field,
      nobody on top of anyone or running through anyone, believable running and throwing
-     speeds;
+     speeds, and nobody still holding the disc at stall 10 (9 seconds after the catch, #61);
    - saves a picture of each step to `app/drafts/pictures/`;
    - prints a **draft link** to the live app, with the whole play inside the link.
 4. **Look at every picture** and fix the errors and warnings before the coach sees anything.
@@ -114,7 +114,7 @@ All positions are in **yards**, as `{ "x": …, "y": … }`.
     Seen by a right-handed thrower: an inside-out flick bows out to their left and flattens
     back right (the break-side flick, #38); outside-in bows right. A backhand is the mirror
     image. `slight` and `big` are outside-in: out away from the mark and back in.
-  - `pace`: `hard` (20 yd/s), `normal` (14), `floaty` (9) or `huck` (13, and long, so it hangs).
+  - `pace`: `hard` (17 yd/s), `normal` (13), `floaty` (9) or `huck` (13, and long, so it hangs).
     With a pace, leave out `release`: the app releases the throw so it reaches the receiver
     as they catch it.
 - **`release`**: when the disc leaves the thrower's hand, either a fraction of the step
@@ -170,18 +170,32 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   dump, or re-form the stack ahead of the disc. "Back cuts under, then deep" is the model.
 - **The rules in `engine/src/rules.rs` hold** (#40). `npm run play` lists any the draft breaks,
   as "Rule · …" lines.
-- **A huck goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
+- **Make the throw easy** (#51): a good offense doesn't rely on great throws. Use a fake or
+  better spacing to get the cutter open, and send them where the thrower already looks, before
+  reaching for a bigger bend or a longer throw. In "Back cuts under, then deep", O6 fakes in,
+  then goes to the near corner.
+- **If a throw does have to be a huck, it goes around the defender** (#42): `"shape": "big"`, landing well into the end zone,
   with the receiver's body between their defender and the disc.
 
 - **Vertical stack: cuts come from the back of the stack.** End-zone sets and break-side
   cuts come from the front (decision #7; a test enforces it for the built-in plays).
-- **A cutter separates before cutting:** from the back of the stack, a set-up of about 10 yd,
-  **mostly across**, out into the open-side space and away from the stack, then the cut (#31).
-  Too far downfield and it doesn't clear the stack or open up angles. Never run through the
-  stack: that's a pick. The defender stays deep and on the open side of the cutter: place
-  them by hand (see the example).
-- **Cuts are straight legs with hard changes of direction**, not smooth arcs. Write a
-  set-up and a cut as **two steps**, with no bend: the app plants where they meet (#24).
+- **A vertical stack cut has three parts** (#52, #53; `npm run play` checks them):
+  1. **Separate:** one straight run, about 10 yd, away from the stack (#54). Don't
+     run in toward the thrower first: it takes too long. Plant at least 8 yd from the stack.
+     Too close to the thrower and they can only cut out. Too close to the stack is a pick.
+     Stay at least 3 yd from the other defenders, and more is better: they don't step aside
+     (#60), and going through one is a foul or a pick (#68). From the back of the stack, one straight run out toward
+     the end zone and the sideline separates and fakes in one step (#64).
+  2. **Fake** 3 to 5 yd one way. Out is toward the end zone and the sideline; in is back toward
+     the disc. Place the defender by hand, going a bit further than the cutter does.
+  3. **Plant and cut the other way, at an angle,** rarely straight in or out, so the throw goes to
+     the side away from the defender. Start the defender's chase about 0.35 s late, on the inside.
+
+  "Back cuts under, then deep" is the example. After a swing to the break side the stack stays
+  put, and the next cut comes from the back, on the break side (#55). They're open because of
+  the side, so the distance isn't checked.
+- **Cuts are straight legs with hard changes of direction**, not smooth arcs, with no bend: the
+  app plants where the steps meet (#24).
 - **Throws lead the receiver to space,** on the side away from their defender, at a good
   angle. Most throws bend slightly (#25).
 - **Timing throws** (a break-side cut from the front, the dump and swing) go up as the cut
@@ -191,6 +205,15 @@ So a script describes the offense, and any deliberate defense, and nothing else:
   past the mark's low hand: it leaves toward the break side and flattens into the cutter's path
   (a bend toward the break side and downfield, like `{ "x": 4, "y": -6.4 }` for an 8 yd cut).
   A backhand would have to go around the mark. Don't draw step-outs (#38).
+- **What the thrower looks for goes with the stall count** (#62). The coach's rules of thumb, not
+  checks; it depends on the situation:
+  - A **cutter** who has just caught it: 1–2 continuation, where the cutter was running (most
+    often the break side), or a huck if it's open; 3–4 throws downfield; 5–6 the dump, facing
+    them with their chest and staying with them; 7–8 a second reset; 9 punt, as far downfield
+    as they can, quickly.
+  - A **handler:** 1–2 a quick swing, or a huck if it's open; 3–5 throws downfield; 6–7 the
+    dump; 8 a second reset; 9 punt.
+  - Nothing is planned for 10. That's the turnover.
 - **Talk to the coach in relative terms** too: "O2 is 10 yd break side, 2 yd behind O1",
   not coordinates (#30).
 

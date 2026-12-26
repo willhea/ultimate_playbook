@@ -8,10 +8,12 @@ import { CURVE, CURVES, PACE_SPEED, throwBend } from './throws';
 import { validatePlay } from './validate';
 import { stepMotion } from '../test/motion';
 
-/** The first two steps of "under, then deep": the set-up, then O7's cut under for O1's throw. */
+/** O7 separates from the stack, then cuts under for O1's throw. Its own spots, so changing the built-in plays doesn't change these tests. */
+const o7Separates = { name: 'O7 separates', notes: '', duration: 1.8, runs: { O7: { x: 76.5, y: 23.9 } } };
+const o7Cut: PlayScript['steps'][number] = { name: 'O7 cuts in', notes: '', duration: 4, runs: { O7: { x: 57, y: 33 } }, throwTo: 'O7', throw: { pace: 'normal' } };
 const cut = (step: Partial<PlayScript['steps'][number]> = {}): PlayScript => ({
   ...underThenDeep,
-  steps: [underThenDeep.steps[0], { ...underThenDeep.steps[1], runs: { O7: underThenDeep.steps[1].runs!.O7 }, ...step }],
+  steps: [o7Separates, { ...o7Cut, ...step }],
 });
 
 /** Which way a bend bows out from the line from `from` to `to`, seen by the thrower: +1 left, −1 right. */

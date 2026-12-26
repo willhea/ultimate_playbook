@@ -1,6 +1,6 @@
 /**
  * Which way the play attacks in the watch view: up the screen on a phone held upright, to
- * the right everywhere else, unless the viewer turned the field (decision #65).
+ * the right everywhere else, unless the viewer turned the field (decision #69).
  */
 import { useState, useSyncExternalStore } from 'react';
 import { loadFieldUp, saveFieldUp } from '../model/storage';

@@ -3,6 +3,7 @@
 import { test, expect } from './fixtures';
 import { TRAIL } from '../src/model/defenders';
 import { createPlay } from '../src/model/defaults';
+import { addStep, updateFrame } from '../src/model/edit';
 import { createDemoPlay } from '../src/plays';
 
 test('build a step: drag a run, bend it, and throw to the runner', async ({ app, page }) => {
@@ -29,6 +30,19 @@ test('build a step: drag a run, bend it, and throw to the runner', async ({ app,
   expect(Math.hypot(disc.x - end.x, disc.y - end.y)).toBeLessThan(1.5);
 });
 
+test('holding the disc to stall 10 is flagged until the play is quick enough (decision #61)', async ({ app, page }) => {
+  const play = addStep(createPlay('Blank'), 0);
+  await app.open({ plays: [updateFrame(play, 1, { duration: 9.5 })] });
+  const problem = page.getByRole('status').filter({ hasText: 'O1 still has the disc at stall 10' });
+  await expect(problem).toBeVisible();
+  await app.stepChip(1).click();
+  await expect(page.getByTestId('stall')).toHaveText('10');
+
+  await page.getByLabel(/^Length/).fill('2');
+  await expect(problem).toHaveCount(0);
+  await expect(page.getByTestId('stall')).toHaveText('3');
+});
+
 test('defenders follow the player they guard, unless placed by hand', async ({ app, page }) => {
   await app.open({ plays: [createPlay('Blank')] });
   await app.button('Add step').click();
@@ -47,6 +61,8 @@ test('defenders follow the player they guard, unless placed by hand', async ({ a
 test('show the force on the mark, flip it, and hide it', async ({ app, page }) => {
   await app.open({ plays: [createDemoPlay()] });
   await expect(app.field.getByTestId('force-label')).toHaveText(/force home \(flick\)/i);
+  const arrow = app.field.getByTestId('force-arrow').locator('path');
+  await expect(arrow).toHaveAttribute('transform', 'rotate(90)'); // down, toward the home sideline
   await expect(app.field.getByTestId('mark-arms')).toHaveCount(1); // only the mark has arms
   await expect(app.field.getByTestId('player-D1').getByTestId('mark-arms')).toHaveCount(1);
   await expect(app.field.getByTestId('force-break-side')).toBeVisible();
@@ -54,12 +70,14 @@ test('show the force on the mark, flip it, and hide it', async ({ app, page }) =
 
   await app.button('Flip force').click();
   await expect(app.field.getByTestId('force-label')).toHaveText(/force away \(backhand\)/i);
+  await expect(arrow).toHaveAttribute('transform', 'rotate(-90)');
   const o1 = await app.playerState('O1');
   expect((await app.playerState('D1')).y).toBeGreaterThan(o1.y); // the mark moved to the new break side
   await app.button('Undo').click();
   expect((await app.playerState('D1')).y).toBeCloseTo(before.y, 1);
 
   await page.getByLabel('Show force').uncheck();
+  await expect(arrow).toHaveCount(0);
   await expect(app.field.getByTestId('mark-arms')).toHaveCount(0);
   await expect(app.field.getByTestId('force-break-side')).toHaveCount(0);
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pickAfterTurn } from './useFieldDirection';
 
-describe('turning the field (decision #65)', () => {
+describe('turning the field (decision #69)', () => {
   it.each([true, false])('remembers a pick that differs from the device, and forgets it when turned back (automatic up: %s)', (automatic) => {
     const pick = pickAfterTurn(automatic, automatic);
     expect(pick).toBe(!automatic);

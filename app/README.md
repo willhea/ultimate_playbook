@@ -14,6 +14,7 @@ for what it's meant to become.
 - **Watch and share:** phones open a watch view (big field, thumb-sized controls, the notes underneath). **Share** makes a link with the whole play inside it; whoever opens it can watch and make their own copy. The playbook's built-in plays have short links (`#playbook=…`).
 - **Stack spacing:** on the setup step, with no player selected, sliders set the distance to the stack and the space between cutters.
 - **The force:** the mark holds out their arms and the break side is shaded. **Flip force** switches force home and force away; **Show force** hides it.
+- **The stall count** runs from 1 to 10 in the corner while someone has the disc, getting redder toward 10. A play where someone holds it to 10 is flagged: that's a turnover.
 - Click a player to set their **facing** (automatic by default) or who a defender **guards**.
 - **Space** plays, **→** plays just the next step, **←** goes back. Press **?** for all shortcuts.
 - **Present** hides everything except the field, for screen recording.
