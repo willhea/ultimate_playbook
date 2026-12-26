@@ -264,9 +264,13 @@ fn vertical_stack_cut(playback: &Playback, t: &Throw) -> Vec<RuleBreak> {
     }
 
     let fake = (i >= 2).then(|| at(i - 1, r) - at(i - 2, r)).filter(|f| f.length() >= A_FAKE && f.dot(cut) < 0.0);
-    if let Some(yards) = fake.map(|f| f.length()).filter(|&yards| yards > SHORT_FAKE) {
-        let message = format!("{who} fakes for {} yd. A few hard steps are enough.", one_place(yards));
-        breaks.push(found(Rule::ShortFake, vec![], message));
+    // Both the fake and any steps out of the stack before it.
+    for k in (1..i).rev().take(2) {
+        let yards = dist(at(k, r), at(k - 1, r));
+        if yards > SHORT_FAKE {
+            let message = format!("{who} runs {} yd to set up the cut. Three hard steps are enough.", one_place(yards));
+            breaks.push(found(Rule::ShortFake, vec![], message));
+        }
     }
     if fake.is_none() {
         let message = format!("{who} cuts without a fake the other way first, so nothing moves their defender.");
@@ -568,6 +572,15 @@ mod tests {
         };
         assert!(!faked(vec2(74.0, 17.0)));
         assert!(faked(vec2(75.0, 22.0)));
+        // Nor is the way out of the stack before a jab in.
+        let set_up = |out: Vec2| {
+            let (o1, jab) = (vec2(40.0, 20.0), out + vec2(-2.5, 2.0));
+            let mut p = play(&[("O1", None, &[o1; 4]), ("O7", None, &[vec2(70.0, 13.0), out, jab, vec2(92.0, 32.0)])]);
+            p.frames[3].holder = 1;
+            rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::ShortFake)
+        };
+        assert!(!set_up(vec2(74.0, 17.0)));
+        assert!(set_up(vec2(75.0, 23.0)));
     }
 
     #[test]

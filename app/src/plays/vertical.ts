@@ -18,7 +18,7 @@ const level = (positions: typeof setup) => {
 // 1. separate: get clear of the stack, to where the thrower could throw it in or deep.
 //    Too close and they can only cut out;
 // 2. fake one way, so the defender has to go with it. Out is toward the end zone and the
-//    sideline; in is back toward the disc. A few hard steps are enough (#65). For a cut from
+//    sideline; in is back toward the disc. Three hard steps is the default (#65). For a cut from
 //    the back of the stack, three steps straight out do both;
 // 3. read the defender (#66): behind you, cut in; on the disc side, go deep. There's one play
 //    for each answer, rather than one that changes;
@@ -35,7 +35,7 @@ const level = (positions: typeof setup) => {
 // Everyone has a job (decision #41): while O7 and O6 cut, the rest hold the lane open, then
 // move up with the disc. `start` and `finish` are seconds into the step.
 
-/** Three hard steps out of the back of the stack: far enough to be clear of it, and to see what the defender does (#65). */
+/** Three hard steps out of the back of the stack, the same for every cutter: far enough to be clear of it, and to see what the defender does (#65). */
 const FAKE_OUT = { open: 4.2, ahead: 4.5 };
 
 export const underThenDeep: PlayScript = {
@@ -61,15 +61,15 @@ export const underThenDeep: PlayScript = {
     {
       name: 'O7 plants and cuts in',
       notes:
-        'O7 plants hard and cuts back in at an angle, toward the sideline. D7 is still going the other way. O1 throws to the sideline side, so O7 catches it with their body between D7 and the disc. While it’s in the air, O6 separates from the stack too, so they’re in the lane as O7 catches it, and the handlers start moving up.',
+        'O7 plants hard and cuts back in at an angle, toward the sideline. D7 is still going the other way. O1 throws to the sideline side, so O7 catches it with their body between D7 and the disc. As O7 catches it, O6 takes the same three hard steps out of the stack. D6 has just seen a throw go under, so they stay on the disc side to stop the next one. The handlers start moving up.',
       duration: 3.2,
       runs: {
         O7: { x: 51.5, y: 31.5 },
         // Placed by hand: D7 turns around a beat late and chases, on the inside.
         D7: { to: { from: 'O7', ahead: 4.8 }, start: 0.35 },
-        O6: { to: { from: 'O6', open: 10, ahead: 5 }, start: 1, finish: 2.8 },
-        // Placed by hand: D6 stays on the open side of O6, about level, watching the in cut.
-        D6: { to: { from: 'O6', open: 3.5, ahead: 0.7 }, start: 1.1, finish: 2.8 },
+        O6: { to: { from: 'O6', ...FAKE_OUT }, start: 2.1 },
+        // Placed by hand: D6 waits for the in cut.
+        D6: { to: { from: 'O6', open: 2.5, ahead: -2 }, start: 2.2 },
         O1: { to: { from: 'O1', ahead: 3 }, start: 1.8 },
         O2: { to: { from: 'O2', ahead: 3 }, start: 1.9 },
       },
@@ -77,14 +77,14 @@ export const underThenDeep: PlayScript = {
       throw: { pace: 'normal' },
     },
     {
-      name: 'O6 fakes in',
+      name: 'O6 jabs in',
       notes:
-        'Now the same thing the other way around. O7 has the disc and looks up, and O6 is where the throw could come in or go deep. O6 goes hard in, as if they want the disc right there. D6 has to come down with them to stop it, which leaves the space behind open. O1 comes up to be the dump.',
-      duration: 1.3,
+        'The read again: D6 is in front, so the space behind them is open. O6 jabs in with two hard steps, as if they want the disc right there, and D6 jumps on it. O1 comes up to be the dump.',
+      duration: 1,
       runs: {
-        O6: { from: 'O6', ahead: -4.8, open: 1.5 },
-        // Placed by hand: D6 bites on the fake, and ends up between O6 and the disc.
-        D6: { from: 'O6', ahead: -2.5, open: 1 },
+        O6: { from: 'O6', open: 2, ahead: -2.5 },
+        // Placed by hand: D6 bites, and comes in further.
+        D6: { from: 'O6', open: 1.6, ahead: -2.8 },
         O1: { from: 'disc', break: 9, back: 5 },
       },
     },
@@ -260,7 +260,7 @@ export const breakSideFromFront: PlayScript = {
     {
       name: 'O3 fakes to the open side',
       notes:
-        'O3 takes a few hard steps to the open side, as if they want the easy flick. D3 is already cheating that way, and goes further to take it away. That leaves the whole break side open behind them.',
+        'O3 takes three hard steps to the open side, as if they want the easy flick. D3 is already cheating that way, and goes further to take it away. That leaves the whole break side open behind them.',
       duration: 1.1,
       runs: {
         O3: { from: 'O3', open: 4 },
