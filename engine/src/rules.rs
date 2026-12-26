@@ -46,6 +46,8 @@ pub const BODY_POSITION: f64 = 2.0;
 pub const DUMP_REACH: std::ops::RangeInclusive<f64> = 5.0..=13.0;
 /// …within this long (s).
 pub const DUMP_WITHIN: f64 = 2.0;
+/// …unless they've already moved the disc on with a pass no longer than this (yd), like a swing.
+pub const SHORT_PASS: f64 = 16.0;
 /// Someone who never gets this far (yd) from where they started has no job in the play.
 pub const A_JOB: f64 = 2.0;
 
@@ -72,7 +74,7 @@ pub fn check_rules(playback: &Playback) -> Vec<RuleBreak> {
     let mut breaks = Vec::new();
     breaks.extend(throws.iter().flat_map(|t| throw_clear_of_defenders(playback, t)));
     breaks.extend(throws.iter().flat_map(|t| receiver_beats_defender_to_disc(playback, t)));
-    breaks.extend(throws.iter().filter_map(|t| dump_in_reach(playback, t)));
+    breaks.extend(throws.iter().filter_map(|t| dump_in_reach(playback, &throws, t)));
     breaks.extend(throws.iter().flat_map(|t| vertical_stack_cut(playback, t)));
     breaks.extend(everyone_has_a_job(&playback.play));
     breaks
@@ -169,10 +171,15 @@ fn receiver_beats_defender_to_disc(playback: &Playback, t: &Throw) -> Vec<RuleBr
 }
 
 /// Whoever catches the disc short of the end zone soon has a teammate beside or behind them
-/// to dump it to.
-fn dump_in_reach(playback: &Playback, t: &Throw) -> Option<RuleBreak> {
+/// to dump it to, unless they've already moved it on with a short pass.
+fn dump_in_reach(playback: &Playback, throws: &[Throw], t: &Throw) -> Option<RuleBreak> {
     let ready = t.caught + DUMP_WITHIN;
     if t.to.x >= GOAL_LINE || ready > playback.total_duration() {
+        return None;
+    }
+    if throws.iter().any(|next| {
+        next.step > t.step && next.thrower == t.receiver && next.release <= ready && dist(t.to, next.to) <= SHORT_PASS
+    }) {
         return None;
     }
     let view = playback.evaluate(ready);
@@ -304,6 +311,24 @@ mod tests {
         let found = cut_under(vec2(46.0, 24.0), vec2(45.0, 32.0));
         assert_eq!(rules(&found), [Rule::ThrowClearOfDefenders, Rule::ReceiverBeatsDefenderToDisc]);
         assert_eq!(found[0].players, ["O7", "D7"]);
+    }
+
+    /// O1 throws to O7, and nobody comes up behind O7. O7 is holding the disc in the last
+    /// step, or throws it on to O2, who is `ahead` of them.
+    fn dump_missing(holder_after: usize, ahead: f64) -> bool {
+        let (o1, o7, o2) = (vec2(20.0, 20.0), vec2(40.0, 25.0), vec2(40.0 + ahead, 25.0));
+        let mut p = play(&[("O1", None, &[o1, o1, o1]), ("O7", None, &[o7, o7, o7]), ("O2", None, &[o2, o2, o2])]);
+        p.frames[1].holder = 1;
+        p.frames[2].holder = holder_after;
+        p.frames[2].duration = 3.0;
+        rules(&check_rules(&Playback::new(p, DefenseTiming::default()))).contains(&Rule::DumpInReach)
+    }
+
+    #[test]
+    fn whoever_holds_the_disc_needs_a_dump_unless_they_swing_it_on() {
+        assert!(dump_missing(1, 12.0));
+        assert!(!dump_missing(2, 12.0)); // a swing
+        assert!(dump_missing(2, 30.0)); // a huck with nobody behind
     }
 
     /// O7 starts at 75 yd in a vertical stack behind O6, with the disc at (40, 20), and catches

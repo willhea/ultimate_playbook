@@ -14,11 +14,14 @@ describe('example plays', () => {
     it(`${play.title}: the first cut comes from the back of the stack, unless it is to the break side`, () => {
       const stack = ['O3', 'O4', 'O5', 'O6', 'O7'];
       const setup = play.frames[0].positions;
-      const step = play.frames.findIndex((f, k) => k > 0 && stack.some((id) => dist(f.positions[id], play.frames[k - 1].positions[id]) > 3));
+      const moves = (k: number) => stack.filter((id) => dist(play.frames[k].positions[id], play.frames[k - 1].positions[id]) > 3);
+      // All five moving at once is the stack sliding over, not a cut.
+      const step = play.frames.findIndex((_, k) => k > 0 && moves(k).length > 0 && moves(k).length < stack.length);
       if (step === -1) return; // a handler-only play, like the dump and swing
-      const cutter = stack.find((id) => dist(play.frames[step].positions[id], play.frames[step - 1].positions[id]) > 3)!;
+      const cutter = moves(step)[0];
       const back = stack.reduce((a, b) => (setup[b].x > setup[a].x ? b : a));
-      const breakSide = play.frames[step].positions[cutter].y < setup[cutter].y; // the open side is the bottom (y → 40)
+      // The first move may be a fake the other way (decision #52), so look at the step after it too.
+      const breakSide = play.frames.slice(step, step + 2).some((f) => f.positions[cutter].y < setup[cutter].y); // the open side is the bottom (y → 40)
       expect(cutter === back || breakSide, `${cutter} cut first`).toBe(true);
     });
   }
