@@ -5,9 +5,9 @@ import type { PlayScript } from './script';
 const stack = DEFAULT_STACK.vertical;
 const at = { x: 40, y: 20 };
 const setup = stackPositions(stack, at);
-/** Defenders in the middle of the stack stand about level with their players, so the back cutter has a clear way out (#64). */
+/** Defenders in the stack stand about level with their players, so the back cutter has a clear way out (#64), and D7 could go either way (#66). */
 const level = (positions: typeof setup) => {
-  for (const n of [4, 5, 6]) positions[`D${n}`] = { x: positions[`O${n}`].x + 1.5, y: positions[`O${n}`].y + 4.6 };
+  for (const n of [4, 5, 6, 7]) positions[`D${n}`] = { x: positions[`O${n}`].x + 1.5, y: positions[`O${n}`].y + 4.6 };
   return positions;
 };
 // Stack (decisions #28, #38): O3 (55,15), O4 (60,14.6), O5 (65,14.2), O6 (70,13.8), O7 (75,13.4): the front
@@ -18,10 +18,13 @@ const level = (positions: typeof setup) => {
 // 1. separate: get clear of the stack, to where the thrower could throw it in or deep.
 //    Too close and they can only cut out;
 // 2. fake one way, so the defender has to go with it. Out is toward the end zone and the
-//    sideline; in is back toward the disc. For an in cut from the back of the stack, one
-//    straight run out does both;
-// 3. plant and cut the other way, at an angle, so the throw goes to the side away from the
+//    sideline; in is back toward the disc. Three hard steps is the default (#65). For a cut from
+//    the back of the stack, three steps straight out do both;
+// 3. read the defender (#66): behind you, cut in; on the disc side, go deep. There's one play
+//    for each answer, rather than one that changes;
+// 4. plant and cut the other way, at an angle, so the throw goes to the side away from the
 //    defender and the cutter's body protects it.
+// A cutter who doesn't get the disc goes back to the stack (#67).
 // Straight legs (#24). Defenders who bite on a fake are placed by hand.
 
 // Coaching rule (see docs/research/stacks.md): cuts come from the back of the stack,
@@ -31,6 +34,9 @@ const level = (positions: typeof setup) => {
 
 // Everyone has a job (decision #41): while O7 and O6 cut, the rest hold the lane open, then
 // move up with the disc. `start` and `finish` are seconds into the step.
+
+/** Three hard steps out of the back of the stack, the same for every cutter: far enough to be clear of it, and to see what the defender does (#65). */
+const FAKE_OUT = { open: 4.2, ahead: 4.5 };
 
 export const underThenDeep: PlayScript = {
   title: 'Vertical stack: back cuts under, then deep',
@@ -42,28 +48,28 @@ export const underThenDeep: PlayScript = {
   },
   steps: [
     {
-      name: 'O7 runs out',
+      name: 'O7 fakes out, and D7 goes with it',
       notes:
-        'O7 sprints straight out from the back of the stack, toward the end zone and the sideline, as if they want the deep throw. One run does two jobs: it gets them well clear of the stack and D6, and D7 has to turn and run with them, which leaves the space in front open. The rest of the stack holds still to keep the lane open, and O2 is there if O1 needs the dump.',
-      duration: 1.7,
+        'O7 takes three hard steps out of the back of the stack, toward the end zone and the sideline, as if they want the deep throw. D7 goes with it, and ends up behind O7. That’s the read: the defender is behind, so the space in front is open, and O7 will cut in. The rest of the stack holds still to keep the lane open, and O2 is there if O1 needs the dump.',
+      duration: 1.1,
       runs: {
-        O7: { from: 'O7', open: 8.8, ahead: 4.6 },
-        // Placed by hand: D7 bites on the run out, and goes a bit further.
-        D7: { from: 'O7', open: 1, ahead: 4 },
+        O7: { from: 'O7', ...FAKE_OUT },
+        // Placed by hand: D7 bites on the fake, and goes a bit further.
+        D7: { from: 'O7', open: 1, ahead: 3.5 },
       },
     },
     {
       name: 'O7 plants and cuts in',
       notes:
-        'O7 plants hard and cuts back in at an angle, toward the sideline. D7 is still going the other way. O1 throws to the sideline side, so O7 catches it with their body between D7 and the disc. While it’s in the air, O6 separates from the stack too, so they’re in the lane as O7 catches it, and the handlers start moving up.',
+        'O7 plants hard and cuts back in at an angle, toward the sideline. D7 is still going the other way. O1 throws to the sideline side, so O7 catches it with their body between D7 and the disc. As O7 catches it, O6 takes the same three hard steps out of the stack. D6 has just seen a throw go under, so they stay on the disc side to stop the next one. The handlers start moving up.',
       duration: 3.2,
       runs: {
         O7: { x: 51.5, y: 31.5 },
         // Placed by hand: D7 turns around a beat late and chases, on the inside.
-        D7: { to: { from: 'O7', break: 1.5, ahead: 5 }, start: 0.35 },
-        O6: { to: { from: 'O6', open: 10, ahead: 5 }, start: 1, finish: 2.8 },
-        // Placed by hand: D6 stays on the open side of O6, about level, watching the in cut.
-        D6: { to: { from: 'O6', open: 3.5, ahead: 0.7 }, start: 1.1, finish: 2.8 },
+        D7: { to: { from: 'O7', ahead: 4.8 }, start: 0.35 },
+        O6: { to: { from: 'O6', ...FAKE_OUT }, start: 2.1 },
+        // Placed by hand: D6 waits for the in cut.
+        D6: { to: { from: 'O6', open: 2.5, ahead: -2 }, start: 2.2 },
         O1: { to: { from: 'O1', ahead: 3 }, start: 1.8 },
         O2: { to: { from: 'O2', ahead: 3 }, start: 1.9 },
       },
@@ -71,14 +77,14 @@ export const underThenDeep: PlayScript = {
       throw: { pace: 'normal' },
     },
     {
-      name: 'O6 fakes in',
+      name: 'O6 jabs in',
       notes:
-        'Now the same thing the other way around. O7 has the disc and looks up, and O6 is where the throw could come in or go deep. O6 goes hard in, as if they want the disc right there. D6 has to come down with them to stop it, which leaves the space behind open. O1 comes up to be the dump.',
-      duration: 1.3,
+        'The read again: D6 is in front, so the space behind them is open. O6 jabs in with two hard steps, as if they want the disc right there, and D6 jumps on it. O1 comes up to be the dump.',
+      duration: 1,
       runs: {
-        O6: { from: 'O6', ahead: -4.8, open: 1.5 },
-        // Placed by hand: D6 bites on the fake, and ends up between O6 and the disc.
-        D6: { from: 'O6', ahead: -2.5, open: 1 },
+        O6: { from: 'O6', open: 2, ahead: -2.5 },
+        // Placed by hand: D6 bites, and comes in further.
+        D6: { from: 'O6', open: 1.6, ahead: -2.8 },
         O1: { from: 'disc', break: 9, back: 5 },
       },
     },
@@ -106,6 +112,61 @@ export const underThenDeep: PlayScript = {
   ],
 };
 
+/** The other answer to the same fake: D7 stays on the disc side, so O7 goes deep (#66). */
+export const deepWhenFronted: PlayScript = {
+  title: 'Vertical stack: defender stays in front, so go deep',
+  setup: {
+    ...underThenDeep.setup,
+    notes:
+      'The same stack and the same start as “Back cuts under, then deep”. What changes is where D7 goes, and that decides the cut. Watch D7, not the disc.',
+  },
+  steps: [
+    {
+      name: 'O7 fakes out, but D7 stays in front',
+      notes:
+        'O7 takes the same three hard steps out of the back of the stack. This time D7 doesn’t go with it: they stay on the disc side, waiting for the cut in. That’s the read: the defender is in front, so the space behind them is open, and O7 will go deep.',
+      duration: 1.1,
+      runs: {
+        O7: { from: 'O7', ...FAKE_OUT },
+        // Placed by hand: D7 waits for the in cut.
+        D7: { from: 'O7', open: 2.5, ahead: -2 },
+      },
+    },
+    {
+      name: 'O7 jabs in',
+      notes:
+        'Two hard steps in, as if O7 wants the disc right there. D7 is already looking for that cut and jumps on it, which takes them further from the deep space.',
+      duration: 0.8,
+      runs: {
+        O7: { from: 'O7', open: 2, ahead: -2.5 },
+        // Placed by hand: D7 bites, and comes in further.
+        D7: { from: 'O7', open: 1.6, ahead: -2.8 },
+      },
+    },
+    {
+      name: 'O7 goes deep',
+      notes:
+        'O7 plants and goes, toward the end zone and the sideline. D7 has to turn and chase. O1 throws early, out in front, into space nobody is covering, so O7 runs onto it. O6 is the back of the stack now, and sets up in case the throw doesn’t go. The handlers move up behind the disc.',
+      duration: 4.8,
+      runs: {
+        O7: { x: 93, y: 32 },
+        // Placed by hand: D7 turns a beat late and chases from behind, on the inside.
+        D7: { to: { x: 88.5, y: 28.5 }, start: 0.35 },
+        O1: { to: { from: 'O1', ahead: 10 }, start: 2.2 },
+        // Placed by hand: D1 runs up with O1, between them and the end zone.
+        D1: { to: { from: 'O1', ahead: 3, open: 1 }, start: 2.1 },
+        O2: { to: { from: 'O2', ahead: 12 }, start: 1.8 },
+        O3: { to: { from: 'O3', ahead: 12 }, start: 1.6 },
+        O4: { to: { from: 'O4', ahead: 12 }, start: 1.5 },
+        O5: { to: { from: 'O5', ahead: 12 }, start: 1.4 },
+        O6: { to: { from: 'O6', ahead: 12 }, start: 1.3 },
+      },
+      throwTo: 'O7',
+      throw: { shape: 'slight', pace: 'huck' },
+    },
+  ],
+};
+
 export const clearAndReCut: PlayScript = {
   title: 'Vertical stack: clear, then the next cut',
   setup: {
@@ -116,52 +177,52 @@ export const clearAndReCut: PlayScript = {
   },
   steps: [
     {
-      name: 'O7 runs out, but D7 doesn’t bite',
+      name: 'O7 fakes out, and D7 stays level',
       notes:
-        'It starts like “Back cuts under, then deep”: O7 sprints straight out from the back of the stack, as if they want the deep throw. This time D7 doesn’t go for it. They stay on the side the disc would come from. The rest of the stack holds still to keep the lane open.',
-      duration: 1.8,
+        'O7 takes three hard steps out of the back of the stack. D7 goes with them but doesn’t overrun it: they stay level, on the open side, ready for either cut. The rest of the stack holds still to keep the lane open.',
+      duration: 1.1,
       runs: {
-        O7: { from: 'O7', open: 8.8, ahead: 4.6 },
-        // Placed by hand: D7 waits for the in cut.
-        D7: { from: 'O7', open: 3, ahead: -1.5 },
+        O7: { from: 'O7', ...FAKE_OUT },
+        // Placed by hand: D7 stays level.
+        D7: { from: 'O7', open: 3, ahead: -0.5 },
       },
     },
     {
       name: 'O7 cuts in, but it’s covered',
       notes:
-        'O7 plants and cuts in, and D7 is there, between them and the disc. O1 looks and doesn’t force it. O6 is now the back of the stack, and sees that they’re next.',
-      duration: 1.8,
+        'O7 plants and cuts in, and D7 gets there with them, between them and the disc. O1 looks and doesn’t force it. O6 is now the back of the stack, and sees that they’re next.',
+      duration: 1.7,
       runs: {
-        O7: { x: 65.5, y: 27.5 },
+        O7: { x: 70, y: 25.5 },
         // Placed by hand: D7 stays between O7 and the disc.
-        D7: { from: 'O7', open: 1.5, ahead: -2.5 },
+        D7: { from: 'O7', open: 2.4, ahead: -1.6 },
       },
     },
     {
-      name: 'O7 clears, O6 runs out',
+      name: 'O7 clears, O6 fakes out',
       notes:
-        'O7 doesn’t wait around: they clear in front of the stack toward the break side, and take D7 along. That empties the lane. At the same time O6 makes the same run O7 did, straight out as if they want the deep throw, and D6 has to turn and run with them.',
-      duration: 1.5,
+        'O7 doesn’t wait around: they turn and run back toward the end of the stack, and take D7 along. That empties the lane. O6 takes three hard steps out, as if they want the deep throw, and D6 goes with it. The defender is behind, so O6 will cut in.',
+      duration: 1.1,
       runs: {
-        O7: { x: 56, y: 24.5 },
-        // Placed by hand: D7 stays with O7, on the side toward the disc.
-        D7: { from: 'O7', open: 1, ahead: -2.5 },
-        O6: { from: 'O6', open: 10, ahead: 5 },
-        // Placed by hand: D6 bites on the run out, and goes a bit further.
-        D6: { from: 'O6', open: 1, ahead: 3.5 },
+        O7: { x: 78.5, y: 26 },
+        // Placed by hand: D7 stays with O7.
+        D7: { from: 'O7', open: 1.5, ahead: -3.5 },
+        O6: { from: 'O6', ...FAKE_OUT },
+        // Placed by hand: D6 bites on the fake, and goes a bit further.
+        D6: { from: 'O6', open: 0.5, ahead: 3.5 },
       },
     },
     {
       name: 'O6 plants and cuts in',
       notes:
-        'O6 plants and cuts in at an angle, toward the sideline, into the lane O7 just cleared. D6 is still going the other way, so it’s an easy flick, out on the side away from D6. O7 keeps going to the break side, and the handlers start moving up while the disc is in the air.',
+        'O6 plants and cuts in at an angle, toward the sideline, into the lane O7 just left. D6 is still going the other way, so it’s an easy flick, out on the side away from D6. O7 runs around behind to the back of the stack, and the handlers start moving up while the disc is in the air.',
       duration: 3,
       runs: {
-        O6: { x: 58, y: 31.5 },
+        O6: { x: 57, y: 31 },
         // Placed by hand: D6 turns around a beat late and chases, on the inside.
         D6: { to: { from: 'O6', break: 1.5, ahead: 5 }, start: 0.35 },
-        O7: { to: { x: 50.5, y: 12.5 }, bend: { x: -8, y: 2 } },
-        D7: { to: { from: 'O7', open: 2, ahead: -2 }, bend: { x: -8, y: 2 } },
+        O7: { x: 80, y: 15 },
+        D7: { from: 'O7', open: 3, ahead: 0.5 },
         O1: { to: { from: 'O1', ahead: 6 }, start: 1.8 },
         O2: { to: { from: 'O2', ahead: 2.5 }, start: 2.1 },
       },
@@ -169,21 +230,19 @@ export const clearAndReCut: PlayScript = {
       throw: { pace: 'normal' },
     },
     {
-      name: 'The handlers move up',
+      name: 'Everyone resets, with O7 at the back',
       notes:
-        'O6 looks upfield. O1 comes up to be the dump, O2 fills in behind, and the stack only steps up a little: it’s already ahead of the disc, and the open-side lane is clear for the next cut from the back. O7 jogs up the break side to get back in line.',
+        'O6 looks upfield. O1 comes up to be the dump, and O2 fills in behind. O7 is back in line at the end of the stack, and the others step up to close the gaps. The open-side lane is clear for the next cut from the back.',
       duration: 2.6,
       runs: {
         O1: { to: { from: 'disc', break: 9, back: 5 }, finish: 1.6 },
         O2: { to: { from: 'disc', break: 18, back: 5 }, finish: 2 },
         // Placed by hand: D2 moves up with O2, between them and the end zone.
         D2: { to: { from: 'O2', open: 2, ahead: 3 }, finish: 2.2 },
-        O3: { to: { from: 'O3', ahead: 4.5 }, start: 0.1 },
-        O4: { to: { from: 'O4', ahead: 4.5 }, start: 0.3 },
-        O5: { to: { from: 'O5', ahead: 4.5 }, start: 0.2 },
-        O7: { x: 62, y: 7.5 },
-        // Placed by hand: D7 goes with O7, outside the stack.
-        D7: { from: 'O7', open: 0.5, ahead: -3 },
+        O3: { to: { from: 'O3', ahead: 5.5 }, start: 0.1 },
+        O4: { to: { from: 'O4', ahead: 5.5 }, start: 0.3 },
+        O5: { to: { from: 'O5', ahead: 5.5 }, start: 0.2 },
+        O7: { x: 75.5, y: 13.4 },
       },
     },
   ],
@@ -201,7 +260,7 @@ export const breakSideFromFront: PlayScript = {
     {
       name: 'O3 fakes to the open side',
       notes:
-        'O3 takes a few hard steps to the open side, as if they want the easy flick. D3 is already cheating that way, and goes further to take it away. That leaves the whole break side open behind them.',
+        'O3 takes three hard steps to the open side, as if they want the easy flick. D3 is already cheating that way, and goes further to take it away. That leaves the whole break side open behind them.',
       duration: 1.1,
       runs: {
         O3: { from: 'O3', open: 4 },
@@ -319,4 +378,4 @@ export const dumpSwing: PlayScript = {
   ],
 };
 
-export const verticalPlays: PlayScript[] = [underThenDeep, clearAndReCut, breakSideFromFront, dumpSwing];
+export const verticalPlays: PlayScript[] = [underThenDeep, deepWhenFronted, clearAndReCut, breakSideFromFront, dumpSwing];

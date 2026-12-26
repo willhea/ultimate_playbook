@@ -63,12 +63,16 @@ continue in a fresh session with no other context. Update it when a step lands.
       has already moved the disc on with a short pass, as in the dump and swing.
 
    10. **Shorter set-ups, and a stack that stays put** (built, December 2026; decisions #54, #55,
-      #57, #60, #63): cutters separate with one straight run, clear of the defenders (#64). In "Clear, then the next cut" the
+      #57, #60, #68): cutters separate with one straight run, clear of the defenders (#64). In "Clear, then the next cut" the
       first cut is a real one that's covered. After a swing to the break side, O7 cuts from the
       back and the stack holds. Defenders no longer step out of a cutter's way (#60),
-      and nobody runs through one or sets a pick (#63).
+      and nobody runs through one or sets a pick (#68).
 
-   **Next:** the coach's corrections to those plays. Then the horizontal plays, which have
+   11. **Short fakes, and the read** (built, December 2026; decisions #65–#67): cutters fake with about three
+      hard steps, then go where the defender isn't. Three plays start alike and show the three answers:
+      cut in, go deep, or clear and go back to the stack. Three rules check it.
+
+   **Next:** the coach's corrections to those plays, and perhaps the same three answers for the second cutter. Then the horizontal plays, which have
    their own rules (#44). Keep to the basics (#43). Still open with the coach: the
    release letter.
 3. **3D view** (decision #39), in small pull requests:

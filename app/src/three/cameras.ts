@@ -22,6 +22,8 @@ const LENS = 42;
 /** The thrower's eyes take in this much from side to side, in degrees: wide enough for the mark and an open-side cutter together. */
 const EYES = 95;
 const EYE_HEIGHT = 1.85;
+/** Seconds the thrower keeps the mark in view after letting go. The camera turns smoothly, so it starts turning away before this. */
+const MARK_AFTER = 0.5;
 /** Seconds the cutter's view stays after a catch, so you see it made, before cutting to the next cutter. */
 export const AFTER_CATCH = 0.4;
 
@@ -103,9 +105,12 @@ export class Cameras {
     this.look = eachThrow(samples.map((s, k) => toward(throwers[k], away(s, k) ? s.disc : receivers[k])));
     this.mark = eachThrow(
       samples.map((s, k) => {
-        const mark = Object.values(s.bodies).reduce((a, b) => (b.marking > a.marking ? b : a));
+        // Nobody is marking once the disc is gone, so just after the release, look where the mark was.
+        const release = Math.floor((throwAt(k)?.release ?? Infinity) * rate);
+        const { bodies } = gone(k) ? samples[release] : s;
+        const mark = Object.values(bodies).reduce((a, b) => (b.marking > a.marking ? b : a));
         const { x, y } = toward(throwers[k], mark.pos);
-        const there = gone(k) ? 0 : mark.marking;
+        const there = gone(k - MARK_AFTER * rate) ? 0 : mark.marking;
         return { x: x * there, y: y * there };
       }),
     );

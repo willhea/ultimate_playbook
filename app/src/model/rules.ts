@@ -17,7 +17,11 @@ export type RuleName =
   | 'cut-clear-of-the-stack'
   | 'cut-at-an-angle'
   | 'defenders-hold-their-ground'
-  | 'no-picks';
+  | 'no-picks'
+  // Short fakes, the read, and clearing (decisions #65–#67).
+  | 'short-fake'
+  | 'cut-away-from-the-defender'
+  | 'cleared-cutter-rejoins-the-stack';
 
 export interface RuleBreak {
   rule: RuleName;
