@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createDemoPlay } from '../plays';
 import { exportPlay, importPlay, loadCurrentId, loadPlays, saveCurrentId, savePlays, loadFieldUp, saveFieldUp } from './storage';
 import { readPlay } from './sanitize';
@@ -22,8 +22,8 @@ function memoryStorage(): Storage {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('play files', () => {
-  it('round-trips any play through export and import, with a new id', () => {
-    fc.assert(
+  it('round-trips any play through export and import, with a new id', async () => {
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         const copy = importPlay(exportPlay(play));
         expect(copy.id).not.toBe(play.id);

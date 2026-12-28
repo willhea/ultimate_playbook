@@ -1,7 +1,7 @@
 // A share link or an imported file can contain anything. These try to break the app
 // with damaged plays: each must be refused, or come back whole and safe to show.
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { LIMITS, readPlay } from './sanitize';
 import { decodePlay } from './share';
 import { evaluate, totalDuration } from './engine';
@@ -56,8 +56,8 @@ describe('reading plays from outside the app', () => {
     expect(readPlay(say('toString'))!.frames[2].throwKind).toBeUndefined();
   });
 
-  it('refuses or safely repairs a play with any part damaged', () => {
-    fc.assert(
+  it('refuses or safely repairs a play with any part damaged', async () => {
+    await fc.assert(
       fc.property(fc.nat(), fc.nat(), fc.jsonValue({ maxDepth: 2 }), (which, where, junk) => {
         const play = originals[which % originals.length];
         const all = paths(play);

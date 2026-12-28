@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createPlay } from './defaults';
 import { addPlayer, addStep, movePlayer, removePlayer, setGuards, setHolder, setManual, updateFrame } from './edit';
 import { dumpGuardSpot, GUARD_GAP, guardSpot, markSpot } from './formations';
@@ -119,11 +119,11 @@ describe('automatic defenders', () => {
     expect(play.frames[2].positions.D2).toEqual(markSpot(play.frames[2].positions.O2));
   });
 
-  it('never run through the player they guard', () => {
+  it('never run through the player they guard', async () => {
     const offenseOnly = fc
       .array(stepScript, { minLength: 1, maxLength: 3 })
       .map((steps) => buildPlay(steps.map((s) => ({ ...s, moves: s.moves.filter((m) => m.player.startsWith('O')), timing: s.timing?.player.startsWith('O') ? s.timing : null }))));
-    fc.assert(
+    await fc.assert(
       fc.property(offenseOnly, (play) => {
         const times = frameTimes(play);
         for (let i = 1; i < play.frames.length; i++) {

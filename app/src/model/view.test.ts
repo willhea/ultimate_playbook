@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createPlay } from './defaults';
 import { FIELD, FULL_VIEW, VIEW_ASPECT } from './field';
 import { fitView, fullWidthView } from './view';
 import { anyPlay } from '../test/arbitraries';
 
 describe('the view for watching', () => {
-  it('always shows both sidelines and every position along the field, without leaving the field', () => {
-    fc.assert(
+  it('always shows both sidelines and every position along the field, without leaving the field', async () => {
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         const v = fullWidthView(play);
         expect(v.y).toBeLessThan(0);
@@ -30,8 +30,8 @@ describe('the view for watching', () => {
 });
 
 describe('close-up view', () => {
-  it('contains every position the play uses, at the field’s aspect ratio, inside the field', () => {
-    fc.assert(
+  it('contains every position the play uses, at the field’s aspect ratio, inside the field', async () => {
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         const v = fitView(play);
         expect(v.w / v.h).toBeCloseTo(VIEW_ASPECT, 6);

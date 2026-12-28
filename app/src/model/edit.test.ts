@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createPlay } from './defaults';
 import { addPlayer, addStep, deleteStep, moveStep, movePlayer, removePlayer, resetMove, setCurve, setFacing, setHolder, setStack } from './edit';
 import { validatePlay } from './validate';
@@ -19,8 +19,8 @@ describe('editing', () => {
     ]);
   });
 
-  it('never changes earlier steps or the original play', () => {
-    fc.assert(
+  it('never changes earlier steps or the original play', async () => {
+    await fc.assert(
       fc.property(anyPlay, fc.nat(), fieldPoint, (play, k, to) => {
         const i = k % play.frames.length;
         const before = JSON.stringify(play);

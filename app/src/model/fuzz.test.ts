@@ -2,7 +2,7 @@
 // either stack, checking after each one that the play is still whole, plays back
 // without errors, and has its automatic defenders where they belong.
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Play } from './types';
 import { createPlay } from './defaults';
 import {
@@ -96,8 +96,8 @@ function expectWhole(play: Play) {
 }
 
 describe('random editing', () => {
-  it('never leaves a play broken, from either stack', () => {
-    fc.assert(
+  it('never leaves a play broken, from either stack', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom<'vertical' | 'horizontal'>('vertical', 'horizontal'), fc.array(op, { minLength: 1, maxLength: 14 }), (formation, ops) => {
         let play = addStep(createPlay('Fuzz', formation), 0);
         for (const o of ops) {
