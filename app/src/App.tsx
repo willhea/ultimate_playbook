@@ -5,7 +5,7 @@ import { addStep, flipForce, newId, setFacing } from './model/edit';
 import { createPlay } from './model/defaults';
 import { examplePlays, playbook } from './plays';
 import { decodeDrawing, decodePlay, pageAddress, parseHash } from './model/share';
-import type { Mark } from './model/drawing';
+import { timeOf, type Mark } from './model/drawing';
 import { scriptPlay } from './plays/script';
 import { saveCurrentId, savePlays } from './model/storage';
 import { FULL_VIEW, type ViewBox } from './model/field';
@@ -68,8 +68,9 @@ export function App() {
   const [presenting, setPresenting] = useState(false);
   const [dialog, setDialog] = useState<DialogName>(null);
   const [drawing, setDrawing] = useState(false);
-  /** What's been drawn, and on which play. */
-  const [drawn, setDrawn] = useState<{ playId: string; marks: Mark[] } | null>(null);
+  /** What's been drawn on each play, by the play's id, until the page is closed. */
+  const [drawn, setDrawn] = useState<Record<string, Mark[]>>({});
+  const drawOn = (id: string, marks: Mark[]) => setDrawn((all) => ({ ...all, [id]: marks }));
   const [previewing, setPreviewing] = useState(false);
 
   const view = evaluate(shown, playback.time);
@@ -79,15 +80,20 @@ export function App() {
   const activeIndex = editIndex ?? view.index;
 
   // Links: #play=… opens a shared play, #playbook=… a playbook play, both in the watch view.
+  // Reading a link takes a moment. Each time another play is opened this goes up, so a link still
+  // being read knows it's too late to show itself.
+  const opening = useRef(0);
   const playbackRef = useRef(playback);
   useEffect(() => {
     playbackRef.current = playback;
   });
   useEffect(() => {
-    let live = true;
+    let mounted = true;
     const apply = async () => {
       const route = parseHash(window.location.hash);
       if (route.kind === 'none') return;
+      const mine = ++opening.current;
+      const live = () => mounted && mine === opening.current;
       setWatching(true);
       setIn3d(route.in3d);
       setDialog(null);
@@ -98,30 +104,33 @@ export function App() {
         if (!route.draw) return;
         try {
           const marks = await decodeDrawing(route.draw, on);
-          if (!live) return;
-          setDrawn({ playId: on.id, marks });
+          if (!live()) return;
+          setDrawn((all) => ({ ...all, [on.id]: marks }));
           setDrawing(true);
+          setDialog(null);
           setIn3d(false);
-          playbackRef.current.seek(marks[0].time, on);
+          playbackRef.current.seek(timeOf(on, marks[0]), on);
         } catch (err) {
-          if (live && err instanceof Error) setNotice(err.message);
+          if (live() && err instanceof Error) setNotice(err.message);
         }
       };
       playbackRef.current.goToFrame(0);
       if (route.kind === 'playbook') {
-        const entry = playbook().find((e) => e.slug === route.slug);
+        const found = playbook().find((e) => e.slug === route.slug);
+        // With a drawing it's opened as a separate play, so it never replaces what you've drawn on yours.
+        const entry = found && route.draw ? { ...found, play: { ...found.play, id: newId('play') } } : found;
         setGuest(entry ?? null);
         setNotice(entry ? '' : 'That play isn’t in the playbook any more. Here is one of yours instead.');
         if (entry) await showDrawing(entry.play);
       } else {
         try {
           const shared = await decodePlay(route.code);
-          if (!live) return;
+          if (!live()) return;
           setGuest({ play: shared });
           setNotice('');
           await showDrawing(shared);
         } catch (err) {
-          if (!live) return;
+          if (!live()) return;
           setGuest(null);
           setNotice(err instanceof Error ? err.message : 'That link could not be opened.');
         }
@@ -130,18 +139,20 @@ export function App() {
     apply();
     window.addEventListener('hashchange', apply);
     return () => {
-      live = false;
+      mounted = false;
       window.removeEventListener('hashchange', apply);
     };
   }, []);
 
   /** Forget the link in the address bar, so a reload shows your own plays. */
   const clearLink = () => {
+    opening.current++;
     if (window.location.hash) window.history.replaceState(null, '', pageAddress());
   };
   const watchPlaybook = (slug: string) => {
     const entry = playbook().find((e) => e.slug === slug);
     if (!entry) return;
+    opening.current++;
     window.history.replaceState(null, '', `${pageAddress()}#playbook=${slug}`);
     setGuest(entry);
     setNotice('');
@@ -166,7 +177,9 @@ export function App() {
   const copyGuest = () => {
     if (!guest) return;
     const now = Date.now();
-    dispatch({ type: 'create', play: { ...guest.play, id: newId('play'), createdAt: now, updatedAt: now } });
+    const id = newId('play');
+    dispatch({ type: 'create', play: { ...guest.play, id, createdAt: now, updatedAt: now } });
+    if (drawn[guest.play.id]) drawOn(id, drawn[guest.play.id]);
     clearLink();
     setGuest(null);
     setSelectedId(null);
@@ -213,6 +226,8 @@ export function App() {
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   const onKey = (e: KeyboardEvent) => {
     if (dialog || isTyping(e.target)) return;
+    // A slider moves with these keys itself.
+    if (e.target instanceof HTMLInputElement && e.target.type === 'range' && /^(Arrow|Home)/.test(e.key)) return;
     if (watching && !['ArrowRight', 'ArrowLeft', 'Home', ' '].includes(e.key)) return;
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key.toLowerCase() === 'z') {
@@ -276,8 +291,8 @@ export function App() {
           slug={guest?.slug}
           drawing={drawing}
           onDrawing={setDrawing}
-          marks={drawn?.playId === shown.id ? drawn.marks : NO_MARKS}
-          onMarks={(marks) => setDrawn({ playId: shown.id, marks })}
+          marks={drawn[shown.id] ?? NO_MARKS}
+          onMarks={(marks) => drawOn(shown.id, marks)}
           onPlays={() => setDialog('watchPlays')}
           onShare={() => setDialog('share')}
           onCopy={copyGuest}

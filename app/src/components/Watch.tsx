@@ -8,7 +8,7 @@ import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
 import { stepLabel } from '../model/edit';
-import { markFrom, momentIn, type Mark, type Tool } from '../model/drawing';
+import { markFrom, MAX_MARKS, momentIn, momentOf, timeOf, type Mark, type Tool } from '../model/drawing';
 import { WATCH_PLAYER_RADIUS } from '../model/field';
 import { useFieldDirection } from '../state/useFieldDirection';
 import { fullWidthView } from '../model/view';
@@ -68,9 +68,12 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
         <h1 className="watch-title" title={play.title}>
           {play.title || 'Untitled play'}
         </h1>
-        <button type="button" className="btn btn-quiet" onClick={onShare}>
-          <Icon name="share" size={16} /> Share
-        </button>
+        {/* This sends the play without the drawing; Copy drawing sends both. */}
+        {!drawing && (
+          <button type="button" className="btn btn-quiet" onClick={onShare}>
+            <Icon name="share" size={16} /> Share
+          </button>
+        )}
       </header>
 
       {notice && (
@@ -99,13 +102,13 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
           >
             {drawing && (
               <DrawLayer
-                marks={marks.map((mark, i) => ({ mark, number: i + 1 })).filter(({ mark }) => momentIn(play, mark.time).step === step)}
+                marks={marks.map((mark, i) => ({ mark, number: i + 1 })).filter(({ mark }) => momentIn(play, timeOf(play, mark)).step === step)}
                 tool={tool}
                 upright={upright}
                 onStart={playback.pause}
                 onDraw={(points) => {
-                  const mark = markFrom(tool, points, view, playback.time);
-                  if (mark) onMarks([...marks, mark]);
+                  const mark = markFrom(tool, points, view, momentOf(play, playback.time));
+                  if (mark && marks.length < MAX_MARKS) onMarks([...marks, mark]);
                 }}
               />
             )}

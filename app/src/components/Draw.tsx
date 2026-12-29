@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Play, Vec } from '../model/types';
 import type { Playback } from '../state/usePlayback';
-import { describeMark, drawingMessage, momentIn, whenDrawn, type Mark, type Peak, type Tool } from '../model/drawing';
+import { describeMark, drawingMessage, MAX_MARKS, momentIn, timeOf, whenDrawn, type Mark, type Peak, type Tool } from '../model/drawing';
 import { evaluate, frameTimes, throwFlight, totalDuration } from '../model/engine';
 import { clamp, dist } from '../model/geometry';
 import { drawingLink, LIVE_APP, pageAddress } from '../model/share';
@@ -167,17 +167,18 @@ export function DrawPanel({ play, playback, tool, onTool, marks, onMarks }: Pane
         />
       </label>
       {marks.length === 0 && <p className="hint">{TOOL_HINTS[tool]}</p>}
+      {marks.length >= MAX_MARKS && <p className="hint">That’s {MAX_MARKS} lines, the most one drawing can hold. Copy it, or remove a line to draw another.</p>}
       <ol className="draw-list">
         {/* The newest first, so what you just drew is in sight. */}
         {marks.map((m, i) => ({ m, i })).reverse().map(({ m, i }) => (
           <li key={i}>
             {m.tool === 'throw' && <SideView play={play} mark={m} number={i + 1} onPeak={(peak) => change(i, { peak })} />}
             <div className="draw-item">
-              <button type="button" className="draw-words" onClick={() => playback.seek(m.time)} title="Go to this moment">
+              <button type="button" className="draw-words" onClick={() => playback.seek(timeOf(play, m))} title="Go to this moment">
                 <strong>
                   {i + 1}. {whenDrawn(play, m)}
                 </strong>{' '}
-                {describeMark(play, m, evaluate(play, m.time))}
+                {describeMark(play, m, evaluate(play, timeOf(play, m)))}
               </button>
               <button type="button" className="icon-btn" aria-label={`Remove line ${i + 1}`} onClick={() => onMarks(marks.filter((_, k) => k !== i))}>
                 <Icon name="close" size={16} />
@@ -207,7 +208,7 @@ function SideView({ play, mark, number, onPeak }: { play: Play; mark: Mark; numb
   const svg = useRef<SVGSVGElement>(null);
   const reach = mark.points.slice(1).reduce((sum, p, i) => sum + dist(mark.points[i], p), 0);
   const peak = mark.peak ?? { along: 0.5, height: HAND_HEIGHT + 1 };
-  const { step } = momentIn(play, mark.time);
+  const { step } = momentIn(play, timeOf(play, mark));
   const now = step > 0 ? throwFlight(play, step) : null;
   const wide = Math.max(reach, now ? dist(now.from, now.to) : 0, 15) + 4;
   const y = (height: number) => TOP - height;
@@ -279,14 +280,15 @@ function copyFrom(area: HTMLTextAreaElement | null): boolean {
 
 export function DrawFoot({ play, slug, marks, onDone }: { play: Play; slug?: string; marks: Mark[]; onDone: () => void }) {
   // Written ahead of the tap: Safari only lets a page copy during the tap itself.
-  const [message, setMessage] = useState({ marks, text: '' });
+  const [message, setMessage] = useState({ marks, text: '', problem: '' });
   const [copied, setCopied] = useState<{ marks: Mark[]; ok: boolean } | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     let live = true;
     // Inside another page, this page's own address opens for nobody else.
     drawingLink(insideFrame() ? LIVE_APP : pageAddress(), play, marks, slug).then(
-      (link) => live && setMessage({ marks, text: drawingMessage(play, marks, (t) => evaluate(play, t), link) }),
+      (link) => live && setMessage({ marks, text: drawingMessage(play, marks, (t) => evaluate(play, t), link), problem: '' }),
+      (err: Error) => live && setMessage({ marks, text: '', problem: err.message }),
     );
     return () => {
       live = false;
@@ -307,6 +309,7 @@ export function DrawFoot({ play, slug, marks, onDone }: { play: Play; slug?: str
   return (
     <footer className="watch-foot draw-foot">
       <p className="status" role="status">
+        {message.problem}
         {result && (result.ok ? 'Copied. Paste it into a message or the chat.' : 'Copying was blocked. Copy the text from this box:')}
       </p>
       <textarea ref={area} className={`text-input code ${result && !result.ok ? '' : 'visually-hidden'}`} readOnly aria-hidden={!(result && !result.ok)} tabIndex={result && !result.ok ? 0 : -1} aria-label="The drawing in words" value={message.text} rows={3} />

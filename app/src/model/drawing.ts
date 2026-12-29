@@ -17,10 +17,15 @@ export interface Peak {
   height: number;
 }
 
-export interface Mark {
+/** A moment as the step and how far through it (0–1), so it stays on its step when the play's timing changes. */
+export interface Moment {
+  step: number;
+  part: number;
+}
+
+/** A line, and the moment of the play it was drawn on. */
+export interface Mark extends Moment {
   tool: Tool;
-  /** The moment of the play it was drawn on, in seconds. */
-  time: number;
   points: Vec[];
   /** Whose run it is, when it starts at a player. */
   who?: string;
@@ -41,13 +46,26 @@ const PLANT_REACH = 2;
 /** A line this far off straight (yards) is worth calling curved. */
 const CURVED = 0.7;
 
+/** The most lines a drawing can hold. */
+export const MAX_MARKS = 50;
+/** The most points and yards one line can have: far more than a play needs, and quick to work through. */
+const MAX_POINTS = 400;
+const MAX_LENGTH = 1000;
+
 const length = (points: Vec[]) => points.slice(1).reduce((sum, p, i) => sum + dist(points[i], p), 0);
 
-/** How far p is from the line a–b, with a sign: positive is to the right for someone facing along it. */
+/**
+ * How far p is from the line between a and b, with a sign: positive is to the right for someone facing along it.
+ * Past either end it's the distance to that end, so a cut straight out and back isn't lost.
+ */
 function offLine(p: Vec, a: Vec, b: Vec): number {
   const len = dist(a, b);
   if (len < 1e-6) return dist(p, a);
-  return ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / len;
+  const [way, to] = [sub(b, a), sub(p, a)];
+  const across = (way.x * to.y - way.y * to.x) / len;
+  const along = (way.x * to.x + way.y * to.y) / len;
+  if (along >= 0 && along <= len) return across;
+  return (across < 0 ? -1 : 1) * dist(p, along < 0 ? a : b);
 }
 
 /** The point furthest off the straight line between the ends. */
@@ -68,6 +86,13 @@ export function simplify(points: Vec[]): Vec[] {
   return [...simplify(points.slice(0, index + 1)), ...simplify(points.slice(index)).slice(1)];
 }
 
+/** As much of a line as a drawing can hold. Used when drawing and when opening a link, so what's drawn is what arrives. */
+function fit(points: Vec[]): Vec[] {
+  let left = MAX_LENGTH;
+  const end = points.findIndex((p, i) => i >= MAX_POINTS || (i > 0 && (left -= dist(points[i - 1], p)) < 0));
+  return end < 0 ? points : points.slice(0, end);
+}
+
 /** The same line with a point about every half yard. */
 function evenly(points: Vec[]): Vec[] {
   const out = [points[0]];
@@ -85,12 +110,20 @@ export function legs(points: Vec[]): Vec[][] {
   const reach = PLANT_REACH * 2;
   const turn = line.map((p, i) => {
     if (i < 2 || i > line.length - 3) return 0;
-    return Math.abs(angleDiff(angleTo(line[Math.max(0, i - reach)], p), angleTo(p, line[Math.min(line.length - 1, i + reach)])));
+    const [before, after] = [line[Math.max(0, i - reach)], line[Math.min(line.length - 1, i + reach)]];
+    // Near a turn straight back, these can be all but the same spot, which says nothing about direction.
+    if (dist(before, p) < 0.25 || dist(p, after) < 0.25) return 0;
+    return Math.abs(angleDiff(angleTo(before, p), angleTo(p, after)));
   });
   const plants: number[] = [];
   for (let i = 0; i < line.length; i++) {
     if (turn[i] < PLANT || turn.slice(Math.max(0, i - reach), i + reach + 1).some((t) => t > turn[i])) continue;
-    if (plants.length === 0 || i - plants[plants.length - 1] > reach) plants.push(i);
+    if (plants.length > 0 && i - plants[plants.length - 1] <= reach) continue;
+    // Around a turn straight back, a few points tie: the plant is the furthest out.
+    const from = line[Math.max(0, i - reach)];
+    let plant = i;
+    for (let k = i + 1; turn[k] > turn[i] - 0.01; k++) if (dist(from, line[k]) > dist(from, line[plant])) plant = k;
+    plants.push(plant);
   }
   const cuts = [0, ...plants, line.length - 1];
   return cuts.slice(1).map((end, k) => line.slice(cuts[k], end + 1));
@@ -104,8 +137,23 @@ export function momentIn(play: Play, time: number): { step: number; into: number
   return { step: index, into: index === 0 ? 0 : u * play.frames[index].duration };
 }
 
+/** The same moment, in the form a mark keeps. */
+export function momentOf(play: Play, time: number): Moment {
+  const { step, into } = momentIn(play, time);
+  return { step, part: step === 0 ? 0 : into / play.frames[step].duration };
+}
+
+/** When a moment is, in seconds, in the play as it is now. */
+export function timeOf(play: Play, { step, part }: Moment): number {
+  const at = clamp(step, 0, play.frames.length - 1);
+  return at === 0 ? 0 : frameTimes(play)[at - 1] + part * play.frames[at].duration;
+}
+
+/** To the centimetre, which nobody can see, to keep links short. Rounded when drawn, so what's drawn is what's sent. */
+const cm = ({ x, y }: Vec): Vec => ({ x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 });
+
 /** Turn what was drawn into a mark, or null if it was only a tap. */
-export function markFrom(tool: Tool, drawn: Vec[], view: PlayView, time: number): Mark | null {
+export function markFrom(tool: Tool, drawn: Vec[], view: PlayView, moment: Moment): Mark | null {
   if (drawn.length < 2) return null;
   let points = drawn;
   let who: string | undefined;
@@ -122,9 +170,9 @@ export function markFrom(tool: Tool, drawn: Vec[], view: PlayView, time: number)
   } else if (tool === 'throw' && dist(view.disc.pos, drawn[0]) <= SNAP) {
     points = [view.disc.pos, ...drawn.slice(1)];
   }
-  points = points.length < 2 ? points : simplify(points);
+  points = points.length < 2 ? points : fit(simplify(points).map(cm));
   if (length(points) < SHORTEST) return null;
-  return { tool, time, points, ...(who && { who }) };
+  return { tool, ...moment, points, ...(who && { who }) };
 }
 
 /* ---------- In words ---------- */
@@ -202,7 +250,7 @@ export function describeMark(play: Play, mark: Mark, view: PlayView): string {
 
 /** When a mark was drawn, e.g. "Step 2, 0.6 s in". */
 export function whenDrawn(play: Play, mark: Mark): string {
-  const { step, into } = momentIn(play, mark.time);
+  const { step, into } = momentIn(play, timeOf(play, mark));
   if (step === 0) return 'Setup';
   return `Step ${step}, ${into < 0.05 ? 'as it starts' : `${into.toFixed(1)} s in`}`;
 }
@@ -210,9 +258,9 @@ export function whenDrawn(play: Play, mark: Mark): string {
 /** The whole drawing as a message to paste to someone, with the link that opens it. */
 export function drawingMessage(play: Play, marks: Mark[], viewAt: (time: number) => PlayView, link: string): string {
   const lines = marks.map((m, i) => {
-    const { step } = momentIn(play, m.time);
+    const { step } = momentIn(play, timeOf(play, m));
     const name = step > 0 ? ` (${stepLabel(play, step)})` : '';
-    return `${i + 1}. ${whenDrawn(play, m)}${name}: ${describeMark(play, m, viewAt(m.time))}${m.note ? ` Note: ${m.note}` : ''}`;
+    return `${i + 1}. ${whenDrawn(play, m)}${name}: ${describeMark(play, m, viewAt(timeOf(play, m)))}${m.note ? ` Note: ${m.note}` : ''}`;
   });
   return [
     `My drawing on “${play.title || 'Untitled play'}”`,
@@ -222,27 +270,28 @@ export function drawingMessage(play: Play, marks: Mark[], viewAt: (time: number)
   ].join('\n');
 }
 
-/* ---------- Reading a drawing from a link ---------- */
+/* ---------- In a link ---------- */
 
-const LIMITS = { marks: 50, points: 400, note: 500, coordinate: 200, height: 20 };
+const LIMITS = { note: 500, coordinate: 200, height: 20 };
 
 /** Rebuild a drawing from outside the app, keeping only well-formed marks that fit the play. Links aren't trusted. */
 export function readDrawing(raw: unknown, play: Play): Mark[] {
   if (!Array.isArray(raw)) return [];
-  const last = frameTimes(play)[play.frames.length - 1];
+  const last = play.frames.length - 1;
   const number = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
   const marks: Mark[] = [];
-  for (const item of raw.slice(0, LIMITS.marks) as unknown[]) {
+  for (const item of raw.slice(0, MAX_MARKS) as unknown[]) {
     if (typeof item !== 'object' || item === null) continue;
     const m = item as Record<string, unknown>;
     const tool = TOOLS.find((t) => t === m.tool);
-    if (!tool || !number(m.time) || !Array.isArray(m.points)) continue;
-    const points = (m.points as unknown[]).slice(0, LIMITS.points).flatMap((p) => {
+    if (!tool || !number(m.step) || !Number.isInteger(m.step) || !number(m.part) || !Array.isArray(m.points)) continue;
+    const spots = (m.points as unknown[]).slice(0, MAX_POINTS).flatMap((p) => {
       const { x, y } = (p ?? {}) as Record<string, unknown>;
       return number(x) && number(y) && Math.max(Math.abs(x), Math.abs(y)) <= LIMITS.coordinate ? [{ x, y }] : [];
     });
+    const points = fit(spots);
     if (points.length < 2 || length(points) < SHORTEST / 2) continue;
-    const mark: Mark = { tool, time: clamp(m.time, 0, last), points };
+    const mark: Mark = { tool, step: clamp(m.step, 0, last), part: clamp(m.part, 0, 1), points };
     if (tool === 'run' && play.players.some((p) => p.id === m.who)) mark.who = m.who as string;
     const peak = (m.peak ?? {}) as Record<string, unknown>;
     if (tool === 'throw' && number(peak.along) && number(peak.height)) {

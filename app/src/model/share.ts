@@ -50,9 +50,8 @@ async function readAll(stream: ReadableStream<Uint8Array>, limit: number): Promi
   return out;
 }
 
-/** Pack something into a link-safe code. Positions are rounded to the centimetre, which nobody can see. */
-async function pack(value: unknown): Promise<string> {
-  const json = JSON.stringify(value, (_key, v: unknown) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v));
+/** Pack JSON into a link-safe code. */
+async function pack(json: string): Promise<string> {
   const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   return toBase64Url(await readAll(stream, Infinity));
 }
@@ -64,7 +63,9 @@ async function unpack(code: string): Promise<unknown> {
   return JSON.parse(new TextDecoder().decode(await readAll(stream, MAX_JSON)));
 }
 
-export const encodePlay = (play: Play): Promise<string> => pack(play);
+/** Pack a play into a link-safe code. Positions are rounded to the centimetre, which nobody can see. */
+export const encodePlay = (play: Play): Promise<string> =>
+  pack(JSON.stringify(play, (_key, v: unknown) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
 
 /** Unpack a play from a link. The play gets a fresh id, so opening a link never overwrites a saved play. */
 export async function decodePlay(code: string): Promise<Play> {
@@ -133,8 +134,15 @@ export async function linkFor(play: Play, slug?: string, in3d = false): Promise<
   return in3d ? `${link}&view=3d` : link;
 }
 
-/** The link that opens a play with a drawing on it. */
+/** The link that opens a play with a drawing on it. Throws if it wouldn't open with every line. */
 export async function drawingLink(page: string, play: Play, marks: Mark[], slug?: string): Promise<string> {
-  const link = slug ? `${page}#playbook=${slug}` : playLink(page, await encodePlay(play));
-  return `${link}&draw=${await pack(marks)}`;
+  const code = await pack(JSON.stringify(marks));
+  const whole = slug ? '' : await encodePlay(play);
+  // Open it as the other person will, since a link that's too long is refused.
+  const opens = await Promise.all([decodeDrawing(code, play), slug ? null : decodePlay(whole)]).then(
+    ([back]) => back.length === marks.length,
+    () => marks.length === 0,
+  );
+  if (!opens) throw new Error('This is too long to send. Remove some lines, or shorten the notes.');
+  return `${slug ? `${page}#playbook=${slug}` : playLink(page, whole)}&draw=${code}`;
 }
