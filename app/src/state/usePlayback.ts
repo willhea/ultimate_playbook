@@ -20,7 +20,8 @@ export interface Playback {
   stepBack: () => void;
   /** Jump to frame i. Pass the edited play when jumping right after an edit that changed the steps. */
   goToFrame: (i: number, inPlay?: Play) => void;
-  seek: (t: number) => void;
+  /** Pass the play when jumping right after opening it. */
+  seek: (t: number, inPlay?: Play) => void;
   setSpeed: (s: number) => void;
   setLoop: (l: boolean) => void;
 }
@@ -71,7 +72,7 @@ export function usePlayback(play: Play): Playback {
     stepForward: () => setClock(clockFns.stepForward(clockRef.current, play)),
     stepBack: () => setClock(clockFns.stepBack(clockRef.current, play)),
     goToFrame: (i, inPlay = play) => setClock(clockFns.goToFrame(i, inPlay)),
-    seek: (t) => setClock(clockFns.seek(t, play)),
+    seek: (t, inPlay = play) => setClock(clockFns.seek(t, inPlay)),
     setSpeed,
     setLoop,
   };
