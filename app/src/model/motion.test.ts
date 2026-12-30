@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Play } from './types';
 import { createPlay } from './defaults';
 import { addStep, movePlayer, setFacing, setTiming, updateFrame } from './edit';
@@ -78,8 +78,8 @@ describe('motion through a step', () => {
 // engine/src/motion.rs also checks, for any play, that every run is covered exactly in its
 // time and that nobody's speed changes in an instant.
 describe('motion, for any play', () => {
-  it('reaches every step on time', () => {
-    fc.assert(
+  it('reaches every step on time', async () => {
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         frameTimes(play).forEach((t, k) => {
           for (const p of play.players) expect(evaluate(play, t).players[p.id].pos).toEqual(play.frames[k].positions[p.id]);

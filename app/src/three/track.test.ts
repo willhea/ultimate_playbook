@@ -48,8 +48,8 @@ describe('buildTrack', () => {
     expect(buildTrack(long).samples.length).toBeLessThan(9100);
   });
 
-  it('copes with any play the app accepts', () => {
-    fc.assert(
+  it('copes with any play the app accepts', async () => {
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         for (const s of buildTrack(play).samples) {
           for (const b of Object.values(s.bodies)) expect([b.speed, b.strides, b.facing, b.acceleration.x].every(Number.isFinite)).toBe(true);

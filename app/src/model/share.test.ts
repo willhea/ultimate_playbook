@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { decodePlay, encodePlay, parseHash, slugOf } from './share';
 import { anyPlay } from '../test/arbitraries';
 import { createDemoPlay, playbook } from '../plays';
@@ -7,7 +7,7 @@ import { createDemoPlay, playbook } from '../plays';
 describe('share links', () => {
   it('carry any play inside the link, to the centimetre, under a fresh id', async () => {
     await fc.assert(
-      fc.asyncProperty(anyPlay, async (play) => {
+      fc.property(anyPlay, async (play) => {
         const code = await encodePlay(play);
         expect(code).toMatch(/^[A-Za-z0-9_-]+$/); // safe in a link as it is
         const back = await decodePlay(code);

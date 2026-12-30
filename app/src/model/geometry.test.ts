@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { angleDiff, angleTo, bendFromHandle, controlPoint, handlePoint, quad, smoothstep } from './geometry';
 
 const point = fc.record({ x: fc.double({ min: -50, max: 150, noNaN: true }), y: fc.double({ min: -50, max: 100, noNaN: true }) });
@@ -16,8 +16,8 @@ describe('geometry', () => {
     expect(angleDiff(10, 350)).toBeCloseTo(-20);
   });
 
-  it('puts the bend handle on the curve halfway along, and turns a dragged handle back into the same bend', () => {
-    fc.assert(
+  it('puts the bend handle on the curve halfway along, and turns a dragged handle back into the same bend', async () => {
+    await fc.assert(
       fc.property(point, point, point, (a, b, h) => {
         const bend = bendFromHandle(a, b, h);
         const halfway = quad(a, controlPoint(a, b, bend), b, 0.5);

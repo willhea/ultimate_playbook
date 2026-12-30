@@ -1,5 +1,5 @@
 /** fast-check generators for random-but-valid plays, shared by the property tests. */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Play, Vec } from '../model/types';
 import { createPlay } from '../model/defaults';
 import { addStep, movePlayer, setCurve, setFacing, setHolder, setThrowCurve, setTiming, updateFrame } from '../model/edit';

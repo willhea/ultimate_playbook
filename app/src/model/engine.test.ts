@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createPlay } from './defaults';
 import { createDemoPlay } from '../plays';
 import { catchAt, evaluate, frameTimes, locate, staticFacing, totalDuration } from './engine';
@@ -27,8 +27,8 @@ describe('timeline', () => {
 });
 
 describe('animation', () => {
-  it('shows exactly the saved positions at every step, for any play', () => {
-    fc.assert(
+  it('shows exactly the saved positions at every step, for any play', async () => {
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         frameTimes(play).forEach((t, k) => {
           const view = evaluate(play, t);
@@ -38,9 +38,9 @@ describe('animation', () => {
     );
   });
 
-  it('never jumps: positions, facing and the disc move continuously, for any play', () => {
+  it('never jumps: positions, facing and the disc move continuously, for any play', async () => {
     expect(findJump(demo)).toBeNull();
-    fc.assert(
+    await fc.assert(
       fc.property(anyPlay, (play) => {
         expect(findJump(play)).toBeNull();
       }),
