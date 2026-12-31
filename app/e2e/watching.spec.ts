@@ -145,3 +145,26 @@ test('watch a play in 3D: look around, step through it, and go back to the board
   await expect(app.watchField).toBeVisible();
   await expect(page.getByText(`Step 1 of ${play.frames.length - 1}`)).toBeVisible();
 });
+
+test('read the credits from a shared play, and come back to it where you left off', async ({ app, page }) => {
+  const play = createDemoPlay();
+  await app.openLink(`play=${await encodePlay(play)}`);
+  const step = page.getByText(`Step 1 of ${play.frames.length - 1}`);
+  await app.button('Next step').click();
+  await expect(step).toBeVisible();
+
+  await app.button('Plays').click();
+  await page.getByRole('link', { name: 'Credits and licenses' }).click();
+  await expect(page.getByText('Ultimate Playbook is not affiliated with USA Ultimate.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'three' })).toBeVisible();
+
+  await app.button('Back to the app').click();
+  await expect(step).toBeVisible();
+
+  // A link straight to the credits works too.
+  await page.goto('/#credits');
+  await page.reload();
+  await app.button('Back to the app').click();
+  await expect(page).not.toHaveURL(/#/);
+  await expect(page.getByRole('heading', { name: 'Credits' })).toHaveCount(0);
+});

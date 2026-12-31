@@ -1906,3 +1906,42 @@ input[type='range'] {
     bottom: 0;
   }
 }
+
+/* ---------- Links and the credits page ---------- */
+
+a {
+  color: var(--accent);
+}
+
+.credits {
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 16px 40px;
+}
+
+.credits-body {
+  max-width: 640px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.credits h1,
+.credits h2,
+.credits h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+.credits h2 {
+  margin-top: 28px;
+}
+
+.credits li {
+  margin-bottom: 6px;
+}
+
+.credits-note {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}

@@ -67,4 +67,6 @@ When adding a test:
 - `src/components/` holds the React UI: the SVG field, side panel, timeline, and dialogs.
 - `src/three/` draws a play in 3D with three.js, and loads only when someone picks 3D. `track.ts` is its only file that calls the animation engine; `figure.ts` poses the players, `kit.ts` gives them faces and shirt numbers, `world.ts` builds the scene, `cameras.ts` places the camera, and `viewer.ts` runs it.
 
+The credits page (`#credits`, linked from the Plays list) is filled from `src/model/credits.ts`. Its test fails when a research source, a library the app or engine depends on, or a font is missing there.
+
 Positions are in yards. x runs along the field (0–110, attacking toward 110) and y across it (0–40).
