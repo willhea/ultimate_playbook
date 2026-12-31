@@ -1540,6 +1540,63 @@ input[type='range'] {
   }
 }
 
+/* A sideways phone: notes can be long and the screen is short. Draw and Copy move up beside the
+   title, and the playback buttons shrink, so the notes get the height. The column widens only into
+   room the field can't use. After the rule above, so it holds with the field rotated too. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .watch:not(.is-drawing) {
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 37vw, 22rem);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'bar foot' 'notice notice' 'stage step' 'stage controls' 'stage dots';
+  }
+
+  /* The 3D view's camera buttons need the width to stay on one line. */
+  .watch.is-3d:not(.is-drawing) {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+
+  /* Two lines of it are no taller than the buttons, so a long title takes nothing from the field. */
+  .watch:not(.is-drawing) .watch-title {
+    font-size: 16px;
+    line-height: 1.05;
+  }
+
+  .watch:not(.is-drawing) .watch-foot {
+    align-self: center;
+    padding: 6px 0 0;
+  }
+
+  .watch:not(.is-drawing) .round-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .watch:not(.is-drawing) .round-btn-big {
+    width: 56px;
+    height: 56px;
+  }
+
+  .watch:not(.is-drawing) .watch-dots {
+    padding-bottom: 4px;
+  }
+
+  .watch:not(.is-drawing) .watch-dot {
+    height: 24px;
+  }
+
+  /* Fades the last line while there's more to scroll to. At the end of the note it rests below the
+     text, where it can't be seen. */
+  .watch-step::after {
+    content: '';
+    position: sticky;
+    bottom: -4px;
+    display: block;
+    height: 28px;
+    background: linear-gradient(transparent, var(--ground));
+    pointer-events: none;
+  }
+}
+
 /* Drawing on a play (components/Draw.tsx). Bright pink, which nothing else on the field is. */
 .watch {
   --mark: #ff4fc3;

@@ -38,6 +38,34 @@ test.describe('on a phone', () => {
   });
 });
 
+test('read a long note to its end on a sideways phone, then go on to the next step', async ({ app, page }) => {
+  await page.setViewportSize({ width: 750, height: 340 }); // about an iPhone 14 sideways, with the browser's bars
+  const play = createDemoPlay();
+  const long = 'A cutter clears and the next one goes. '.repeat(15);
+  play.frames[0].notes = long;
+  play.frames[1].notes = long;
+  await app.openLink(`play=${await encodePlay(play)}`);
+
+  const panel = page.locator('.watch-step');
+  const box = async (locator: typeof panel) => (await locator.boundingBox())!;
+  const below = async () => {
+    const [outer, text] = [await box(panel), await box(panel.locator('.watch-notes'))];
+    return text.y + text.height - (outer.y + outer.height);
+  };
+  // The notes keep to their own space, beside the field and above the play button.
+  const [notes, field, playButton] = [await box(panel), await box(app.watchField), await box(app.button('Play'))];
+  expect(notes.x).toBeGreaterThanOrEqual(field.x + field.width);
+  expect(notes.y + notes.height).toBeLessThanOrEqual(playButton.y);
+
+  expect(await below()).toBeGreaterThan(0);
+  await panel.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(below).toBeLessThanOrEqual(0);
+
+  await app.button('Next step').click();
+  await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
 test('a link that was cut off when copied is explained, and the app still works', async ({ app, page }) => {
   const code = await encodePlay(createDemoPlay());
   await app.openLink(`play=${code.slice(0, code.length / 2)}`);
