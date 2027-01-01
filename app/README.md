@@ -32,7 +32,7 @@ Other commands:
 
 | Command | What it does |
 |---------|--------------|
-| `npm run check` | Everything CI runs: lint, typecheck, the engine's checks, unit tests, browser tests. Run it before pushing. |
+| `npm run check` | Run lint, type checks, engine checks, unit tests and browser tests locally. |
 | `npm test` | Unit tests (Vitest, about 7 s). |
 | `npm run test:e2e` | Browser tests (Playwright) against the production build (about 15 s). |
 | `npm run test:rust` | The engine's own checks and tests, in Rust ([`../engine/`](../engine/README.md)). |
@@ -52,11 +52,6 @@ Three layers, each with one job.
 **Unit tests** (`src/**/*.test.ts`, next to the code they test) cover the rest of the logic, and the engine as the app uses it: animation, editing, the playback clock, undo/redo, saving, formations, and the ultimate checks in `validatePlay()`. A few are **property tests** ([fast-check](https://fast-check.dev)), which check a rule against many generated plays. For example, nothing in an animation ever jumps (`src/test/continuity.ts`), and moving a player never changes earlier steps. They use a fixed seed, so results repeat. `FC_SEED=random npm test` explores new cases.
 
 **Browser tests** (`e2e/`) check that the app wires that logic up, with one test per thing a person does: building a step, undo, facing and guarding, managing steps, playing, saving and reloading, the plays list, import/export, Present mode, accessibility, small windows, and the one-file build. Helpers are in `e2e/fixtures.ts`. Tests read positions from what the field's SVG draws, never from pixels. Any console error fails a test.
-
-When adding a test:
-- Put rules in unit tests. Add a browser test only for a new thing a person can do, and keep it to that one journey.
-- Test behaviour and shape, not exact numbers that are meant to be tuned (e.g. "the stack is evenly spaced", not "the stack starts 12 yd out").
-- Don't add screenshot comparisons. To check how something looks, run `npm run screenshots` and look.
 
 ## How the code is organized
 

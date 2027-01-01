@@ -34,7 +34,7 @@ from `rust-toolchain.toml`.
 ## Changing it
 
 - **A number** (how fast a defender recovers, how high a hammer goes): it's a named constant
-  at the top of its file. Then run `npm run check`, and look at the plays.
+  at the top of its file. Mark estimates and inspect the affected plays.
 - **A new coaching rule:** write the function in `src/rules.rs` and add it to `check_rules`,
   with a test of a play that breaks it. Add its name to `RuleName` in `app/src/model/rules.ts`.
 - **A new field on a play:** add it to `RawFrame` or `RawPlay` in `src/model.rs`, as well as

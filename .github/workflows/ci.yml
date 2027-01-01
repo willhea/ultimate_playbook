@@ -1,7 +1,6 @@
 name: Ultimate Playbook
 
-# Every pull request runs the checks (even docs-only ones, so required checks on
-# `main` never wait forever), and so does every change that lands on `main`.
+# Always start the workflow so required checks report even for documentation.
 on:
   push:
     branches: [main]
@@ -31,16 +30,37 @@ jobs:
     name: Rust engine
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      docs: ${{ steps.scope.outputs.docs }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+        with:
+          fetch-depth: 2
+      - id: scope
+        working-directory: .
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        # A missing base (including manual runs and longer pushes) runs everything.
+        run: |
+          if [[ -n "$BASE" ]] && git diff --quiet --no-renames "$BASE" HEAD -- . \
+            ':(exclude,glob)docs/**/*.md' ':(exclude)README.md' \
+            ':(exclude)AGENTS.md' ':(exclude)CLAUDE.md' \
+            ':(exclude)app/README.md' ':(exclude)engine/README.md'; then
+            echo 'docs=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.docs != 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: rustup toolchain install
+      - if: steps.scope.outputs.docs != 'true'
+        run: rustup toolchain install
         working-directory: engine
-      - run: npm run test:rust
-      - run: npm run engine
-      - uses: actions/upload-artifact@v7
+      - if: steps.scope.outputs.docs != 'true'
+        run: npm run test:rust
+      - if: steps.scope.outputs.docs != 'true'
+        run: npm run engine
+      - if: steps.scope.outputs.docs != 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: engine
           path: app/src/engine/built.js
@@ -49,10 +69,10 @@ jobs:
 
   checks:
     name: Lint, types and unit tests
-    # If the engine failed, this still runs and fails (there's nothing to download). A
-    # skipped job would count as passed, and let the pull request be merged.
+    # Skip both required jobs only after a successful documentation comparison.
+    # Engine failure still fails the required jobs when they fetch the artifact.
     needs: engine
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (needs.engine.result != 'success' || needs.engine.outputs.docs != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -74,7 +94,7 @@ jobs:
   browser:
     name: Browser tests
     needs: engine
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (needs.engine.result != 'success' || needs.engine.outputs.docs != 'true') }}
     runs-on: ubuntu-latest
     # The official image for the pinned Playwright version has the matching Chromium and
     # system libraries, so tests run on exactly the browser build used during development.
@@ -107,9 +127,7 @@ jobs:
 
   build:
     name: Build the app
-    # Every pull request and every change on main, once the tests pass, produces a
-    # downloadable copy of the app: one self-contained HTML file that opens in any browser,
-    # so a pull request can be tried before it's merged.
+    # Keep a downloadable HTML preview for changes to the app.
     needs: [engine, checks, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -134,7 +152,7 @@ jobs:
 
   deploy:
     name: Publish to GitHub Pages
-    # Each change that lands on main, once the tests pass, goes live at
+    # After the checks pass, publish changes to the app at
     # https://willhea.github.io/ultimate_playbook/ (Settings → Pages → Source: GitHub Actions).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [engine, checks, browser]

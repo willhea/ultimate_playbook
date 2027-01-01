@@ -19,14 +19,14 @@ Focus for now: **the vertical stack**.
      speeds, and nobody still holding the disc at stall 10 (9 seconds after the catch);
    - saves a picture of each step to `app/drafts/pictures/`;
    - prints a **draft link** to the live app, with the whole play inside the link.
-4. **Look at every picture** and fix the errors and warnings before the coach sees anything.
+4. Inspect the affected steps and resolve validation problems.
    Check it against [the rules](rules.md) too; the checks don't know them all yet.
 5. Send the coach the draft link and a one-line summary of each step. They watch it on their
    computer, and use **Phone preview** (in the watch view) to see it as teammates will.
 6. Change the script from the coach's notes, run the check again, send the new link. Repeat.
 7. When the coach is happy, add the play to `app/src/plays/vertical.ts` as a `PlayScript`
-   (it's the same shape, written in TypeScript), list it in `verticalPlays`, run
-   `npm run check` and `npm run screenshots`, and open a pull request.
+   (the same shape in TypeScript) and list it in `verticalPlays`. Prefer positions relative
+   to a player or the disc unless the field location itself matters.
 
 ## When the coach sends a drawing
 
