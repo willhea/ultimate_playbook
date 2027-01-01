@@ -14,7 +14,7 @@ the app points out plays that couldn't happen. Share a play as a link that opens
 | [`docs/rules.md`](docs/rules.md) | The coach's rules for a good play |
 | [`docs/glossary.md`](docs/glossary.md) | Ultimate terms: force, mark, open and break side, cuts, throws |
 | [Issues](https://github.com/willhea/ultimate_playbook/issues) | What we're working on, and where to ask for something |
-| [`AGENTS.md`](AGENTS.md) | How we work, and where everything is written down |
+| [`AGENTS.md`](AGENTS.md) | Guidance for agents |
 
 ## License
 

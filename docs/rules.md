@@ -1,22 +1,17 @@
 # The coach's rules
 
-What's true today, for anyone drawing up a play or changing the app. When the coach changes their mind, change the line
-here, and its check, in the same pull request.
-
-**Checked** means the computer catches a play that breaks it. Those checks are in
-[`engine/src/rules.rs`](../engine/src/rules.rs), with their numbers at the top, and every built-in play
-has to pass them. The three horizontal stack plays are still to be rebuilt, so for now only the "no picks" check
-applies to them. The other rules are for whoever draws the play, and whoever reviews it.
+The [engine](../engine/src/rules.rs) checks some of these rules automatically.
+Only the no-picks check applies to the three older horizontal stack plays.
 
 ## Every play
 
 - **Everyone has a job.** Players who aren't cutting hold the lane open, come up to be the dump, or
-  re-form the stack. Checked: every player moves at some point.
+  re-form the stack. Every player moves at some point.
 - **A good offense doesn't rely on great throws.** Look for a fake or better spacing before a longer
   throw or a bigger bend.
 - **Nobody runs through someone else's defender, or sets a pick.** While either is running, a player and
-  a defender who isn't theirs stay at least 3 yd apart. Checked.
-- **Nobody still has the disc at stall 10.** That's a turnover. Checked, by `validatePlay`. It keeps plays from taking
+  a defender who isn't theirs stay at least 3 yd apart.
+- **Nobody still has the disc at stall 10.** That's a turnover. It keeps plays from taking
   unrealistically long.
 - **The offense is scripted and defenders react.** In a play about defense, both teams are scripted
   ([why](decisions/offense-scripted-defenders-react.md)).
@@ -27,13 +22,13 @@ applies to them. The other rules are for whoever draws the play, and whoever rev
 
 ## Throws
 
-- **Clear of defenders.** The disc stays out of reach of every defender, all the way to the catch. Checked.
+- **Clear of defenders.** The disc stays out of reach of every defender, all the way to the catch.
 - **To space, on the side away from the defender.** At the catch, the receiver's body is between the
-  defender and the disc. Checked: the receiver is clearly nearer to it.
+  defender and the disc. The receiver is clearly nearer to it.
 - **Most throws bend a little,** some a lot, some not at all. The coach picked how much by eye.
 - **A deep throw goes around the defender** and lands well into the end zone, where the receiver can box them out.
 - **There's a dump.** Whoever catches it short of the end zone soon has a teammate level with them or
-  behind, 5 to 13 yd away, unless they've already moved it on with a short pass. Checked.
+  behind, 5 to 13 yd away, unless they've already moved it on with a short pass.
 - **Timing throws go up as the cut starts,** or before: the break-side cut from the front, and the dump and
   swing. The receiver runs onto the disc.
 - **Speeds match real throws:** a normal throw averages 13 yd/s and a hard one 17
@@ -52,9 +47,9 @@ applies to them. The other rules are for whoever draws the play, and whoever rev
 ## Vertical stack: cutting
 
 - **Cuts come from the back of the stack.** The exceptions are in the end zone and on the break side,
-  where they come from the front. Checked, for the first cut.
+  where they come from the front.
 - **One cutter at a time** in the open-side lane.
-- **A cut has three parts:** separate from the stack, fake, then cut the other way. Checked.
+- **A cut has three parts:** separate from the stack, fake, then cut the other way.
   1. **Separate** with one straight run, clear of the defenders. Don't run in toward the thrower
      first. The plant is 12 to 35 yd from the thrower and at least 8 yd from the stack: too far and the cutter can only
      go in, too close and they can only go out, which gives the play away. Shorter is better, because a long throw
@@ -63,8 +58,8 @@ applies to them. The other rules are for whoever draws the play, and whoever rev
      is back toward the disc. From the back of the stack, separating and faking are one run.
   3. **Cut** at an angle, rarely straight in or out, so the throw goes to the side away from the defender.
 - **The defender decides the cut.** Behind the cutter, cut in. On the disc side, go deep. Level, it's
-  covered, so clear. Show each as its own play. Checked: no cut toward a defender who's already there.
-- **A cleared cutter goes back to the stack** by the end of the play: the back, the middle or the front. Checked.
+  covered, so clear. Show each as its own play. No cut toward a defender who's already there.
+- **A cleared cutter goes back to the stack** by the end of the play: the back, the middle or the front.
 - **Cuts are straight, with hard turns.** Curves are for adjusting to the disc in the air.
 - **The break-side cut from the front is flat across,** with an inside-out flick past the mark's low
   hand. A backhand would have to go around the mark. It punishes the front defender for cheating to the open side.
@@ -78,7 +73,7 @@ In a play about offense:
 - **They stand on the open side.** Near the disc they're level with their player; far downfield they
   play deep, to force the cut under. There's about 2 yd of grass between them.
 - **The dump's defender** guards the upline, and doesn't overcommit to the open side on a swing.
-- **They don't make room** for someone else's cut. Checked.
+- **They don't make room** for someone else's cut.
 - **They mark after the catch,** not while the disc is in the air, and nobody marks after a score.
 - **The force is home,** with a right-handed thrower forced to flick, unless a play says otherwise. It's called home or
   away because that doesn't change with the thrower's hand.
