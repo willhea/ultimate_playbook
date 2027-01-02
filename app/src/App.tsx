@@ -21,10 +21,13 @@ import { Timeline } from './components/Timeline';
 import { ExportDialog, ImportDialog, PlaysDialog, ShareDialog, ShortcutsDialog, WatchPlaysDialog } from './components/Dialogs';
 import { Watch } from './components/Watch';
 import { PhonePreview } from './components/PhonePreview';
+import { Credits } from './components/Credits';
 import { insideFrame } from './state/insideFrame';
 import { Icon } from './components/Icon';
 
 const NO_MARKS: Mark[] = [];
+
+const CREDITS = '#credits';
 
 type DialogName = 'plays' | 'export' | 'import' | 'shortcuts' | 'share' | 'watchPlays' | null;
 
@@ -72,6 +75,9 @@ export function App() {
   const [drawn, setDrawn] = useState<Record<string, Mark[]>>({});
   const drawOn = (id: string, marks: Mark[]) => setDrawn((all) => ({ ...all, [id]: marks }));
   const [previewing, setPreviewing] = useState(false);
+  const [atCredits, setAtCredits] = useState(() => window.location.hash === CREDITS);
+  /** The address Credits was opened from, if it was opened from inside the app. */
+  const beforeCredits = useRef<string | null>(null);
 
   const view = evaluate(shown, playback.time);
   // Frame the close-up from the play as it was before a drag, so the view doesn't move under the pointer.
@@ -89,7 +95,18 @@ export function App() {
   });
   useEffect(() => {
     let mounted = true;
-    const apply = async () => {
+    const apply = async (event?: HashChangeEvent) => {
+      const from = event ? new URL(event.oldURL).hash : null;
+      const credits = window.location.hash === CREDITS;
+      setAtCredits(credits);
+      if (credits) {
+        beforeCredits.current = from;
+        setDialog(null);
+        playbackRef.current.pause();
+        return;
+      }
+      // Back from Credits: the play is still as it was left, so don't open its link again.
+      if (from === CREDITS && window.location.hash === beforeCredits.current) return;
       const route = parseHash(window.location.hash);
       if (route.kind === 'none') return;
       const mine = ++opening.current;
@@ -143,6 +160,15 @@ export function App() {
       window.removeEventListener('hashchange', apply);
     };
   }, []);
+
+  const leaveCredits = () => {
+    if (beforeCredits.current !== null) {
+      window.history.back();
+    } else {
+      window.history.replaceState(null, '', pageAddress());
+      setAtCredits(false);
+    }
+  };
 
   /** Forget the link in the address bar, so a reload shows your own plays. */
   const clearLink = () => {
@@ -225,7 +251,7 @@ export function App() {
   // Keyboard shortcuts. The listener is added once and calls the latest handler through a ref.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   const onKey = (e: KeyboardEvent) => {
-    if (dialog || isTyping(e.target)) return;
+    if (atCredits || dialog || isTyping(e.target)) return;
     // A slider moves with these keys itself.
     if (e.target instanceof HTMLInputElement && e.target.type === 'range' && /^(Arrow|Home)/.test(e.key)) return;
     if (watching && !['ArrowRight', 'ArrowLeft', 'Home', ' '].includes(e.key)) return;
@@ -277,6 +303,8 @@ export function App() {
 
   const steps = play.frames.length - 1;
   const stalled = stalls(play)[0];
+
+  if (atCredits) return <Credits onBack={leaveCredits} />;
 
   if (watching) {
     return (

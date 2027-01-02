@@ -40,6 +40,12 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+const creditsLink = (
+  <p className="hint">
+    <a href="#credits">Credits and licenses</a>
+  </p>
+);
+
 export function PlaysDialog({
   plays,
   currentId,
@@ -112,6 +118,7 @@ export function PlaysDialog({
           </li>
         ))}
       </ul>
+      {creditsLink}
     </Modal>
   );
 }
@@ -297,6 +304,7 @@ export function WatchPlaysDialog({
           Make a new play
         </button>
       </div>
+      {creditsLink}
     </Modal>
   );
 }
