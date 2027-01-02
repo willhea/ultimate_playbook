@@ -3,7 +3,7 @@
  * allows, thumb-sized controls, and the step's notes underneath. Share links and
  * the playbook open here; the editor is a tap away for your own plays.
  */
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Play } from '../model/types';
 import type { Playback } from '../state/usePlayback';
 import { evaluate } from '../model/engine';
@@ -53,6 +53,11 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
   const { up: upright, rotate } = useFieldDirection();
   const steps = play.frames.length - 1;
   const { step } = momentIn(play, playback.time);
+  const notes = useRef<HTMLElement>(null);
+  // A long note scrolls, so each step's note has to start from its top.
+  useLayoutEffect(() => {
+    if (notes.current) notes.current.scrollTop = 0;
+  }, [active]);
   const startDrawing = () => {
     playback.pause();
     onIn3d(false);
@@ -121,7 +126,7 @@ export function Watch({ play, playback, guest, in3d, onIn3d, notice, onPlays, on
       {drawing ? (
         <DrawPanel play={play} playback={playback} tool={tool} onTool={setTool} marks={marks} onMarks={onMarks} />
       ) : (
-        <section className="watch-step" aria-live="polite">
+        <section ref={notes} className="watch-step" aria-live="polite">
           <p className="eyebrow">{active === 0 ? 'Setup' : `Step ${active} of ${steps}`}</p>
           <h2 className="watch-step-name">{stepLabel(play, active)}</h2>
           {frame.notes && <p className="watch-notes">{frame.notes}</p>}
