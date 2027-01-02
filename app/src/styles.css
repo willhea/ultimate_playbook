@@ -1940,6 +1940,18 @@ a {
   margin-bottom: 6px;
 }
 
+.credits details {
+  margin-top: 28px;
+}
+
+.credits summary {
+  cursor: pointer;
+}
+
+.credits-license {
+  white-space: pre-line;
+}
+
 .credits-note {
   display: block;
   color: var(--muted);

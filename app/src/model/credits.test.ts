@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ENGINE_LIBRARIES, FONTS, LIBRARIES, RESEARCH } from './credits';
+import { ENGINE_LIBRARIES, FONTS, LIBRARIES, MIT_TEXT, RESEARCH } from './credits';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -22,6 +22,15 @@ describe('credits', () => {
     expect(LIBRARIES.map((l) => l.name)).toEqual(expect.arrayContaining(Object.keys(dependencies)));
     for (const { name, license } of LIBRARIES) {
       expect(JSON.parse(read(`../../node_modules/${name}/package.json`)).license, name).toBe(license);
+    }
+  });
+
+  it('shows the license text and copyright line each library ships with', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
+    for (const { name, copyright } of LIBRARIES) {
+      const shipped = flat(read(`../../node_modules/${name}/LICENSE`));
+      expect(shipped, name).toContain(flat(MIT_TEXT));
+      expect(shipped, name).toContain(copyright);
     }
   });
 

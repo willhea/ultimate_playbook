@@ -1,5 +1,5 @@
 /** Where the research comes from, and what the app is built with. Opened with #credits. */
-import { ENGINE_LIBRARIES, FONTS, LIBRARIES, RESEARCH, type Work } from '../model/credits';
+import { ENGINE_LIBRARIES, FONTS, LIBRARIES, MIT_TEXT, RESEARCH, type Work } from '../model/credits';
 
 function Out({ url, children }: { url: string; children: string }) {
   return (
@@ -21,6 +21,8 @@ function Works({ works }: { works: Work[] }) {
     </ul>
   );
 }
+
+const COPYRIGHTS = [...new Set([...LIBRARIES, ...ENGINE_LIBRARIES].flatMap((w) => w.copyright ?? []))];
 
 export function Credits({ onBack }: { onBack: () => void }) {
   return (
@@ -56,6 +58,14 @@ export function Credits({ onBack }: { onBack: () => void }) {
         <h2>Fonts</h2>
         <p className="hint">Loaded from Google Fonts.</p>
         <Works works={FONTS} />
+
+        <details>
+          <summary>Full license text (MIT)</summary>
+          {COPYRIGHTS.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <p className="credits-license">{MIT_TEXT}</p>
+        </details>
       </div>
     </main>
   );
